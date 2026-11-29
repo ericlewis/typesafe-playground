@@ -24,6 +24,9 @@ const config: NextConfig = {
     ],
   },
   turbopack: { root: process.cwd() },
+  experimental: {
+    agentUpgrade: "security",
+  },
   async redirects() {
     return [
       // Pre-Next static pages go straight to their current home, skipping
