@@ -1,0 +1,56 @@
+name: Build & Push Herb Playground Image
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "Dockerfile.herb"
+      - "docker/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: build-herb-playground-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Prepare image metadata
+        id: meta
+        run: |
+          OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          SHORT_SHA="${GITHUB_SHA::7}"
+          echo "image=ghcr.io/${OWNER_LOWER}/typesafe-playground" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push linux/amd64 Herb Playground image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.herb
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image }}:herb-latest
+            ${{ steps.meta.outputs.image }}:herb-sha-${{ steps.meta.outputs.short_sha }}
+          cache-from: type=registry,ref=${{ steps.meta.outputs.image }}:herb-buildcache
+          cache-to: type=registry,ref=${{ steps.meta.outputs.image }}:herb-buildcache,mode=max

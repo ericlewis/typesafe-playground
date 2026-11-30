@@ -12,10 +12,26 @@ export class RequestQueue {
   private active = 0;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private jobs: Array<{ run: () => void; cancel: () => void }> = [];
+  private maxConcurrent = REQUEST_POLICY.maxConcurrent as number;
+  private maxQueued = REQUEST_POLICY.maxQueued as number;
   constructor(
     private changed: () => void = () => {},
     private intervalMs = REQUEST_POLICY.intervalMs as number,
   ) {}
+  setPolicy(policy: {
+    intervalMs?: number;
+    maxConcurrent?: number;
+    maxQueued?: number;
+  }) {
+    if (policy.intervalMs !== undefined) {
+      this.intervalMs = policy.intervalMs;
+      if (this.intervalMs <= 0) this.nextStart = 0;
+    }
+    if (policy.maxConcurrent !== undefined)
+      this.maxConcurrent = policy.maxConcurrent;
+    if (policy.maxQueued !== undefined) this.maxQueued = policy.maxQueued;
+    this.pump();
+  }
   status() {
     return {
       queued: this.jobs.length,
@@ -26,10 +42,10 @@ export class RequestQueue {
   run<T>(task: () => Promise<T>, signal?: AbortSignal): Promise<T> {
     if (signal?.aborted)
       return Promise.reject(signal.reason ?? new Error("Request cancelled."));
-    if (this.jobs.length >= REQUEST_POLICY.maxQueued)
+    if (this.jobs.length >= this.maxQueued)
       return Promise.reject(
         new Error(
-          "Playground queue is full (20 waiting requests). Wait for it to drain before running again. Nothing was sent to TypeSafe.",
+          `Playground queue is full (${this.maxQueued} waiting requests). Wait for it to drain before running again. Nothing was sent to TypeSafe.`,
         ),
       );
     return new Promise<T>((resolve, reject) => {
@@ -46,7 +62,8 @@ export class RequestQueue {
         run: () => {
           cleanup();
           this.active++;
-          this.nextStart = Date.now() + this.intervalMs;
+          this.nextStart =
+            this.intervalMs > 0 ? Date.now() + this.intervalMs : 0;
           this.changed();
           Promise.resolve()
             .then(task)
@@ -64,10 +81,13 @@ export class RequestQueue {
   }
   private pump() {
     clearTimeout(this.timer);
-    if (this.jobs.length && this.active < REQUEST_POLICY.maxConcurrent) {
+    while (this.jobs.length && this.active < this.maxConcurrent) {
       const delay = this.nextStart - Date.now();
-      if (delay > 0) this.timer = setTimeout(() => this.pump(), delay);
-      else this.jobs.shift()!.run();
+      if (delay > 0) {
+        this.timer = setTimeout(() => this.pump(), delay);
+        break;
+      }
+      this.jobs.shift()!.run();
     }
     this.changed();
   }

@@ -114,6 +114,48 @@ class ServerContractTests(unittest.TestCase):
         self.assertEqual(raised.exception.status, 401)
         self.assertNotIn(key, raised.exception.message)
 
+    def test_custom_url_allows_empty_key_and_maps_jev_model(self):
+        from unittest.mock import patch
+
+        captured = {}
+
+        def opener(request, timeout):
+            captured["request"] = request
+            captured["timeout"] = timeout
+            return FakeResponse({"model": "herb-150m", "answers": {}})
+
+        with patch.dict("os.environ", {"TYPESAFE_MODEL": "herb-latest"}):
+            result = call_typesafe(
+                self.payload,
+                api_key="",
+                api_url="https://herb.ericlewis.ai/v1/systemone",
+                opener=opener,
+            )
+        self.assertEqual(result["model"], "herb-150m")
+        self.assertIsNone(captured["request"].get_header("Authorization"))
+        sent_body = json.loads(captured["request"].data.decode("utf-8"))
+        self.assertEqual(sent_body["model"], "herb-latest")
+        self.assertEqual(self.payload["model"], "jev-latest")
+
+        def error_opener(*_args, **_kwargs):
+            raise HTTPError(
+                "https://herb.ericlewis.ai/v1/systemone",
+                400,
+                "bad request",
+                {},
+                FakeHTTPErrorBody(b'{"detail":"Unknown model"}'),
+            )
+
+        with self.assertRaises(UpstreamError) as raised:
+            call_typesafe(
+                self.payload,
+                api_key="",
+                api_url="https://herb.ericlewis.ai/v1/systemone",
+                opener=error_opener,
+            )
+        self.assertEqual(raised.exception.status, 400)
+        self.assertEqual(raised.exception.message, "Unknown model")
+
 
 class FakeHTTPErrorBody:
     def __init__(self, body: bytes) -> None:

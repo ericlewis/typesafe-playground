@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { validatePayload, readBoundedBody } from "../lib/api";
 import { buildMemeRequest, memeSamples } from "../lib/memes";
 import { POST } from "../app/api/run/route";
+import { GET as healthGET } from "../app/api/health/route";
 const payload = {
   state: "hello",
   questions: { reply: { type: "noul", instructions: "Should we reply?" } },
@@ -171,5 +172,143 @@ test("personal key overrides server default without entering model payload or re
     globalThis.fetch = original;
     if (previous === undefined) delete process.env.TYPESAFE_API_KEY;
     else process.env.TYPESAFE_API_KEY = previous;
+  }
+});
+
+test("custom TYPESAFE_API_URL allows keyless requests and maps jev-* models when TYPESAFE_MODEL is set", async () => {
+  const original = globalThis.fetch;
+  const prevKey = process.env.TYPESAFE_API_KEY;
+  const prevUrl = process.env.TYPESAFE_API_URL;
+  const prevModel = process.env.TYPESAFE_MODEL;
+  process.env.TYPESAFE_API_KEY = "";
+  process.env.TYPESAFE_API_URL = "https://herb.ericlewis.ai/v1/systemone";
+  process.env.TYPESAFE_MODEL = "herb-latest";
+
+  const seen: Array<{ url: string; auth: string | undefined; model: string }> =
+    [];
+  globalThis.fetch = async (url, init) => {
+    const headers = init?.headers as Record<string, string>;
+    const body = JSON.parse(String(init?.body));
+    seen.push({
+      url: String(url),
+      auth: headers.Authorization,
+      model: body.model,
+    });
+    return Response.json({
+      model: "herb-150m",
+      answers: { reply: { type: "noul", noul: 0.9 } },
+      usage: { input_tokens: 12, output_tokens: 0 },
+    });
+  };
+
+  try {
+    const healthRes = await healthGET();
+    assert.deepEqual(await healthRes.json(), { ok: true, configured: true });
+
+    const r1 = await POST(
+      new Request("https://demo.test/api/run", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload),
+      }),
+    );
+    assert.equal(r1.status, 200);
+
+    const r2 = await POST(
+      new Request("https://demo.test/api/run", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...payload, model: "herb-150m" }),
+      }),
+    );
+    assert.equal(r2.status, 200);
+
+    assert.deepEqual(seen, [
+      {
+        url: "https://herb.ericlewis.ai/v1/systemone",
+        auth: undefined,
+        model: "herb-latest",
+      },
+      {
+        url: "https://herb.ericlewis.ai/v1/systemone",
+        auth: undefined,
+        model: "herb-150m",
+      },
+    ]);
+
+    process.env.TYPESAFE_API_URL = "ftp://invalid.example";
+    const invalidUrl = await POST(
+      new Request("https://demo.test/api/run", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload),
+      }),
+    );
+    assert.equal(invalidUrl.status, 503);
+    assert.equal(seen.length, 2);
+  } finally {
+    globalThis.fetch = original;
+    if (prevKey === undefined) delete process.env.TYPESAFE_API_KEY;
+    else process.env.TYPESAFE_API_KEY = prevKey;
+    if (prevUrl === undefined) delete process.env.TYPESAFE_API_URL;
+    else process.env.TYPESAFE_API_URL = prevUrl;
+    if (prevModel === undefined) delete process.env.TYPESAFE_MODEL;
+    else process.env.TYPESAFE_MODEL = prevModel;
+  }
+});
+
+test("TYPESAFE_DISABLE_RATE_LIMIT=1 lifts concurrent limits and reports unthrottled health", async () => {
+  const original = globalThis.fetch;
+  const prevUrl = process.env.TYPESAFE_API_URL;
+  const prevDisable = process.env.TYPESAFE_DISABLE_RATE_LIMIT;
+  process.env.TYPESAFE_API_URL = "https://herb.ericlewis.ai/v1/systemone";
+  process.env.TYPESAFE_DISABLE_RATE_LIMIT = "1";
+
+  let release!: () => void;
+  const gate = new Promise<void>((r) => {
+    release = r;
+  });
+  let inFlight = 0;
+  let maxInFlight = 0;
+  globalThis.fetch = async () => {
+    inFlight++;
+    maxInFlight = Math.max(maxInFlight, inFlight);
+    await gate;
+    inFlight--;
+    return Response.json({
+      model: "herb-150m",
+      answers: { reply: { type: "noul", noul: 0.9 } },
+    });
+  };
+
+  try {
+    const healthRes = await healthGET();
+    assert.deepEqual(await healthRes.json(), {
+      ok: true,
+      configured: true,
+      unthrottled: true,
+    });
+
+    const requests = Array.from({ length: 4 }, () =>
+      POST(
+        new Request("https://demo.test/api/run", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload),
+        }),
+      ),
+    );
+    await new Promise((r) => setTimeout(r, 15));
+    assert.equal(maxInFlight, 4);
+    release();
+    const responses = await Promise.all(requests);
+    assert.ok(responses.every((r) => r.status === 200));
+  } finally {
+    release?.();
+    globalThis.fetch = original;
+    if (prevUrl === undefined) delete process.env.TYPESAFE_API_URL;
+    else process.env.TYPESAFE_API_URL = prevUrl;
+    if (prevDisable === undefined) delete process.env.TYPESAFE_DISABLE_RATE_LIMIT;
+    else process.env.TYPESAFE_DISABLE_RATE_LIMIT = prevDisable;
   }
 });

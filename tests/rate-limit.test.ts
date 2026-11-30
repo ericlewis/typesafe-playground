@@ -157,3 +157,24 @@ test("server route rejects concurrent overflow before upstream and supplies Retr
     globalThis.fetch = original;
   }
 });
+
+test("queue setPolicy with intervalMs 0 starts concurrent jobs immediately", async () => {
+  const queue = new RequestQueue();
+  queue.setPolicy({ intervalMs: 0, maxConcurrent: 8, maxQueued: 50 });
+  let release!: () => void;
+  const gate = new Promise<void>((r) => {
+    release = r;
+  });
+  let started = 0;
+  const jobs = Array.from({ length: 4 }, () =>
+    queue.run(async () => {
+      started++;
+      await gate;
+    }),
+  );
+  await wait(10);
+  assert.equal(started, 4);
+  assert.equal(queue.status().active, 4);
+  release();
+  await Promise.all(jobs);
+});

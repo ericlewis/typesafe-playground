@@ -12,6 +12,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { errorMessage, percent, runJev } from "../lib/client";
+import { isBrowserUnthrottled } from "../lib/browserRequestQueue";
 import { useUsage, usageBlocked } from "../lib/logUsageEntry";
 import {
   ARCADE_GAMES,
@@ -219,7 +220,8 @@ export function ArcadeLab({
         }
         const ac = new AbortController();
         controller.current = ac;
-        const wait = lastRequest.current + LIVE_SPACING_MS - Date.now();
+        const spacing = isBrowserUnthrottled() ? 0 : LIVE_SPACING_MS;
+        const wait = lastRequest.current + spacing - Date.now();
         try {
           if (wait > 0) await sleep(wait, ac.signal);
         } catch {

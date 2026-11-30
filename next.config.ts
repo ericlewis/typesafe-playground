@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { legacyRedirects, workspacePath } from "./lib/routes";
 const config: NextConfig = {
+  output: "standalone",
   serverExternalPackages: [
     "z3-solver",
     "@playwright/test",

@@ -5,6 +5,7 @@ import { UsageDashboard } from "./UsageDashboard";
 import { QuotaWarningBanner } from "./QuotaWarningBanner";
 import { ApiKeySettings } from "./ApiKeySettings";
 import { API_KEY_EVENT, readApiKey } from "../lib/api-key";
+import { setBrowserUnthrottled } from "../lib/browserRequestQueue";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -119,7 +120,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
     setDark(document.documentElement.dataset.theme === "dark");
     fetch("/api/health")
       .then((r) => r.json())
-      .then((d) => setHealth(d.configured ? "Jev connected" : "API key needed"))
+      .then((d) => {
+        setBrowserUnthrottled(!!d.unthrottled);
+        setHealth(d.configured ? "Jev connected" : "API key needed");
+      })
       .catch(() => setHealth("Connection unavailable"));
   }, []);
   function toggle() {

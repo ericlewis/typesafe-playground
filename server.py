@@ -108,19 +108,30 @@ def validate_payload(payload: Any) -> dict[str, Any]:
     return {"state": state, "model": model.strip(), "questions": normalized_questions}
 
 
+def _resolve_api_url(api_url: str | None = None) -> str:
+    raw = api_url if api_url is not None else os.environ.get("TYPESAFE_API_URL", DEFAULT_API_URL)
+    return raw.strip() or DEFAULT_API_URL
+
+
+def _is_configured() -> bool:
+    return bool(os.environ.get("TYPESAFE_API_KEY", "").strip()) or (_resolve_api_url() != DEFAULT_API_URL)
+
+
 def build_typesafe_request(
     payload: dict[str, Any], api_key: str, api_url: str = DEFAULT_API_URL
 ) -> Request:
     """Build the upstream request without exposing credentials to callers."""
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+    }
+    if api_key.strip():
+        headers["Authorization"] = f"Bearer {api_key.strip()}"
     return Request(
         api_url,
         data=body,
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-        },
+        headers=headers,
         method="POST",
     )
 
@@ -135,7 +146,9 @@ def _safe_upstream_message(status: int, raw_body: bytes, api_key: str) -> str:
             message = candidate.strip()
     except (UnicodeDecodeError, json.JSONDecodeError, AttributeError):
         pass
-    return message.replace(api_key, "[redacted]")[:240]
+    if api_key:
+        message = message.replace(api_key, "[redacted]")
+    return message[:240]
 
 
 def call_typesafe(
@@ -147,15 +160,24 @@ def call_typesafe(
     timeout: float = 45,
 ) -> dict[str, Any]:
     """Send one validated request to TypeSafe and return its JSON response."""
-    key = api_key if api_key is not None else os.environ.get("TYPESAFE_API_KEY", "")
-    if not key.strip():
+    target_url = _resolve_api_url(api_url)
+    key = (api_key if api_key is not None else os.environ.get("TYPESAFE_API_KEY", "")).strip()
+    if not key and target_url == DEFAULT_API_URL:
         raise UpstreamError(503, "TYPESAFE_API_KEY is not configured for this local server.")
-    key = key.strip()
+
+    outbound_payload = payload
+    configured_model = os.environ.get("TYPESAFE_MODEL", "").strip()
+    if (
+        configured_model
+        and isinstance(payload.get("model"), str)
+        and payload["model"].lower().startswith("jev-")
+    ):
+        outbound_payload = {**payload, "model": configured_model}
 
     request = build_typesafe_request(
-        payload,
-        key.strip(),
-        api_url or os.environ.get("TYPESAFE_API_URL", DEFAULT_API_URL),
+        outbound_payload,
+        key,
+        target_url,
     )
     try:
         with opener(request, timeout=timeout) as response:
@@ -231,7 +253,7 @@ class PlaygroundHandler(BaseHTTPRequestHandler):
             self._send_json(
                 {
                     "ok": True,
-                    "configured": bool(os.environ.get("TYPESAFE_API_KEY", "").strip()),
+                    "configured": _is_configured(),
                 }
             )
             return
@@ -293,7 +315,7 @@ class PlaygroundHandler(BaseHTTPRequestHandler):
 def serve(host: str = "127.0.0.1", port: int = 8765) -> None:
     httpd = ThreadingHTTPServer((host, port), PlaygroundHandler)
     print(f"TypeSafe AI Playground: http://{host}:{port}")
-    print("API key status: configured" if os.environ.get("TYPESAFE_API_KEY", "").strip() else "API key status: not configured")
+    print("API key status: configured" if _is_configured() else "API key status: not configured")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

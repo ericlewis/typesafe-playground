@@ -10,7 +10,10 @@ import {
   updateAccountUsage,
   useUsage,
 } from "../lib/logUsageEntry";
-import { useRequestQueue } from "../lib/browserRequestQueue";
+import {
+  isBrowserUnthrottled,
+  useRequestQueue,
+} from "../lib/browserRequestQueue";
 import { REQUEST_POLICY } from "../lib/requestRateLimit";
 import { UsageSummaryBadge } from "./UsageSummaryBadge";
 import { UsageDetailPanel } from "./UsageDetailPanel";
@@ -102,10 +105,17 @@ export function UsageDashboard() {
           >
             <span className="eyebrow">PLAYGROUND SAFETY LIMITS</span>
             <h3>Steady requests. Visible limits.</h3>
+            {isBrowserUnthrottled() && (
+              <p>
+                <strong>Rate limits lifted by server config</strong> (
+                <code>TYPESAFE_DISABLE_RATE_LIMIT</code>): client pacing and
+                server request caps are disabled for this session.
+              </p>
+            )}
             <p>
               <strong>
                 {queue.active} active · {queue.queued}/
-                {REQUEST_POLICY.maxQueued} queued
+                {isBrowserUnthrottled() ? 200 : REQUEST_POLICY.maxQueued} queued
               </strong>
               {queue.queued > 0 &&
                 ` · ${queue.active >= REQUEST_POLICY.maxConcurrent ? "Waiting for a running request" : `Next slot in ${Math.max(0, Math.ceil((queue.nextStart - now) / 1000))}s`}`}

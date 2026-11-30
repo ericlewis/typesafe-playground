@@ -2,6 +2,9 @@ import { serverRateLimiter } from "./serverRateLimit";
 import type { ProviderUsage } from "../types/usage";
 import { reportedTokens } from "./estimateCost";
 import { readBoundedBody, validatePayload } from "./api";
+
+export const DEFAULT_TYPESAFE_API_URL = "https://api.typesafe.ai/v1/systemone";
+
 export class JevProviderError extends Error {
   constructor(
     message: string,
@@ -11,6 +14,55 @@ export class JevProviderError extends Error {
     super(message);
   }
 }
+
+/** Resolves the upstream System One URL from `TYPESAFE_API_URL` or defaults to TypeSafe's endpoint. */
+export function resolveTypesafeApiUrl(): string {
+  const raw = process.env.TYPESAFE_API_URL?.trim();
+  if (!raw) return DEFAULT_TYPESAFE_API_URL;
+  let parsed: URL;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    throw new JevProviderError("Invalid TYPESAFE_API_URL on the server.", 503);
+  }
+  if (!["http:", "https:"].includes(parsed.protocol))
+    throw new JevProviderError("Invalid TYPESAFE_API_URL on the server.", 503);
+  return parsed.toString();
+}
+
+/** Returns true when `TYPESAFE_API_URL` is a valid HTTP(S) URL different from the default TypeSafe endpoint. */
+export function isCustomTypesafeApiUrl(): boolean {
+  const raw = process.env.TYPESAFE_API_URL?.trim();
+  if (!raw) return false;
+  try {
+    const parsed = new URL(raw);
+    return (
+      ["http:", "https:"].includes(parsed.protocol) &&
+      parsed.toString() !== DEFAULT_TYPESAFE_API_URL
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Returns true when a server API key or valid custom upstream URL is configured. */
+export function isServerJevConfigured(): boolean {
+  return !!process.env.TYPESAFE_API_KEY?.trim() || isCustomTypesafeApiUrl();
+}
+
+/** Returns true when `TYPESAFE_DISABLE_RATE_LIMIT` opts out of playground rate limits. */
+export function isRateLimitDisabled(): boolean {
+  const raw = process.env.TYPESAFE_DISABLE_RATE_LIMIT?.trim().toLowerCase();
+  return raw === "1" || raw === "true";
+}
+
+/** Maps default `jev-*` model identifiers to `TYPESAFE_MODEL` when configured on the server. */
+export function resolveUpstreamModel(requestedModel: string): string {
+  const configured = process.env.TYPESAFE_MODEL?.trim();
+  if (configured && /^jev-/i.test(requestedModel)) return configured;
+  return requestedModel;
+}
+
 /** Server/CLI transport. Keys stay out of model payloads and responses. */
 export async function serverJevTransport(
   value: unknown,
@@ -18,7 +70,7 @@ export async function serverJevTransport(
   override?: string | null,
 ) {
   const payload = validatePayload(value);
-  const key = override?.trim() || process.env.TYPESAFE_API_KEY?.trim();
+  const key = override?.trim() || process.env.TYPESAFE_API_KEY?.trim() || "";
   if (
     override !== undefined &&
     override !== null &&
@@ -27,15 +79,19 @@ export async function serverJevTransport(
       override.length > 1024)
   )
     throw new JevProviderError("Invalid API key override.", 400);
-  if (!key)
+  const upstreamUrl = resolveTypesafeApiUrl();
+  const customUpstream = upstreamUrl !== DEFAULT_TYPESAFE_API_URL;
+  if (!key && !customUpstream)
     throw new JevProviderError(
       "Set TYPESAFE_API_KEY on the server to run Jev.",
       503,
     );
   if (signal?.aborted)
     throw new JevProviderError("Request cancelled before sending.", 499);
-  const permit = serverRateLimiter.acquire(key);
-  if (!permit.allowed)
+  const permit = isRateLimitDisabled()
+    ? null
+    : serverRateLimiter.acquire(key || `custom-endpoint:${upstreamUrl}`);
+  if (permit && !permit.allowed)
     throw new JevProviderError(
       "Playground server safety limit reached (60 requests/minute, 2 concurrent per key per server instance). No request was sent to TypeSafe. Retry after the displayed cooldown.",
       429,
@@ -49,14 +105,19 @@ export async function serverJevTransport(
       },
     );
   try {
-    const upstream = await fetch("https://api.typesafe.ai/v1/systemone", {
+    const upstreamPayload = {
+      ...payload,
+      model: resolveUpstreamModel(payload.model),
+    };
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    };
+    if (key) headers.Authorization = `Bearer ${key}`;
+    const upstream = await fetch(upstreamUrl, {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify(payload),
+      headers,
+      body: JSON.stringify(upstreamPayload),
       signal: AbortSignal.any([
         ...(signal ? [signal] : []),
         AbortSignal.timeout(45000),
@@ -114,7 +175,7 @@ export async function serverJevTransport(
         attempted: true,
         status: upstream.status,
         retryAt: null,
-        rateLimit: permit.report,
+        ...(permit ? { rateLimit: permit.report } : {}),
       } satisfies ProviderUsage,
     };
   } catch (e) {
@@ -131,6 +192,6 @@ export async function serverJevTransport(
       },
     );
   } finally {
-    permit.release();
+    permit?.release();
   }
 }
