@@ -83,7 +83,7 @@ export async function serverJevTransport(
   const customUpstream = upstreamUrl !== DEFAULT_TYPESAFE_API_URL;
   if (!key && !customUpstream)
     throw new JevProviderError(
-      "Set TYPESAFE_API_KEY on the server to run Jev.",
+      "Configure the Herb endpoint on the server to run live requests.",
       503,
     );
   if (signal?.aborted)
@@ -93,7 +93,7 @@ export async function serverJevTransport(
     : serverRateLimiter.acquire(key || `custom-endpoint:${upstreamUrl}`);
   if (permit && !permit.allowed)
     throw new JevProviderError(
-      "Playground server safety limit reached (60 requests/minute, 2 concurrent per key per server instance). No request was sent to TypeSafe. Retry after the displayed cooldown.",
+      "Playground server safety limit reached (60 requests/minute, 2 concurrent per server instance). No request was sent to Herb. Retry after the displayed cooldown.",
       429,
       {
         attempted: false,
@@ -141,10 +141,10 @@ export async function serverJevTransport(
       await upstream.body?.cancel();
       throw new JevProviderError(
         upstream.status === 429
-          ? "TypeSafe rate limit reached. Live Jev calls are paused; see usage for reset information."
+          ? "Herb rate limit reached. Live Herb calls are paused; see usage for reset information."
           : upstream.status === 402
-            ? "TypeSafe key budget or billing requires attention (HTTP 402). See usage or change your API key."
-            : `TypeSafe returned HTTP ${upstream.status}. Check your API configuration or try again.`,
+            ? "Herb endpoint quota requires attention (HTTP 402)."
+            : `Herb returned HTTP ${upstream.status}. Check your endpoint configuration or try again.`,
         [429, 402].includes(upstream.status) ? upstream.status : 502,
         {
           inputTokens: null,
@@ -181,7 +181,7 @@ export async function serverJevTransport(
   } catch (e) {
     if (e instanceof JevProviderError) throw e;
     throw new JevProviderError(
-      "TypeSafe could not complete this request. Please try again.",
+      "Herb could not complete this request. Please try again.",
       502,
       {
         inputTokens: null,

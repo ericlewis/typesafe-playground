@@ -13,7 +13,7 @@ export function ControlModeToggle({
         {(
           [
             ["human", "Human control"],
-            ["jev", "Jev control"],
+            ["jev", "Herb control"],
             ["random", "Random baseline"],
           ] as const
         ).map(([id, label]) => (

@@ -27,20 +27,16 @@ function Limit({ label, value }: { label: string; value?: UsageLimit }) {
     </div>
   );
 }
-export function UsageDetailPanel({
-  usage,
-  personal,
-}: {
-  usage: UsageSnapshot;
-  personal: boolean;
-}) {
+export function UsageDetailPanel({ usage }: { usage: UsageSnapshot }) {
   return (
     <>
       <div className="usage-key">
-        <strong>{personal ? "Personal key" : "Community key"}</strong>
-        <span>Plan / tier: {usage.account.plan ?? "not reported by API"}</span>
+        <strong>Herb inference endpoint</strong>
+        <span>Model: herb-150m</span>
       </div>
-      <p className="usage-scope">{usage.account.reason}</p>
+      <p className="usage-scope">
+        Session metrics count requests made from this browser tab.
+      </p>
       <div className="usage-metrics">
         <div>
           <span>Requests attempted</span>
@@ -52,8 +48,8 @@ export function UsageDetailPanel({
           <strong>{usage.tokens.toLocaleString()}</strong>
           <small>
             {usage.estimatedTokens
-              ? `${usage.estimatedTokens.toLocaleString()} estimated · remainder API-reported`
-              : "API-reported where available"}
+              ? `${usage.estimatedTokens.toLocaleString()} estimated · remainder reported`
+              : "Reported by Herb"}
           </small>
         </div>
         <div>
@@ -64,22 +60,19 @@ export function UsageDetailPanel({
           </strong>
           <small>
             {usage.unknownOutputCalls > 0
-              ? `API-reported only · ${usage.unknownOutputCalls} ${usage.unknownOutputCalls === 1 ? "call" : "calls"} unreported`
-              : "API-reported · never estimated"}
+              ? `Reported only · ${usage.unknownOutputCalls} ${usage.unknownOutputCalls === 1 ? "call" : "calls"} unreported`
+              : "Reported · never estimated"}
           </small>
         </div>
         <div>
           <span>Estimated input cost</span>
           <strong>{dollars(usage.cost)}</strong>
-          <small>List price, not billed amount</small>
+          <small>Reference rate, not billed amount</small>
         </div>
       </div>
       <p className="usage-price-source">
-        Calculation: input tokens × $42 ÷ 1,000,000,000.{" "}
-        <a href="https://typesafe.ai/" target="_blank" rel="noreferrer">
-          Source: TypeSafe public pricing
-        </a>{" "}
-        · checked Sep 16, 2026. Input-only estimate; not billed cost.
+        Reference calculation: input tokens × ${INPUT_USD_PER_MILLION} ÷
+        1,000,000. Reference estimate only; not a billed charge.
       </p>
       <div className="usage-limits">
         <Limit label="Token allowance" value={usage.account.tokens} />
@@ -98,30 +91,18 @@ export function UsageDetailPanel({
       <details className="usage-method">
         <summary>How these numbers are calculated</summary>
         <p>
-          Successful calls use TypeSafe’s input_tokens and output_tokens when
-          returned. Otherwise, input tokens are estimated as serialized request
-          characters ÷ 4. Failed or cancelled calls without usage have unknown
-          tokens and costs; they are not treated as free.
-        </p>
-        <p>
-          Estimated input cost uses{" "}
-          <a href="https://typesafe.ai/" target="_blank" rel="noreferrer">
-            TypeSafe’s public ${INPUT_USD_PER_MILLION} per million input tokens
-          </a>{" "}
-          (checked September 16, 2026). Output charges, discounts, and
-          account-specific billing are not included. This session includes calls
-          from keys used in this tab; limits apply only to the currently
-          selected key.
+          Successful calls use Herb’s returned input_tokens and output_tokens
+          when present. Otherwise, input tokens are estimated as serialized
+          request characters ÷ 4. Failed or cancelled calls without usage have
+          unknown tokens and costs; they are not treated as free.
         </p>
         <p>
           The session ledger stores timestamps, example and endpoint names,
           request counts, input/output token counts and their reported or
-          estimated source, key source (community or personal), per-call cost
-          estimates, status, running totals, and quota/reset state. An opaque
-          key-revision identifier keeps restored limits associated with the
-          selected key. No prompts, documents, response content, or API keys are
-          included. The latest 200 calls are listed; running totals retain all
-          calls for this session.
+          estimated source, per-call estimates, status, and running totals. No
+          prompts, documents, or response content are stored here. The latest
+          200 calls are listed; running totals retain all calls for this
+          session.
         </p>
       </details>
       {usage.unknownCalls > 0 && (
@@ -146,8 +127,7 @@ export function UsageDetailPanel({
                 <td>
                   <strong>{e.example}</strong>
                   <small>
-                    {new Date(e.timestamp).toLocaleTimeString()} · {e.keySource}{" "}
-                    · {e.status}
+                    {new Date(e.timestamp).toLocaleTimeString()} · {e.status}
                   </small>
                   <code>{e.endpoint}</code>
                 </td>
@@ -167,7 +147,7 @@ export function UsageDetailPanel({
         </table>
         {!usage.entries.length && (
           <p className="usage-empty">
-            No live calls yet. Run any Jev example to see its usage here. Mock
+            No live calls yet. Run any Herb example to see its usage here. Mock
             runs do not consume tokens.
           </p>
         )}

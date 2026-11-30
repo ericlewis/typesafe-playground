@@ -6,8 +6,8 @@ export default function Page() {
   return (
     <ArcadeLab
       gameId="meteor-dodge"
-      title="Jev plays Meteor dodge"
-      description="Five lanes of falling rock. The game counts how far each lane stays clear; Jev changes lanes or holds."
+      title="Herb plays Meteor dodge"
+      description="Five lanes of falling rock. The game counts how far each lane stays clear; Herb changes lanes or holds."
     />
   );
 }

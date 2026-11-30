@@ -6,7 +6,7 @@ export const FINDING_GUIDE: Record<
 > = {
   secrets: {
     title: "Sensitive file changed",
-    why: "Environment and credential files can expose secrets. This built-in rule stops classification before any content reaches Jev.",
+    why: "Environment and credential files can expose secrets. This built-in rule stops classification before any content reaches Herb.",
     next: "Remove the sensitive-file change from this proposal and follow your repository’s secret-handling process.",
   },
   protected_path: {

@@ -23,7 +23,7 @@ export function IqTestReport({
       <div className="panel-heading">
         <h2 id="iq-final-heading">Final IQ-style test result</h2>
         <span className="muted">
-          {mode === "live" ? "Live Jev" : "Local demo"}
+          {mode === "live" ? "Live Herb" : "Local demo"}
         </span>
       </div>
       <div className="panel-content">
@@ -47,7 +47,7 @@ export function IqTestReport({
         </div>
         <p className="iq-score-note">
           {mode === "demo"
-            ? "This demo estimate comes from scripted answers, not Jev. "
+            ? "This demo estimate comes from scripted answers, not Herb. "
             : "This estimate describes this run using assumed reference values. "}
           This practice set has no human population norms and cannot establish a
           standardized IQ or percentile.

@@ -31,7 +31,7 @@ export function RerankerGuide() {
           </span>
           <span aria-hidden="true">→</span>
           <span>
-            <b>02</b> Jev relevance
+            <b>02</b> Herb relevance
           </span>
           <span aria-hidden="true">↔</span>
           <span>
@@ -61,7 +61,7 @@ export function RerankerGuide() {
             <Gauge size={18} />
             <h3>Confidence answers “how certain?”</h3>
             <p>
-              Confidence describes Jev’s certainty about its chosen label. A
+              Confidence describes Herb’s certainty about its chosen label. A
               snippet can be confidently irrelevant. Unknown or failed
               classifications remain unscored.
             </p>
@@ -91,7 +91,7 @@ export function RerankerGuide() {
             <Flag size={18} />
             <h3>Disagreements deserve a closer look</h3>
             <p>
-              Highlighted cards moved at least 20% of the shortlist between Jev
+              Highlighted cards moved at least 20% of the shortlist between Herb
               and the baseline, with a minimum difference of five places.
             </p>
             <div className="guide-inspect-hint">
@@ -108,7 +108,7 @@ export function RerankerGuide() {
           <p>
             The baseline is a local token-overlap mock. This demo has no human
             relevance labels, so it cannot establish accuracy or outperforming a
-            traditional reranker. Jev timing includes network calls; vector
+            traditional reranker. Herb timing includes network calls; vector
             timing covers sorting only.
           </p>
         </div>

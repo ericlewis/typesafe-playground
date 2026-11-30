@@ -187,7 +187,7 @@ export function JevResponseDetails({
               <dd>{result.trace.selectedPlan}</dd>
             </div>
             <div>
-              <dt>Jev requests</dt>
+              <dt>Herb requests</dt>
               <dd>
                 {result.trace.calls}
                 {result.trace.semanticVerification === "scripted-knowledge"
@@ -244,14 +244,14 @@ export function JevResponseDetails({
                 >
                   State-capital reference
                 </a>
-                . No Jev request or model assessment was used.
+                . No Herb request or model assessment was used.
               </>
             ) : result.trace.semanticVerification === "scripted-personality" ? (
-              "This is Jev Chat’s authored hometown preference. No Jev request, model assessment, or factual city ranking was used."
+              "This is Herb Chat’s authored hometown preference. No Herb request, model assessment, or factual city ranking was used."
             ) : result.trace.semanticVerification === "scripted-help" ? (
-              "This is documented application help, rendered by local rules. No Jev request or model assessment was used."
+              "This is documented application help, rendered by local rules. No Herb request or model assessment was used."
             ) : result.provenance === "demo" ? (
-              "Demo behavior is scripted. These are not measurements of Jev quality."
+              "Demo behavior is scripted. These are not measurements of Herb quality."
             ) : (
               "Model relevance checks are probabilistic and do not establish factual correctness."
             )}

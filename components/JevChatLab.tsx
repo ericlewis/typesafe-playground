@@ -111,9 +111,7 @@ export function JevChatLab() {
         return;
       if (controller.current) {
         controller.current.abort();
-        setNotice(
-          "Request stopped because API key settings changed. Retry with the current key.",
-        );
+        setNotice("Request stopped. Retry to run again.");
       }
     };
     window.addEventListener(API_KEY_EVENT, stop);
@@ -357,7 +355,7 @@ export function JevChatLab() {
         Loading your conversations…
       </div>
     );
-  const modeLabel = chat.mode === "demo" ? "Local demo" : "Live Jev";
+  const modeLabel = chat.mode === "demo" ? "Local demo" : "Live Herb";
   const suggested =
     last?.engineResult?.options ?? last?.decision?.prompts ?? [];
   return (
@@ -368,15 +366,15 @@ export function JevChatLab() {
             <MessageSquare size={18} />
           </span>
           <div>
-            <h1>Jev Chat</h1>
+            <h1>Herb Chat</h1>
             <span>Conversation, by choice.</span>
           </div>
         </div>
         <div className="jc-toolbar-middle">
           <span className="jc-dot" />
-          Jev only
+          Herb only
           <span className="jc-divider" />
-          Jev + scripted language
+          Herb + scripted language
         </div>
         <div className="jc-tools">
           <button
@@ -509,7 +507,7 @@ export function JevChatLab() {
                     ...chat,
                     draft: "",
                     boundary:
-                      "Jev and scripted composition. Sources, authored content and fiction have distinct provenance. Hashes verify integrity, not factual correctness.",
+                      "Herb and scripted composition. Sources, authored content and fiction have distinct provenance. Hashes verify integrity, not factual correctness.",
                   })
                 }
               >
@@ -609,7 +607,7 @@ export function JevChatLab() {
                   <em>An answer with an origin.</em>
                 </h2>
                 <p className="jc-intro">
-                  A conversation shaped by Jev and scripted language.
+                  A conversation shaped by Herb and scripted language.
                   <br />
                   Explore an idea. Follow the evidence. Inspect the composition.
                 </p>
@@ -657,8 +655,8 @@ export function JevChatLab() {
                 <div className="jc-first-tip">
                   <Info size={14} />
                   {chat.mode === "demo"
-                    ? "Start without a key. Local demo uses scripted rules, without model calls."
-                    : "Live mode sends this conversation and reply material to TypeSafe."}
+                    ? "Local demo uses scripted rules, without model calls."
+                    : "Live mode sends this conversation and reply material to Herb."}
                 </div>
               </div>
             ) : (
@@ -675,7 +673,7 @@ export function JevChatLab() {
                       ? "Synthetic support scenario · recommendations only"
                       : chat.space === "notes"
                         ? "Exact passages · verify against your source"
-                        : "Jev decisions · scripted composition · source provenance"}
+                        : "Herb decisions · scripted composition · source provenance"}
                   </p>
                 </div>
                 {chat.messages.map((message) => (
@@ -690,7 +688,7 @@ export function JevChatLab() {
                             <MessageSquare size={15} />
                           </span>
                         )}
-                        {message.role === "user" ? "You" : "Jev"}
+                        {message.role === "user" ? "You" : "Herb"}
                         {message.engineResult && (
                           <span>
                             {message.engineResult.trace.semanticVerification ===
@@ -705,7 +703,7 @@ export function JevChatLab() {
                                   ? `Scripted help · ${message.engineResult.provenance === "live" ? "live" : "demo"} mode`
                                   : message.engineResult.provenance === "demo"
                                     ? "Local demo"
-                                    : "Live Jev"}{" "}
+                                    : "Live Herb"}{" "}
                             ·{" "}
                             {message.engineResult.status === "answered"
                               ? "Composed response"
@@ -716,7 +714,7 @@ export function JevChatLab() {
                           <span>
                             {message.decision.provenance === "demo"
                               ? "Local demo"
-                              : "Live Jev"}{" "}
+                              : "Live Herb"}{" "}
                             ·{" "}
                             {message.decision.uncertain
                               ? "Needs context"
@@ -943,13 +941,13 @@ export function JevChatLab() {
             >
               <textarea
                 ref={composer}
-                aria-label="Message Jev"
+                aria-label="Message Herb"
                 placeholder={
                   pending
                     ? "Retry or edit the unanswered message above…"
                     : chat.space === "notes"
                       ? "Ask a question about your notes…"
-                      : "Ask something. See how Jev chooses."
+                      : "Ask something. See how Herb chooses."
                 }
                 value={chat.draft}
                 maxLength={2000}
@@ -979,7 +977,7 @@ export function JevChatLab() {
                     }
                   >
                     <option value="demo">Local demo</option>
-                    <option value="live">Live Jev</option>
+                    <option value="live">Live Herb</option>
                   </select>
                 </label>
                 <span className="jc-char-count">{chat.draft.length}/2,000</span>
@@ -1011,7 +1009,7 @@ export function JevChatLab() {
               <span>
                 {chat.mode === "demo"
                   ? "Local demo · no API calls"
-                  : "Live Jev · uses configured API key"}
+                  : "Live Herb · herb-latest"}
               </span>
               <span>Enter to send · Shift + Enter for a new line</span>
             </div>
@@ -1026,7 +1024,7 @@ export function JevChatLab() {
             <div className="jc-panel-heading">
               <span>
                 {panel === "guide"
-                  ? "A guide to Jev Chat"
+                  ? "A guide to Herb Chat"
                   : "Your source notes"}
               </span>
               <button
@@ -1044,7 +1042,7 @@ export function JevChatLab() {
                   <span className="jc-eyebrow">THE ANSWER STARTS HERE</span>
                   <h2>Bring the context.</h2>
                   <p>
-                    Add plain text with a blank line between passages. Jev can
+                    Add plain text with a blank line between passages. Herb can
                     select several relevant paragraphs and compose an answer
                     around exact quotations. It cannot independently fact-check
                     them.
@@ -1078,7 +1076,7 @@ export function JevChatLab() {
                     </button>
                   )}
                   <div className="jc-guide-callout">
-                    Notes are saved in this browser. In Live Jev mode, they are
+                    Notes are saved in this browser. In Live Herb mode, they are
                     sent with every request. Do not paste secrets.
                   </div>
                 </>
@@ -1089,14 +1087,14 @@ export function JevChatLab() {
                   </span>
                   <h2>Understand the choice.</h2>
                   <p>
-                    Jev interprets your question and selects supported meanings.
+                    Herb interprets your question and selects supported meanings.
                     Scripted language rules compose the response, and a content
                     hash records its exact parts.
                   </p>
                   <div className="jc-guide-flow">
                     <span>Your question</span>
                     <ChevronRight size={14} />
-                    <span>Jev decisions</span>
+                    <span>Herb decisions</span>
                     <ChevronRight size={14} />
                     <span>Composition</span>
                   </div>
@@ -1104,7 +1102,7 @@ export function JevChatLab() {
                   <div className="jc-guide-item">
                     <Zap size={17} />
                     <div>
-                      <strong>Meet Jev</strong>
+                      <strong>Meet Herb</strong>
                       <p>
                         Ask how this works, what it remembers, or where its
                         limits are.
@@ -1149,12 +1147,12 @@ export function JevChatLab() {
                     <summary>Demo versus live</summary>
                     <p>
                       Local demo uses scripted intent and relevance rules. It
-                      does not measure Jev quality. Live mode batches semantic
+                      does not measure Herb quality. Live mode batches semantic
                       decisions and can evaluate composed candidates in a second
                       request. Built-in help is scripted in either mode and
-                      makes no Jev request. Set an API key in the playground
-                      header, then choose Live Jev before the first message. The
-                      baseline preserves the original whole-reply selector.
+                      makes no Herb request. Choose Live Herb before the first
+                      message to use the live model. The baseline preserves the
+                      original whole-reply selector.
                     </p>
                   </details>
                   <details>
@@ -1186,9 +1184,8 @@ export function JevChatLab() {
                     <p>
                       Up to 12 conversations are saved locally in this browser,
                       with 40 messages per thread. Exports include messages and
-                      notes, but not the API key setting. Local storage is
-                      unencrypted. Live requests send the thread and reply
-                      material to TypeSafe.
+                      notes. Local storage is unencrypted. Live requests send
+                      the thread and reply material to the Herb endpoint.
                     </p>
                   </details>
                   <details>

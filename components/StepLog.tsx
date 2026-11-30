@@ -26,9 +26,9 @@ export function StepLog({ entries }: { entries: RoutingLogEntry[] }) {
                   {e.source === "deterministic"
                     ? "Policy / graph"
                     : e.source === "mock"
-                      ? "Mock Jev"
+                      ? "Mock Herb"
                       : e.source === "jev"
-                        ? "Live Jev"
+                        ? "Live Herb"
                         : "Unavailable"}
                 </span>
                 {e.policyOverride && (

@@ -127,7 +127,7 @@ export async function POST(request: Request) {
       build = localOnly
         ? localBudgetBuild(
             collection.candidates,
-            "Local selection requested; Jev was not called.",
+            "Local selection requested; Herb was not called.",
           )
         : await selectPcBuild(
             collection.candidates,

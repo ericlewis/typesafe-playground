@@ -128,7 +128,7 @@ export function HunkDecisionTrace({
             {r.source === "mock"
               ? "mock predictions"
               : r.source === "jev"
-                ? "live Jev predictions"
+                ? "live Herb predictions"
                 : "not classified"}
           </span>
         </li>

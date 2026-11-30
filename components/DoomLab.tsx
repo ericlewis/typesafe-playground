@@ -225,7 +225,7 @@ export function DoomLab() {
             ? "Stopped."
             : e instanceof Error
               ? e.message
-              : "Jev request failed. Resume to retry.",
+              : "Herb request failed. Resume to retry.",
         );
       } finally {
         if (epoch.current === round) {
@@ -313,8 +313,8 @@ export function DoomLab() {
     <div className="workspace compact-lab doom-lab">
       <Heading
         eyebrow="Reactive decisions · browser arena"
-        title="JevDoom."
-        description="Ten actions. One tiny decision at a time. Play the first-person 3D shooter, then hand the controls to Jev."
+        title="HerbDoom."
+        description="Ten actions. One tiny decision at a time. Play the first-person 3D shooter, then hand the controls to Herb."
       />
       <div className="doom-layout">
         <section
@@ -354,7 +354,7 @@ export function DoomLab() {
           <div className="doom-arena-content">
             <div className="doom-capture-caption">
               SECTOR 01 <span>•</span> A LITTLE CHAOS, CLASSIFIED.
-              <small>TypeSafe AI · Powered by Jev</small>
+              <small>Powered by Herb</small>
             </div>
             <ControlModeToggle
               mode={mode}
@@ -449,7 +449,7 @@ export function DoomLab() {
                   Chaos mode · hide enemy distance
                 </label>
                 <label>
-                  Frames per Jev batch
+                  Frames per Herb batch
                   <select
                     value={batchSize}
                     onChange={(e) => reset(mode, chaos, Number(e.target.value))}
@@ -462,7 +462,7 @@ export function DoomLab() {
               </div>
               <p className="doom-controls-hint">
                 Changing controls or chaos starts a fresh run. The optional
-                tactical map shows the whole arena; Jev gets only the
+                tactical map shows the whole arena; Herb gets only the
                 inspectable visibility features. No Doom assets or emulator are
                 required.
               </p>
@@ -498,7 +498,7 @@ export function DoomLab() {
               <div>
                 <span className="eyebrow">
                   {mode === "jev"
-                    ? "Jev’s latest choice"
+                    ? "Herb’s latest choice"
                     : mode === "human"
                       ? "Your latest action"
                       : "Random baseline action"}
@@ -542,8 +542,8 @@ export function DoomLab() {
               </div>
             </div>
             <p className="doom-controls-hint">
-              Jev waits for each response, then applies one action. Turns toward
-              a visible enemy stop at its bearing; Jev still chooses when to
+              Herb waits for each response, then applies one action. Turns toward
+              a visible enemy stop at its bearing; Herb still chooses when to
               turn and shoot. Throughput = valid classifications ÷ elapsed
               request time, including the safety queue and network. The 200ms
               target is a demo challenge, not a claim about human perception.
@@ -551,13 +551,13 @@ export function DoomLab() {
             </p>
             <p className="doom-run-status" role="status">
               {pending
-                ? "Jev is scoring " +
+                ? "Herb is scoring " +
                   batchSize +
                   " captured frame" +
                   (batchSize === 1 ? "" : "s") +
                   "…"
                 : mode !== "jev"
-                  ? "Switch to Jev control to watch live classification."
+                  ? "Switch to Herb control to watch live classification."
                   : last
                     ? last.applied
                       ? "Newest frame accepted; earlier frames are trace only."

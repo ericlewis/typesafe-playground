@@ -1,6 +1,6 @@
 export function JevDoomBrand() {
   return (
-    <div className="jevdoom-brand" aria-label="JevDoom. Tiny bot, big trouble.">
+    <div className="jevdoom-brand" aria-label="HerbDoom. Tiny bot, big trouble.">
       <svg viewBox="0 0 64 64" aria-hidden="true">
         <path d="M32 7v9" stroke="#b7f3ff" strokeWidth="4" />
         <circle cx="32" cy="6" r="4" fill="#ff89ca" />
@@ -39,7 +39,7 @@ export function JevDoomBrand() {
       </svg>
       <div>
         <strong>
-          Jev<span>Doom</span>
+          Herb<span>Doom</span>
           <i>✦</i>
         </strong>
         <small>TINY BOT. BIG TROUBLE.</small>

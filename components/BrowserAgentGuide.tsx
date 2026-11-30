@@ -7,7 +7,7 @@ export function BrowserAgentGuide() {
       <header className="guide-intro">
         <h2>From a goal to eight checked parts.</h2>
         <p>
-          Your local browser reads Newegg. Jev ranks observed choices. Code
+          Your local browser reads Newegg. Herb ranks observed choices. Code
           checks the budget.
         </p>
       </header>
@@ -58,10 +58,10 @@ export function BrowserAgentGuide() {
             </dd>
           </div>
           <div>
-            <dt>Jev key</dt>
+            <dt>Herb endpoint</dt>
             <dd>
-              Configure <code>TYPESAFE_API_KEY</code>. No text-generation model
-              is required.
+              Configured on the server via <code>TYPESAFE_API_URL</code>. No
+              text-generation model is required.
             </dd>
           </div>
           <div>
@@ -102,7 +102,7 @@ export function BrowserAgentGuide() {
           <div>
             <dt>Billing fallback</dt>
             <dd>
-              If Jev reaches a billing or quota limit, a labeled local
+              If Herb reaches a billing or quota limit, a labeled local
               price-only baseline keeps research moving. Inspector retains the
               error. This baseline is not a performance ranking.
             </dd>
@@ -115,7 +115,7 @@ export function BrowserAgentGuide() {
           <div>
             <dt>Debug report</dt>
             <dd>
-              Candidate IDs, document URLs and hashes, exact Jev exchanges,
+              Candidate IDs, document URLs and hashes, exact Herb exchanges,
               timing, reported token usage, and unresolved checks.
             </dd>
           </div>
@@ -136,7 +136,7 @@ export function BrowserAgentGuide() {
       <section aria-labelledby="guide-native">
         <h3 id="guide-native">Native browser commands</h3>
         <p>
-          <a href="/agents/jev-browser-agent/native">Open the native Jev workspace</a>{" "}
+          <a href="/agents/jev-browser-agent/native">Open the native Herb workspace</a>{" "}
           to run batched form actions, inspect delta updates, and measure tokens
           per action. Synthetic benchmarks and live Newegg navigation are
           labeled separately.
@@ -148,7 +148,7 @@ export function BrowserAgentGuide() {
           <div>
             <dt>Process</dt>
             <dd>
-              Observe → choose → validate → act on a synthetic page. Jev picks
+              Observe → choose → validate → act on a synthetic page. Herb picks
               operations, target IDs, and literal goal spans for text fields.
             </dd>
           </div>

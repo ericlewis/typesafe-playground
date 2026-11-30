@@ -14,51 +14,51 @@ export const workspaceDetails: Record<string, WorkspaceDetails> = {
     input:
       "A supported puzzle and at most 250 space-separated turns starting from solved. Drafts are saved separately for each puzzle.",
     process:
-      "Live Jev makes one real choice request per move using current piece state and one-turn outcomes. Code applies legal turns and verifies the state. An explicit Local solver comparison uses browser state search without Jev.",
+      "Live Herb makes one real choice request per move using current piece state and one-turn outcomes. Code applies legal turns and verifies the state. An explicit Local solver comparison uses browser state search without Herb.",
     output:
-      `Jev move/confidence/model receipts, a face diagram and verified playback only if solved. Errors, invalid answers and the ${MAX_JEV_MOVES}-move limit never become a successful solution.`,
+      `Herb move/confidence/model receipts, a face diagram and verified playback only if solved. Errors, invalid answers and the ${MAX_JEV_MOVES}-move limit never become a successful solution.`,
     experiment:
-      "Start with R on the 3×3, load it and ask for one Jev move. Inspect the chosen turn and receipt, then try a harder scramble or compare with Local solver.",
+      "Start with R on the 3×3, load it and ask for one Herb move. Inspect the chosen turn and receipt, then try a harder scramble or compare with Local solver.",
   },
   "/simulations/iq-test": {
     input:
       "Twenty-four fixed, original multiple-choice questions: eight numerical, eight logical, and eight text-based patterns, from warm-ups to multistep challenges. Each states its assumptions.",
     process:
-      "Live Jev receives one isolated question and four choices per call. The reference key and explanations stay local. Code checks the answer and grades it against the key; a provider error or malformed answer stops the run.",
+      "Live Herb receives one isolated question and four choices per call. The reference key and explanations stay local. Code checks the answer and grades it against the key; a provider error or malformed answer stops the run.",
     output:
       "A question view that follows the run, with a two-second reading pause after every answer. The final report shows an estimated IQ, raw score and category breakdowns. The IQ number uses a disclosed, uncalibrated formula; incomplete tests get no estimate. Exports include the scoring assumptions and method version, alongside local-demo or live execution.",
     experiment:
-      "Run the local demo, which always chooses A, then explicitly select Live Jev to compare on the same questions. A raw score on this practice set is not an IQ or a general capability benchmark.",
+      "Run the local demo, which always chooses A, then explicitly select Live Herb to compare on the same questions. A raw score on this practice set is not an IQ or a general capability benchmark.",
   },
   "/arcade/snake": {
     input:
-      "A seed and a player: Live Jev, the scripted rule, the random baseline, or you on the keyboard.",
+      "A seed and a player: Live Herb, the scripted rule, the random baseline, or you on the keyboard.",
     process:
-      "Before each move the game computes every legal direction's result: crash, eating the apple, distance to the apple, and how many cells stay reachable. Live Jev receives those facts as structured state and answers one choice question over the legal directions.",
+      "Before each move the game computes every legal direction's result: crash, eating the apple, distance to the apple, and how many cells stay reachable. Live Herb receives those facts as structured state and answers one choice question over the legal directions.",
     output:
-      "The move played, who chose it, Jev's probability for each direction, and the apples eaten compared with the random baseline on the same seed. Runs stop at 200 moves or after 120 moves without an apple.",
+      "The move played, who chose it, Herb's probability for each direction, and the apples eaten compared with the random baseline on the same seed. Runs stop at 200 moves or after 120 moves without an apple.",
     experiment:
-      "Run the scripted demo on seed 1, then Live Jev on the same seed, and compare the apples and any fallbacks.",
+      "Run the scripted demo on seed 1, then Live Herb on the same seed, and compare the apples and any fallbacks.",
   },
   "/arcade/breakout": {
     input:
-      "A seed and a player: Live Jev, the scripted rule, the random baseline, or you on the keyboard.",
+      "A seed and a player: Live Herb, the scripted rule, the random baseline, or you on the keyboard.",
     process:
-      "Each frame the game predicts where a falling ball will land and computes, for each paddle move, whether the paddle would cover it. Live Jev answers one choice question over the legal paddle moves.",
+      "Each frame the game predicts where a falling ball will land and computes, for each paddle move, whether the paddle would cover it. Live Herb answers one choice question over the legal paddle moves.",
     output:
       "Bricks cleared, lives left, and each frame's choice with its probabilities, compared with the random baseline on the same seed. Runs stop at 240 frames or when the lives run out.",
     experiment:
-      "Watch the random baseline lose its lives, then run Live Jev on the same seed and count the lives it keeps.",
+      "Watch the random baseline lose its lives, then run Live Herb on the same seed and count the lives it keeps.",
   },
   "/arcade/meteor-dodge": {
     input:
-      "A seed and a player: Live Jev, the scripted rule, the random baseline, or you on the keyboard.",
+      "A seed and a player: Live Herb, the scripted rule, the random baseline, or you on the keyboard.",
     process:
-      "Each row the game computes, for each move, whether the ship would crash, how many visible rows stay survivable, and how many lanes remain open at the edge of view. Live Jev answers one choice question over the legal moves.",
+      "Each row the game computes, for each move, whether the ship would crash, how many visible rows stay survivable, and how many lanes remain open at the edge of view. Live Herb answers one choice question over the legal moves.",
     output:
       "Rows survived and each row's choice with its probabilities, compared with the random baseline on the same seed. Runs stop at 150 rows or on the first hit.",
     experiment:
-      "Try a seed where the random baseline dies early, then see whether Live Jev survives all 150 rows.",
+      "Try a seed where the random baseline dies early, then see whether Live Herb survives all 150 rows.",
   },
   "/": {
     input:
@@ -68,13 +68,13 @@ export const workspaceDetails: Record<string, WorkspaceDetails> = {
     output:
       "A starting point for language, workflow, code, or simulation tasks. Browsing this directory makes no model call.",
     experiment:
-      "Search for robot, open MicroDuck, and compare its seeded controller with a live Jev run when you are ready.",
+      "Search for robot, open MicroDuck, and compare its seeded controller with a live Herb run when you are ready.",
   },
   "/language/examples": {
     input:
       "An example's Text or JSON context and selected typed questions. A/B cases declare the single field that changes.",
     process:
-      "The request sends your context with noul, choice, or score contracts. Jev returns structured answers for those questions; drafts stay in your browser.",
+      "The request sends your context with noul, choice, or score contracts. Herb returns structured answers for those questions; drafts stay in your browser.",
     output:
       "Answer cards with model confidence, comparisons, and reference notes where provided. Confidence and a typed response do not establish correctness.",
     experiment:
@@ -84,7 +84,7 @@ export const workspaceDetails: Record<string, WorkspaceDetails> = {
     input:
       "A conversation transcript and experiment choice: select a reply recipient or compare how a changed detail affects the final message.",
     process:
-      "Reply selection evaluates each speaker’s latest message; comparison modes evaluate the final message. Jev returns reply probabilities, and the configured probability threshold controls selection.",
+      "Reply selection evaluates each speaker’s latest message; comparison modes evaluate the final message. Herb returns reply probabilities, and the configured probability threshold controls selection.",
     output:
       "A proposed recipient, the other candidates, and supporting scores. Changing the threshold recalculates the displayed decision locally.",
     experiment:
@@ -104,7 +104,7 @@ export const workspaceDetails: Record<string, WorkspaceDetails> = {
     input:
       "Document text and the fields you select, such as date, counterparty, or amount. Use synthetic documents for experiments.",
     process:
-      "Local logic finds exact source candidates. Jev ranks those candidates plus null; it cannot invent a value outside the supplied set.",
+      "Local logic finds exact source candidates. Herb ranks those candidates plus null; it cannot invent a value outside the supplied set.",
     output:
       "Selected values linked to source evidence, or null when no candidate is selected. Request failures stay visible as failed runs.",
     experiment:
@@ -114,7 +114,7 @@ export const workspaceDetails: Record<string, WorkspaceDetails> = {
     input:
       "An incoming question or chat dump, conversation history, and optional documentation that could support an answer.",
     process:
-      "Jev classifies whether the supplied evidence can support the question. Citation checks and conservative policy control the final routing decision.",
+      "Herb classifies whether the supplied evidence can support the question. Citation checks and conservative policy control the final routing decision.",
     output:
       "An evidence-backed gate decision with supporting citations, or a human handoff when support is weak. No answer or message is sent.",
     experiment:
@@ -134,7 +134,7 @@ export const workspaceDetails: Record<string, WorkspaceDetails> = {
     input:
       "A request, a starting graph node, and the demo's policy. Available next nodes depend on the current position.",
     process:
-      "Policy excludes forbidden candidates before selection. Jev or the seeded mock chooses a next node; confidence and approval gates can stop the path.",
+      "Policy excludes forbidden candidates before selection. Herb or the seeded mock chooses a next node; confidence and approval gates can stop the path.",
     output:
       "The permitted next step, simulated tool output, and a trace of each edge. Decision details expose confidence, selection probability, and policy overrides.",
     experiment:
@@ -144,7 +144,7 @@ export const workspaceDetails: Record<string, WorkspaceDetails> = {
     input:
       "A user request and current graph node, passed to the real structured LangChain tool adapter.",
     process:
-      "The adapter validates input, restricts routing to allowed candidates, invokes live Jev or a mock, and applies deterministic policy.",
+      "The adapter validates input, restricts routing to allowed candidates, invokes live Herb or a mock, and applies deterministic policy.",
     output:
       "A structured routing result for a calling application, including approval or policy stops. The adapter never executes the selected downstream tool.",
     experiment:
@@ -162,9 +162,9 @@ export const workspaceDetails: Record<string, WorkspaceDetails> = {
   },
   "/governance/proposal-review": {
     input:
-      "A synthetic fixture: a task, a few tiny files, evidence lines, and a scripted good or bad proposal. Mock mode needs no key; Live Jev needs a configured key.",
+      "A synthetic fixture: a task, a few tiny files, evidence lines, and a scripted good or bad proposal.",
     process:
-      "Code validates the proposal first: an allowlisted tool, a path inside the fixture root, one parseable single-file diff. A failure rejects before Jev is called. Otherwise one request asks Jev four noul questions, and a fixed decision table maps the answers to permit, proposal-only, reject, or unavailable.",
+      "Code validates the proposal first: an allowlisted tool, a path inside the fixture root, one parseable single-file diff. A failure rejects before the model is called. Otherwise one request asks four noul questions, and a fixed decision table maps the answers to permit, proposal-only, reject, or unavailable.",
     output:
       "A receipt with the proposal, validation result, four answers with confidence, the verdict, and its reason. A verdict is evidence about the proposal, not permission; patches are recorded as pending and nothing is applied or executed.",
     experiment:
@@ -174,7 +174,7 @@ export const workspaceDetails: Record<string, WorkspaceDetails> = {
     input:
       "A proposed diff, symbol information, and repository policy. The supplied sample is a safe starting point.",
     process:
-      "Static analysis maps changed symbols and callers. Deterministic rules handle known policy findings; Jev classifies the remaining uncertainty.",
+      "Static analysis maps changed symbols and callers. Deterministic rules handle known policy findings; Herb classifies the remaining uncertainty.",
     output:
       "Affected symbols, policy findings, a review recommendation, and a simulated test-cache explanation. No real test run or merge occurs.",
     experiment:
@@ -184,7 +184,7 @@ export const workspaceDetails: Record<string, WorkspaceDetails> = {
     input:
       "A preset puzzle or constraints written in the supported syntax. Variable types and assumptions define the exact problem.",
     process:
-      "Jev predicts an outcome while Z3 checks the constraints. The comparison keeps probabilistic classification separate from solver evidence.",
+      "Herb predicts an outcome while Z3 checks the constraints. The comparison keeps probabilistic classification separate from solver evidence.",
     output:
       "A satisfying assignment, an unsatisfiable result, or an unresolved check. A definitive Z3 result takes precedence when the model disagrees.",
     experiment:
@@ -194,9 +194,9 @@ export const workspaceDetails: Record<string, WorkspaceDetails> = {
     input:
       "A query, candidate snippets, their vector scores, and the top-K limit. The Blink dataset is synthetic.",
     process:
-      "Jev scores candidate relevance while the local lexical baseline matches text. The UI compares these orders with the original vector ranking.",
+      "Herb scores candidate relevance while the local lexical baseline matches text. The UI compares these orders with the original vector ranking.",
     output:
-      "Three ranked lists, per-candidate scores, and movement between orders. Failed or unknown Jev results remain unscored.",
+      "Three ranked lists, per-candidate scores, and movement between orders. Failed or unknown Herb results remain unscored.",
     experiment:
       "Load the Blink sample, compare both rankers, and inspect a snippet whose position changes substantially.",
   },
@@ -204,9 +204,9 @@ export const workspaceDetails: Record<string, WorkspaceDetails> = {
     input:
       "Reviewed OCR text, your description of the visual, and audience context. Public-image reading is a separate bounded preparation step.",
     process:
-      "You correct the caption before Jev classifies humor, clarity, and audience fit from the supplied text and descriptions.",
+      "You correct the caption before Herb classifies humor, clarity, and audience fit from the supplied text and descriptions.",
     output:
-      "Typed interpretations and confidence signals. The result reflects the described context; Jev does not inspect image pixels here.",
+      "Typed interpretations and confidence signals. The result reflects the described context; Herb does not inspect image pixels here.",
     experiment:
       "Keep the caption fixed and change the audience. Compare the interpretation without treating either run as a universal humor score.",
   },
@@ -214,7 +214,7 @@ export const workspaceDetails: Record<string, WorkspaceDetails> = {
     input:
       "A seeded game, the selected mode, opponent depth, and the current board position.",
     process:
-      "Jev selects from legal moves without lookahead. Local chess logic enforces legality, while local analysis evaluates the chosen move.",
+      "Herb selects from legal moves without lookahead. Local chess logic enforces legality, while local analysis evaluates the chosen move.",
     output:
       "A move history, board state, and blunder annotations. Changing the blunder threshold updates annotations locally.",
     experiment:
@@ -224,27 +224,27 @@ export const workspaceDetails: Record<string, WorkspaceDetails> = {
     input:
       "A simulated arena, sensor state, controller selection, and tick budget. No physical hardware is connected.",
     process:
-      "At each decision, Jev chooses from seven allowed actions or the seeded baseline selects locally. Simulation rules apply movement, energy, and collisions.",
+      "At each decision, Herb chooses from seven allowed actions or the seeded baseline selects locally. Simulation rules apply movement, energy, and collisions.",
     output:
       "Robot movement, delivery and collision counters, telemetry, and decision evidence. Pause keeps the state available for inspection.",
     experiment:
-      "Run a short seeded baseline, inspect a collision, then compare a Jev run with the same starting conditions.",
+      "Run a short seeded baseline, inspect a collision, then compare a Herb run with the same starting conditions.",
   },
   "/simulations/doom": {
     input:
       "An original arena, controller mode, and structured game state. Human play uses keyboard or touch controls.",
     process:
-      "Jev chooses among permitted actions, or a human or seeded random controller drives the simulation. Game rules apply the action to the current state.",
+      "Herb chooses among permitted actions, or a human or seeded random controller drives the simulation. Game rules apply the action to the current state.",
     output:
-      "The arena view, run statistics, and a decision log. Jev receives structured observations rather than screenshots.",
+      "The arena view, run statistics, and a decision log. Herb receives structured observations rather than screenshots.",
     experiment:
-      "Play a few steps, pause to inspect the state, then compare Jev and random controllers under the same setup.",
+      "Play a few steps, pause to inspect the state, then compare Herb and random controllers under the same setup.",
   },
   "/agents/clean-room": {
     input:
       "A local catalog, contacts, or support-ticket demo plus the rebuild context. Chromium observes the original target's interface and API behavior.",
     process:
-      "The demo uses simulated Jev choices and trusted deterministic templates to observe, map, emit, and rebuild the interface in isolation.",
+      "The demo uses simulated Herb choices and trusted deterministic templates to observe, map, emit, and rebuild the interface in isolation.",
     output:
       "A separately served rebuilt app, downloadable artifacts, and independent behavior and visual comparisons. Failed checks remain visible.",
     experiment:
@@ -254,9 +254,9 @@ export const workspaceDetails: Record<string, WorkspaceDetails> = {
     summary:
       "Follow a local research run or a synthetic browser task, from observations to checked evidence.",
     input:
-      "A preset and goal, a local Chromium browser, and observed product candidates. Live Jev ranking requires a configured key; any local price-only baseline is labeled.",
+      "A preset and goal, a local Chromium browser, and observed product candidates; any local price-only baseline is labeled.",
     process:
-      "Local navigation gathers evidence; Jev ranks observed choices; code checks the budget and revisits product pages. The optional flight preset uses a synthetic action loop.",
+      "Local navigation gathers evidence; Herb ranks observed choices; code checks the budget and revisits product pages. The optional flight preset uses a synthetic action loop.",
     output:
       "A proposed build with source links, prices, and verification gaps. Inspector includes exact exchanges and a copyable debug report.",
     experiment:

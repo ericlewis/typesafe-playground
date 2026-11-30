@@ -42,7 +42,7 @@ export function ContextInput({
         value={transcript}
         maxLength={40000}
         spellCheck={false}
-        placeholder="Val — 09:02&#10;The API key stays server-side."
+        placeholder="Val — 09:02&#10;Can you review this change?"
         onChange={(event) => onTranscript(event.target.value)}
       />
       <span className="field-hint">{transcriptHint}</span>

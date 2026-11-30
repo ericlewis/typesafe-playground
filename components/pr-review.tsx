@@ -176,7 +176,7 @@ export function PullRequestReview() {
       <Heading
         eyebrow="PR REVIEW LAB"
         title="Review the risky parts."
-        description="Jev classifies each hunk. A configurable gate queues the hard cases for an LLM or human."
+        description="Herb classifies each hunk. A configurable gate queues the hard cases for an LLM or human."
       >
         <button className="button" disabled={locked} onClick={demo}>
           <GitPullRequest size={16} />
@@ -275,7 +275,7 @@ export function PullRequestReview() {
               <summary>Advanced thresholds</summary>
               <h3>Routing thresholds</h3>
               <p className="muted">
-                Uses the lower of Jev’s confidence and selected probability.
+                Uses the lower of Herb’s confidence and selected probability.
                 Changes re-route existing results without another request.
               </p>
               <div className="threshold-fields">
@@ -315,7 +315,7 @@ export function PullRequestReview() {
           <div className="panel-bottom review-run-bar">
             <p className="muted">
               {pr
-                ? `${hunks.filter((h) => h.complete).length} Jev requests · up to 3 in parallel`
+                ? `${hunks.filter((h) => h.complete).length} Herb requests · up to 3 in parallel`
                 : "One click loads and reviews the PR."}
             </p>
             <RunButton
@@ -401,7 +401,7 @@ export function PullRequestReview() {
                 </div>
                 {mode === "mock" && (
                   <p className="notice">
-                    Mock results — no Jev request was made.
+                    Mock results — no Herb request was made.
                   </p>
                 )}
                 <div className="review-progress" role="status">
@@ -638,7 +638,7 @@ function HunkCard({
           {result.source === "mock"
             ? "Mock fixture"
             : result.source === "jev"
-              ? "Jev closed-set classification"
+              ? "Herb closed-set classification"
               : "Unclassified"}{" "}
           ·{" "}
           {result.hunk.previousPath &&

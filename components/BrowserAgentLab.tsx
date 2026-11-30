@@ -114,7 +114,7 @@ export function BrowserAgentLab() {
         </Link>
         <div className="browser-identity">
           <Globe2 size={18} />
-          <h1>Jev-powered browser agent</h1>
+          <h1>Herb-powered browser agent</h1>
         </div>
         <div className="browser-address">
           <span className="browser-status-dot" data-busy={busy} />
@@ -258,7 +258,7 @@ function FlightBrowserAgentLab({
 }) {
   useUsage();
   const quotaBlocked = usageBlocked();
-  const [model, setModel] = useState("jev-latest");
+  const [model, setModel] = useState("herb-latest");
   const textMode: TextHelperMode = "jev-span";
   const [sandbox, setSandbox] = useState<SandboxOptions>(defaultSandbox);
   const [sandboxKey, setSandboxKey] = useState(0);
@@ -359,7 +359,7 @@ function FlightBrowserAgentLab({
       : (state.log.find((e) => e.step === selected) ?? last);
   const table = state.page ? formatElementTable(state.page.elements) : [];
   const escalations = state.log.filter((e) => isEscalation(e.outcome)).length;
-  const helperLabel = "Jev picks a span of the goal";
+  const helperLabel = "Herb picks a span of the goal";
   return (
     <div className="agent-workspace" data-status={state.status}>
       <section className="agent-sandbox-panel" aria-label="Browser page">
@@ -525,7 +525,7 @@ function FlightBrowserAgentLab({
                 </>
               ) : (
                 <p className="field-hint">
-                  Runs when Jev chooses DONE, or on demand. It reads the sandbox
+                  Runs when Herb chooses DONE, or on demand. It reads the sandbox
                   DOM, never the model.
                 </p>
               )}
@@ -538,7 +538,7 @@ function FlightBrowserAgentLab({
         >
           <section className="panel lab-panel">
             <div className="panel-heading">
-              <h2>What Jev sees</h2>
+              <h2>What Herb sees</h2>
               <span className="tag">
                 {table.length} {table.length === 1 ? "element" : "elements"}
               </span>
@@ -591,7 +591,7 @@ function FlightBrowserAgentLab({
                       target confidence {percent(shown.targetConfidence)}
                     </span>
                   )}
-                  <span className="tag">Jev {shown.jevLatencyMs} ms</span>
+                  <span className="tag">Herb {shown.jevLatencyMs} ms</span>
                   {shown.textHelper && (
                     <span className="tag">
                       text · {shown.textHelper} · {shown.textLatencyMs} ms

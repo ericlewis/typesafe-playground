@@ -15,26 +15,26 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ],
       [
         "Load and solve",
-        `Load the scramble, then request one Jev move or a run of up to ${MAX_JEV_MOVES} moves. Live Jev uses your configured key; Local solver is an explicit no-model comparison.`,
+        `Load the scramble, then request one Herb move or a run of up to ${MAX_JEV_MOVES} moves. Live Herb runs on the inference endpoint; Local solver is an explicit no-model comparison.`,
       ],
       [
         "Follow the moves",
-        "Inspect Jev decision receipts and the current state. Only a solved state gets verified playback; incomplete attempts stay unsolved.",
+        "Inspect Herb decision receipts and the current state. Only a solved state gets verified playback; incomplete attempts stay unsolved.",
       ],
     ],
     boundary:
-      "Jev selects turns from current state and one-turn outcomes. It may fail to solve; local code enforces legal moves and checks the state. No automatic local-solver fallback, camera/color input or shortest-solution claim.",
-    flow: ["Scrambled state", "Jev move choices", "Local state check"],
+      "Herb selects turns from current state and one-turn outcomes. It may fail to solve; local code enforces legal moves and checks the state. No automatic local-solver fallback, camera/color input or shortest-solution claim.",
+    flow: ["Scrambled state", "Herb move choices", "Local state check"],
   },
   "/simulations/iq-test": {
     steps: [
       [
         "Choose a run",
-        "Local demo always selects A without a model call. Live Jev uses your configured key for up to 24 questions.",
+        "Local demo always selects A without a model call. Live Herb runs up to 24 questions.",
       ],
       [
         "Watch each answer",
-        "The view follows Jev and holds each answer for two seconds. Inspect earlier questions at any time, then enable Follow current question to rejoin the run.",
+        "The view follows Herb and holds each answer for two seconds. Inspect earlier questions at any time, then enable Follow current question to rejoin the run.",
       ],
       [
         "Read the final breakdown",
@@ -42,14 +42,14 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ],
     ],
     boundary:
-      "The IQ estimate uses assumed reference values, not human norms. Confidence does not prove correctness. Reference answers are withheld from Jev; patterns are sent as text.",
-    flow: ["Reasoning puzzle", "Jev choice", "Checked answer"],
+      "The IQ estimate uses assumed reference values, not human norms. Confidence does not prove correctness. Reference answers are withheld from Herb; patterns are sent as text.",
+    flow: ["Reasoning puzzle", "Herb choice", "Checked answer"],
   },
   "/arcade/snake": {
     steps: [
       [
         "Pick a player",
-        "Scripted demo and Random baseline run locally. Live Jev uses the configured key, one request per move.",
+        "Scripted demo and Random baseline run locally. Live Herb sends one request per move.",
       ],
       [
         "Play a seed",
@@ -61,14 +61,14 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ],
     ],
     boundary:
-      "The game computes each direction's outcome and flood-fill room. Jev chooses one offered direction. Forced and fallback moves are labeled and never counted as Jev choices.",
-    flow: ["Board features", "Jev choice", "Next direction"],
+      "The game computes each direction's outcome and flood-fill room. Herb chooses one offered direction. Forced and fallback moves are labeled and never counted as Herb choices.",
+    flow: ["Board features", "Herb choice", "Next direction"],
   },
   "/arcade/breakout": {
     steps: [
       [
         "Pick a player",
-        "Scripted demo and Random baseline run locally. Live Jev uses the configured key, one request per frame.",
+        "Scripted demo and Random baseline run locally. Live Herb sends one request per frame.",
       ],
       [
         "Play a seed",
@@ -80,14 +80,14 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ],
     ],
     boundary:
-      "The game predicts where a falling ball lands. Jev chooses left, stay or right each frame. It is reactive control, not planning, and malformed answers hold the paddle still.",
-    flow: ["Ball and paddle", "Jev choice", "Paddle move"],
+      "The game predicts where a falling ball lands. Herb chooses left, stay or right each frame. It is reactive control, not planning, and malformed answers hold the paddle still.",
+    flow: ["Ball and paddle", "Herb choice", "Paddle move"],
   },
   "/arcade/meteor-dodge": {
     steps: [
       [
         "Pick a player",
-        "Scripted demo and Random baseline run locally. Live Jev uses the configured key, one request per row.",
+        "Scripted demo and Random baseline run locally. Live Herb sends one request per row.",
       ],
       [
         "Play a seed",
@@ -99,18 +99,18 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ],
     ],
     boundary:
-      "The game computes a nine-row look-ahead for each move. Jev chooses one offered move. The world keeps one survivable path, so a crash is a decision error.",
-    flow: ["Lanes ahead", "Jev choice", "Lane change"],
+      "The game computes a nine-row look-ahead for each move. Herb chooses one offered move. The world keeps one survivable path, so a crash is a decision error.",
+    flow: ["Lanes ahead", "Herb choice", "Lane change"],
   },
   "/language/jev-chat": {
     steps: [
       [
         "Choose a topic",
-        "Explore Jev, try synthetic support, add your own notes, or compose a fictional scene.",
+        "Explore Herb, try synthetic support, add your own notes, or compose a fictional scene.",
       ],
       [
         "Start a conversation",
-        "Local demo needs no key. Select Live Jev before the first message to use the model.",
+        "Local demo runs in the browser. Select Live Herb before the first message to use the model.",
       ],
       [
         "Inspect the response",
@@ -118,8 +118,8 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ],
     ],
     boundary:
-      "Jev chooses meanings and code composes language. Demo uses local rules. Hashes verify integrity, not truth. No downstream actions execute.",
-    flow: ["Question", "Jev decisions", "Composed response"],
+      "Herb chooses meanings and code composes language. Demo uses local rules. Hashes verify integrity, not truth. No downstream actions execute.",
+    flow: ["Question", "Herb decisions", "Composed response"],
   },
   "/": {
     steps: [
@@ -137,18 +137,18 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ],
     ],
     boundary:
-      "This is an independent community playground. Live model outputs, seeded demos, and solver checks are labeled separately; none proves general model quality.",
+      "This is an interactive decision playground for Herb. Live model outputs, seeded demos, and solver checks are labeled separately; none proves general model quality.",
     flow: ["Pick a task", "Try an example", "Inspect evidence"],
   },
   "/agents/jev-browser-agent": {
     steps: [
       [
         "Set a goal",
-        "Choose a preset and review the task. PC research requires the local browser runtime. Live Jev ranking needs a key; any local price-only baseline is labeled.",
+        "Choose a preset and review the task. PC research requires the local browser runtime; any local price-only baseline is labeled.",
       ],
       [
         "Follow the observations",
-        "The browser reads the page; Jev selects from observed candidates or allowed actions. Pause or stop to inspect the run.",
+        "The browser reads the page; Herb selects from observed candidates or allowed actions. Pause or stop to inspect the run.",
       ],
       [
         "Check the evidence",
@@ -167,7 +167,7 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ],
       [
         "Score passages",
-        "Jev scores relevance and classifies key claims. Adjust extract length locally.",
+        "Herb scores relevance and classifies key claims. Adjust extract length locally.",
       ],
       [
         "Verify omissions",
@@ -176,7 +176,7 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
     ],
     boundary:
       "Source-only extract, not a generated summary. Scores cannot prove that nothing important was omitted. Public caption retrieval may be blocked.",
-    flow: ["Captions", "Jev scores", "Extract"],
+    flow: ["Captions", "Herb scores", "Extract"],
   },
   "/language/examples": {
     steps: [
@@ -190,11 +190,11 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ],
       [
         "Read the evidence",
-        "Run the example, compare the typed answers, and open reference notes where available. Export keeps your API key separate.",
+        "Run the example, compare the typed answers, and open reference notes where available.",
       ],
     ],
     boundary:
-      "Runs use live Jev. Confidence is a model signal, not proof of correctness. Subjective examples have no universal answer key.",
+      "Runs use live Herb. Confidence is a model signal, not proof of correctness. Subjective examples have no universal answer key.",
     flow: ["Context", "Typed questions", "Answers"],
   },
   "/language/conversation": {
@@ -205,7 +205,7 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ],
       [
         "Choose a recipient",
-        "Run Jev to rank messages against the reply policy.",
+        "Run Herb to rank messages against the reply policy.",
       ],
       [
         "Inspect the ranking",
@@ -232,7 +232,7 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ],
     ],
     boundary:
-      "Jev can choose only from source candidates or null. A provider error is a failed run, not a missing value.",
+      "Herb can choose only from source candidates or null. A provider error is a failed run, not a missing value.",
     flow: ["Document", "Candidates", "Source evidence"],
   },
   "/agents/gate": {
@@ -286,7 +286,7 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ],
     ],
     boundary:
-      "Live Jev chooses a node; mock mode uses seeded choices. All agent and tool execution is simulated.",
+      "Live Herb chooses a node; mock mode uses seeded choices. All agent and tool execution is simulated.",
     flow: ["Request", "Policy gate", "Permitted step"],
   },
   "/agents/langchain": {
@@ -297,7 +297,7 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ],
       [
         "Invoke the tool",
-        "Try a mock invocation without credits, or use live Jev classification.",
+        "Try a mock invocation without model calls, or use live Herb classification.",
       ],
       [
         "Read the contract",
@@ -335,7 +335,7 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ],
       [
         "Review it",
-        "Mock returns scripted probabilities and makes no model request. Live Jev asks the pinned model four yes/no questions in one request.",
+        "Mock returns scripted probabilities and makes no model request. Live mode asks the pinned model four yes/no questions in one request.",
       ],
       [
         "Read the receipt",
@@ -344,7 +344,7 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
     ],
     boundary:
       "Verdicts are evidence, not authorization. Patches are recorded as pending and never applied; no proposed code runs; an unavailable review is never treated as safe.",
-    flow: ["Proposal", "Four Jev answers", "Code verdict"],
+    flow: ["Proposal", "Four Herb answers", "Code verdict"],
   },
   "/governance/ast-governance": {
     steps: [
@@ -370,7 +370,7 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ["Pick a puzzle", "Choose a scenario or write supported constraints."],
       [
         "Compare the approaches",
-        "Ask Jev for a prediction and let Z3 check the constraints.",
+        "Ask Herb for a prediction and let Z3 check the constraints.",
       ],
       [
         "Trust the exact check",
@@ -379,7 +379,7 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
     ],
     boundary:
       "Z3 performs a real solver check. A model prediction cannot override a definitive solver result.",
-    flow: ["Constraints", "Jev + Z3", "Verified result"],
+    flow: ["Constraints", "Herb + Z3", "Verified result"],
   },
   "/language/reranker": {
     steps: [
@@ -389,7 +389,7 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ],
       [
         "Compare the orders",
-        "Run live Jev relevance scoring or the local lexical baseline.",
+        "Run live Herb relevance scoring or the local lexical baseline.",
       ],
       [
         "Inspect each snippet",
@@ -416,7 +416,7 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ],
     ],
     boundary:
-      "Jev receives reviewed text and descriptions, not image pixels. Humor and audience fit are subjective.",
+      "Herb receives reviewed text and descriptions, not image pixels. Humor and audience fit are subjective.",
     flow: ["Reviewed caption", "Audience context", "Interpretation"],
   },
   "/simulations/chess": {
@@ -432,7 +432,7 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ],
     ],
     boundary:
-      "Jev chooses one legal move without lookahead. This is a limitations demo, not a competitive chess engine.",
+      "Herb chooses one legal move without lookahead. This is a limitations demo, not a competitive chess engine.",
     flow: ["Position", "Legal moves", "One choice"],
   },
   "/simulations/microduck": {
@@ -443,7 +443,7 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ],
       [
         "Choose a controller",
-        "Compare Jev choices with the seeded baseline and set the tick budget.",
+        "Compare Herb choices with the seeded baseline and set the tick budget.",
       ],
       [
         "Follow the run",
@@ -462,7 +462,7 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ],
       [
         "Compare controllers",
-        "Switch between human, Jev, and seeded random control.",
+        "Switch between human, Herb, and seeded random control.",
       ],
       [
         "Inspect a decision",
@@ -470,7 +470,7 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ],
     ],
     boundary:
-      "JevDoom is an original game with no Doom engine or assets. Jev sees structured state, not screenshots.",
+      "HerbDoom is an original game with no Doom engine or assets. Herb sees structured state, not screenshots.",
     flow: ["Arena state", "Allowed actions", "One game tick"],
   },
   "/agents/clean-room": {
@@ -489,7 +489,7 @@ export const workspaceGuides: Record<string, WorkspaceGuide> = {
       ],
     ],
     boundary:
-      "UI demos use simulated Jev choices and require local Chromium. They do not establish live model quality or cost.",
+      "UI demos use simulated Herb choices and require local Chromium. They do not establish live model quality or cost.",
     flow: ["Observe", "Rebuild", "Verify"],
   },
 };

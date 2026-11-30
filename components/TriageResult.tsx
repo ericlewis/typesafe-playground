@@ -147,7 +147,7 @@ export function TriageResult({
       </div>
       {decision.overridden && decision.proposed && (
         <p className="notice">
-          Jev proposed <strong>{outcomeLabels[decision.proposed]}</strong>. The
+          Herb proposed <strong>{outcomeLabels[decision.proposed]}</strong>. The
           gate reports <strong>{outcomeLabels[decision.outcome]}</strong>{" "}
           instead.
         </p>
@@ -157,7 +157,7 @@ export function TriageResult({
       ) : (
         citesEvidence(decision.proposed ?? "needs_human") && (
           <p className="muted">
-            Jev pointed at nothing specific, so there is no evidence to check.
+            Herb pointed at nothing specific, so there is no evidence to check.
           </p>
         )
       )}
@@ -197,7 +197,7 @@ export function TriageResult({
       </article>
       <details className="disclosure">
         <summary>
-          Evidence Jev could choose from <span>{candidates.length}</span>
+          Evidence Herb could choose from <span>{candidates.length}</span>
         </summary>
         {candidates.map((candidate) => (
           <div className="parsed-message candidate-evidence" key={candidate.id}>

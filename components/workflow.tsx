@@ -112,7 +112,7 @@ export function Workflow() {
             <h3>{example.name}</h3>
             <p className="muted">{example.description}</p>
             <p className="muted">
-              Jev checks the facts against your rules before recommending an
+              Herb checks the facts against your rules before recommending an
               action.
             </p>
             <fieldset disabled={busy || turns.length > 0} className="rules">
@@ -320,7 +320,7 @@ export function Workflow() {
               </div>
               <div className="composer-hint">
                 <span>Enter to send · Shift + Enter for a new line</span>
-                <span>Jev</span>
+                <span>Herb</span>
               </div>
             </form>
           </div>

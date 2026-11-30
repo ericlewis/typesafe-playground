@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
-import { API_KEY_EVENT, readApiKey } from "../lib/api-key";
 import { fetchAccountUsage } from "../lib/fetchAccountUsage";
 import {
   expireUsageBlock,
@@ -22,19 +21,10 @@ export function UsageDashboard() {
   const queue = useRequestQueue();
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [personal, setPersonal] = useState(false),
-    [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(Date.now());
   useEffect(() => {
     initializeUsage();
-    const sync = () => setPersonal(!!readApiKey());
-    sync();
-    window.addEventListener(API_KEY_EVENT, sync);
-    window.addEventListener("storage", sync);
     void fetchAccountUsage().then(updateAccountUsage);
-    return () => {
-      window.removeEventListener(API_KEY_EVENT, sync);
-      window.removeEventListener("storage", sync);
-    };
   }, []);
   const needsClock =
     open ||
@@ -70,7 +60,6 @@ export function UsageDashboard() {
       <UsageSummaryBadge
         queueCount={queue.queued}
         usage={usage}
-        personal={personal}
         onClick={() => {
           setOpen(true);
           dialog.current?.showModal();
@@ -103,7 +92,7 @@ export function UsageDashboard() {
             className="usage-rate-policy"
             aria-label="Request rate policy"
           >
-            <span className="eyebrow">PLAYGROUND SAFETY LIMITS</span>
+            <span className="eyebrow">PLAYGROUND REQUEST LIMITS</span>
             <h3>Steady requests. Visible limits.</h3>
             {isBrowserUnthrottled() && (
               <p>
@@ -121,16 +110,15 @@ export function UsageDashboard() {
                 ` · ${queue.active >= REQUEST_POLICY.maxConcurrent ? "Waiting for a running request" : `Next slot in ${Math.max(0, Math.ceil((queue.nextStart - now) / 1000))}s`}`}
             </p>
             <p>
-              Browser: one start every 1.2 seconds (at most 50/minute), up to 2
-              active calls and 20 waiting. Shared by examples in this tab.
-              Waiting requests cancel when their run is stopped; a full queue
-              rejects new work without an API call.
+              Default browser queue: one start every 1.2 seconds (at most
+              50/minute), up to 2 active calls and 20 waiting (lifted when
+              server unthrottled mode is active). Waiting requests cancel when
+              their run is stopped.
             </p>
             <p>
-              Server: 60 requests per rolling 60 seconds and 2 concurrent calls
-              per key, per server instance. Other tabs using the same key share
-              that instance’s allowance. This in-memory safeguard resets on
-              restart and is not a distributed or account-wide quota.
+              Default server limiter: 60 requests per rolling 60 seconds and 2
+              concurrent calls per server instance unless lifted by server
+              configuration.
             </p>
             {usage.rateLimit && (
               <p>
@@ -144,10 +132,9 @@ export function UsageDashboard() {
             )}
             <p>
               Source: playground policy in <code>lib/requestRateLimit.ts</code>.
-              TypeSafe may impose separate limits. Provider HTTP 429 pauses
-              calls until its reported reset; without a reset time, retry
-              requires your action. HTTP 402 is a budget/billing failure, not a
-              pacing limit. No automatic retries or background replay.
+              Upstream HTTP 429 pauses calls until its reported reset; without a
+              reset time, retry requires your action. No automatic retries or
+              background replay.
             </p>
           </section>
           {usage.block && (
@@ -155,13 +142,13 @@ export function UsageDashboard() {
               <strong>
                 {usage.block.kind === "rate_limit"
                   ? "Rate limited"
-                  : "Budget unavailable"}
+                  : "Service unavailable"}
               </strong>
               <p>{usage.block.message}</p>
               <p>
                 {left !== null
                   ? `Retry available in ${Math.floor(left / 60)}m ${left % 60}s.`
-                  : "The API did not provide a reset time."}
+                  : "The endpoint did not provide a reset time."}
               </p>
               {left === null && (
                 <button className="button" onClick={releaseUsageBlock}>
@@ -170,7 +157,7 @@ export function UsageDashboard() {
               )}
             </div>
           )}
-          {open && <UsageDetailPanel usage={usage} personal={personal} />}
+          {open && <UsageDetailPanel usage={usage} />}
         </div>
       </dialog>
     </>

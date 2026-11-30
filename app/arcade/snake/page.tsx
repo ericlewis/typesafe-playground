@@ -6,8 +6,8 @@ export default function Page() {
   return (
     <ArcadeLab
       gameId="snake"
-      title="Jev plays Snake"
-      description="Four directions, one cell per move. The game computes what each direction would do; Jev picks one and chases the apple."
+      title="Herb plays Snake"
+      description="Four directions, one cell per move. The game computes what each direction would do; Herb picks one and chases the apple."
     />
   );
 }

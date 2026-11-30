@@ -136,7 +136,7 @@ export function CleanRoomLab() {
           <label htmlFor="cr-context">Rebuild context</label>
           <textarea id="cr-context" readOnly value={example.goal} rows={3} />
           <p className="cr-note">
-            Local demo · simulated Jev choices · no API key required. Real
+            Local demo · simulated Herb choices. Real
             browser capture, endpoint calls, component export, and verification.
           </p>
           <details>
@@ -149,7 +149,7 @@ export function CleanRoomLab() {
           </button>
           <p className="cr-note">
             Needs Chromium on the server running this app. For a custom target
-            or live Jev, use <code>pnpm clean-room</code>. Instructions are in{" "}
+            or live Herb, use <code>pnpm clean-room</code>. Instructions are in{" "}
             <code>docs/clean-room/README.md</code>.
           </p>
         </div>
@@ -256,7 +256,7 @@ export function CleanRoomLab() {
           <p>
             {job.cost?.jevCalls} classification calls ·{" "}
             {job.cost?.componentEmissions} local component emissions · no
-            external generation model. Demo Jev choices are simulated; the $0.40
+            external generation model. Demo Herb choices are simulated; the $0.40
             live-cost benchmark is unverified.
           </p>
           <div className="cr-links">

@@ -34,7 +34,7 @@ export function SectionPage({ id }: { id: SectionId }) {
           <ArrowRight size={15} aria-hidden="true" />
           <span>{output}</span>
           <p>
-            Jev chooses inside a fixed set.
+            Herb chooses inside a fixed set.
             <br />
             Code decides what that choice may do.
           </p>
@@ -51,7 +51,7 @@ export function SectionPage({ id }: { id: SectionId }) {
           </h2>
           <p>
             {id === "arcade"
-              ? "Each game runs the same seed for Jev and a random baseline, so you can see whether Jev's choices beat chance."
+              ? "Each game runs the same seed for Herb and a random baseline, so you can see whether Herb's choices beat chance."
               : "Open one to try it. Every workspace keeps mock, live and failed results clearly labeled."}
           </p>
         </div>

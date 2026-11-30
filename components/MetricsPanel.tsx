@@ -25,12 +25,12 @@ export function MetricsPanel({
         <small>−1 opposite · +1 same order</small>
       </div>
       <div>
-        <span>Jev requests</span>
+        <span>Herb requests</span>
         <strong>{jev?.requests ?? "—"}</strong>
         <small>10 candidates per request · 3 parallel</small>
       </div>
       <div>
-        <span>Estimated Jev cost</span>
+        <span>Estimated Herb cost</span>
         <strong>
           {jev && unitCost > 0
             ? "$" + (jev.requests * unitCost).toFixed(4)
@@ -41,7 +41,7 @@ export function MetricsPanel({
       <p className="muted">
         Comparison requires every candidate to be scored. Correlation uses
         displayed positions; ties use vector score, then input order. Latencies
-        are measured locally, including network time for Jev. Vector latency
+        are measured locally, including network time for Herb. Vector latency
         measures sorting only, not retrieval. Costs exclude hosting and compute.
       </p>
     </section>

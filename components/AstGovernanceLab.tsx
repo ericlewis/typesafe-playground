@@ -140,7 +140,7 @@ export function AstGovernanceLab() {
             <span>3</span>
             <div>
               <strong>Classify uncertainty</strong>
-              <p>Jev selects a fixed label. Low confidence goes to a human.</p>
+              <p>Herb selects a fixed label. Low confidence goes to a human.</p>
             </div>
           </li>
           <li>
@@ -175,7 +175,7 @@ export function AstGovernanceLab() {
           >
             <p className="field-hint">
               Start with the seeded auth change or paste your own diff. “Analyze
-              changes” runs local static checks; “Classify with Jev” sends only
+              changes” runs local static checks; “Classify with Herb” sends only
               the relevant structured context.
             </p>
             <details className="governance-explainer">
@@ -250,7 +250,7 @@ export function AstGovernanceLab() {
                   }
                   onClick={classify}
                 >
-                  Classify with Jev
+                  Classify with Herb
                 </button>
               )}
               {busy && (
@@ -264,9 +264,9 @@ export function AstGovernanceLab() {
             </div>
             <p className="field-hint">
               {analysis?.checks.blocked
-                ? "Sensitive-file rule triggered: Jev is disabled for this proposal."
+                ? "Sensitive-file rule triggered: Herb is disabled for this proposal."
                 : analysis
-                  ? `${buildGovernanceUnits(analysis).length} focused classifications available. The mock demo makes no API calls; Classify with Jev replaces demo labels with live predictions.`
+                  ? `${buildGovernanceUnits(analysis).length} focused classifications available. The mock demo makes no API calls; Classify with Herb replaces demo labels with live predictions.`
                   : "Try Run mock demo for a complete walkthrough without API calls."}
             </p>
           </div>

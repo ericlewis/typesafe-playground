@@ -15,7 +15,7 @@ export function Conversation() {
     "Respond to substantive questions and requests where your help would be useful. Stay quiet for casual chat, acknowledgments, and already answered questions.",
   );
   const [mode, setMode] = useState("contest");
-  const [model, setModel] = useState("jev-latest");
+  const [model, setModel] = useState("herb-latest");
   const [threshold, setThreshold] = useState(70);
   const [expected, setExpected] = useState("");
   const [history, setHistory] = useState<lab.Row[]>([]);

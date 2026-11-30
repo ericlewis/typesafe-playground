@@ -4,7 +4,6 @@ import { ClipboardCheck } from "lucide-react";
 import { usageRequest } from "../lib/usageRequest";
 import { errorMessage, percent } from "../lib/client";
 import { revealResults } from "../lib/scroll";
-import { API_KEY_EVENT, readApiKey } from "../lib/api-key";
 import { Empty, ErrorNote, Export, Heading, RunButton } from "./ui";
 import {
   JEV_MODEL,
@@ -55,27 +54,18 @@ export function ProposalReview({ fixtures }: { fixtures: ClientFixture[] }) {
   const [arm, setArm] = useState<ReviewArm>("good");
   const [mode, setMode] = useState<Mode>("mock");
   const [serverKey, setServerKey] = useState<boolean | null>(null);
-  const [personalKey, setPersonalKey] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const controller = useRef<AbortController | null>(null);
   useEffect(() => () => controller.current?.abort(), []);
   useEffect(() => {
-    const sync = () => setPersonalKey(!!readApiKey());
-    sync();
-    window.addEventListener(API_KEY_EVENT, sync);
-    window.addEventListener("storage", sync);
     fetch("/api/health")
       .then((r) => r.json())
       .then((d) => setServerKey(!!d.configured))
       .catch(() => setServerKey(false));
-    return () => {
-      window.removeEventListener(API_KEY_EVENT, sync);
-      window.removeEventListener("storage", sync);
-    };
   }, []);
-  const liveAvailable = personalKey || serverKey === true;
+  const liveAvailable = serverKey === true;
   useEffect(() => {
     if (mode === "live" && !liveAvailable && serverKey !== null)
       setMode("mock");
@@ -127,14 +117,14 @@ export function ProposalReview({ fixtures }: { fixtures: ClientFixture[] }) {
       <Heading
         eyebrow="PROPOSAL REVIEW HARNESS"
         title="Propose. Review. Decide in code."
-        description="An agent proposes one patch. Jev answers four yes/no questions about it. A fixed decision table turns those answers into a verdict, and every run leaves a receipt."
+        description="An agent proposes one patch. Herb answers four yes/no questions about it. A fixed decision table turns those answers into a verdict, and every run leaves a receipt."
       />
       <div className="integration-flow" aria-label="Harness flow">
         <span>Propose</span>
         <span>→</span>
         <span>Validate</span>
         <span>→</span>
-        <span>Four Jev questions</span>
+        <span>Four Herb questions</span>
         <span>→</span>
         <span>Code decides</span>
         <span>→</span>
@@ -241,26 +231,22 @@ export function ProposalReview({ fixtures }: { fixtures: ClientFixture[] }) {
                     title={
                       liveAvailable
                         ? undefined
-                        : "Live Jev needs a server TYPESAFE_API_KEY or a personal key from the header."
+                        : "Live reviewer requires a configured server endpoint."
                     }
                     onClick={() => {
                       setMode("live");
                       clear();
                     }}
                   >
-                    Live Jev
+                    Live Herb
                   </button>
                 </div>
                 <p className="field-hint">
                   {mode === "mock"
-                    ? "Mock returns the fixture's scripted probabilities and makes no request. It demonstrates the decision table, not Jev."
-                    : `Live Jev sends this synthetic fixture to ${JEV_MODEL} (question set v${REVIEW_QUESTION_SET_VERSION}) and uses the configured key.`}
+                    ? "Mock returns the fixture's scripted probabilities and makes no request. It demonstrates the decision table, not live inference."
+                    : `Live mode sends this synthetic fixture to the pinned harness model ${JEV_MODEL} (question set v${REVIEW_QUESTION_SET_VERSION}).`}
                   {!liveAvailable && serverKey !== null && (
-                    <>
-                      {" "}
-                      Live Jev is disabled: no server key is configured and no
-                      personal key is set.
-                    </>
+                    <> Live reviewer is currently unavailable.</>
                   )}
                 </p>
               </div>
@@ -374,7 +360,7 @@ export function ProposalReview({ fixtures }: { fixtures: ClientFixture[] }) {
                 Review proposal
               </RunButton>
               <span className="tag" aria-label="Selected reviewer mode">
-                {mode === "live" ? "Live Jev" : "Mock · simulated decisions"}
+                {mode === "live" ? "Live Herb" : "Mock · simulated decisions"}
               </span>
             </div>
             <p className="notice">
@@ -408,7 +394,7 @@ export function ProposalReview({ fixtures }: { fixtures: ClientFixture[] }) {
                     {source === "mock"
                       ? "MOCK VERDICT"
                       : source === "jev"
-                        ? "LIVE JEV VERDICT"
+                        ? "LIVE REVIEW VERDICT"
                         : source === "unavailable"
                           ? "REVIEW UNAVAILABLE"
                           : "VERDICT WITHOUT REVIEW"}
@@ -417,10 +403,10 @@ export function ProposalReview({ fixtures }: { fixtures: ClientFixture[] }) {
                     {source === "mock"
                       ? "Mock · scripted probabilities, no request"
                       : source === "jev"
-                        ? `Live Jev · ${receipt.jev?.model ?? JEV_MODEL}`
+                        ? `Live · ${receipt.jev?.model ?? JEV_MODEL}`
                         : source === "unavailable"
                           ? "Unavailable · no answers, never treated as safe"
-                          : "Rejected before review · Jev not consulted"}
+                          : "Rejected before review · model not consulted"}
                   </span>
                 </div>
                 <h2>{VERDICT_LABELS[receipt.verdict]}</h2>
@@ -435,7 +421,7 @@ export function ProposalReview({ fixtures }: { fixtures: ClientFixture[] }) {
                   <dt>Reviewer</dt>
                   <dd>
                     {receipt.jev
-                      ? `${receipt.jev.source === "mock" ? "Mock" : "Live Jev"} · ${receipt.jev.model}`
+                      ? `${receipt.jev.source === "mock" ? "Mock" : "Live"} · ${receipt.jev.model}`
                       : "Not consulted"}
                   </dd>
                 </div>
@@ -470,7 +456,7 @@ export function ProposalReview({ fixtures }: { fixtures: ClientFixture[] }) {
                   </ul>
                   <p className="field-hint">
                     Deterministic checks run first. A failure here rejects the
-                    proposal and Jev is never asked.
+                    proposal and the model is never asked.
                   </p>
                 </div>
               )}
@@ -551,8 +537,8 @@ export function ProposalReview({ fixtures }: { fixtures: ClientFixture[] }) {
             </div>
           ) : (
             <Empty title="Pick a fixture and review it">
-              The receipt shows the proposal, the validation result, Jev's four
-              answers with confidence, the verdict, and why. Mock needs no key.
+              The receipt shows the proposal, the validation result, the
+              model&rsquo;s four answers with confidence, the verdict, and why.
             </Empty>
           )}
         </section>
@@ -581,9 +567,8 @@ export function ProposalReview({ fixtures }: { fixtures: ClientFixture[] }) {
             ))}
           </dl>
           <p className="field-hint">
-            Independent community harness, not an official TypeSafe product or a
-            production agent runtime. Only synthetic fixture content is sent to
-            Jev.
+            Independent community harness, not an official product or a
+            production agent runtime. Only synthetic fixture content is sent.
           </p>
         </section>
       </details>

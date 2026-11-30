@@ -51,7 +51,7 @@ export function GameViewport({
         {mode === "jev" && (
           <section
             className="doom-pilot"
-            aria-label="Jev pilot telemetry"
+            aria-label="Herb pilot telemetry"
             data-target={
               locked
                 ? "locked"
@@ -96,9 +96,9 @@ export function GameViewport({
             </div>
             <p>
               {!active
-                ? "Start the arena to give Jev control."
+                ? "Start the arena to give Herb control."
                 : pending
-                  ? "Awaiting Jev · world held steady"
+                  ? "Awaiting Herb · world held steady"
                   : "One decision → one movement or aim action"}
             </p>
             <small>

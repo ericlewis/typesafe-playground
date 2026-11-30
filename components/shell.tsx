@@ -3,8 +3,6 @@ import Link from "next/link";
 import { WorkspaceNavigation } from "./WorkspaceNavigation";
 import { UsageDashboard } from "./UsageDashboard";
 import { QuotaWarningBanner } from "./QuotaWarningBanner";
-import { ApiKeySettings } from "./ApiKeySettings";
-import { API_KEY_EVENT, readApiKey } from "../lib/api-key";
 import { setBrowserUnthrottled } from "../lib/browserRequestQueue";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -105,24 +103,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   const [dark, setDark] = useState(false);
   const [health, setHealth] = useState("Connecting");
-  const [personalKey, setPersonalKey] = useState(false);
-  useEffect(() => {
-    const sync = () => setPersonalKey(!!readApiKey());
-    sync();
-    window.addEventListener(API_KEY_EVENT, sync);
-    window.addEventListener("storage", sync);
-    return () => {
-      window.removeEventListener(API_KEY_EVENT, sync);
-      window.removeEventListener("storage", sync);
-    };
-  }, []);
   useEffect(() => {
     setDark(document.documentElement.dataset.theme === "dark");
     fetch("/api/health")
       .then((r) => r.json())
       .then((d) => {
         setBrowserUnthrottled(!!d.unthrottled);
-        setHealth(d.configured ? "Jev connected" : "API key needed");
+        setHealth(d.configured ? "Herb connected" : "Offline");
       })
       .catch(() => setHealth("Connection unavailable"));
   }, []);
@@ -164,13 +151,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Link
             className="brand"
             href="/"
-            aria-label="TypeSafe AI community playground"
+            aria-label="Herb playground"
           >
             <span className="brand-mark">
               <img src="/brand/mark.jpg" width={32} height={32} alt="" />
             </span>
             <span>
-              TypeSafe AI<span className="brand-sub">COMMUNITY PLAYGROUND</span>
+              Herb<span className="brand-sub">DECISION PLAYGROUND</span>
             </span>
           </Link>
           <button
@@ -205,16 +192,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Sparkles size={17} />
             <div>
               <strong>Small model. Clear choices.</strong>
-              <p>Powered by Jev</p>
+              <p>Powered by Herb</p>
             </div>
           </div>
           <a
-            href="https://docs.typesafe.ai/introduction/quickstart"
+            href="https://huggingface.co/ericlewis/herb-150m"
             target="_blank"
             rel="noreferrer"
             className="docs-link"
           >
-            Docs <ArrowUpRight size={15} />
+            Model card <ArrowUpRight size={15} />
           </a>
         </div>
       </aside>
@@ -254,13 +241,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="header-actions">
             <UsageDashboard />
-            <ApiKeySettings />
             <a
               className="icon-button github-link"
-              href="https://github.com/TypeSafeAI/typesafe-playground"
+              href="https://github.com/ericlewis/typesafe-playground"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="View TypeSafe AI Playground on GitHub"
+              aria-label="View Herb Playground on GitHub"
               title="View source on GitHub"
             >
               <svg
@@ -274,16 +260,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </svg>
             </a>
             <span
-              title={
-                personalKey
-                  ? "Personal API key saved (not yet verified)"
-                  : health
-              }
-              aria-label={personalKey ? "Personal API key saved" : health}
-              className={`connection ${!personalKey && health === "Jev connected" ? "connected" : ""}`}
+              title={health}
+              aria-label={health}
+              className={`connection ${health === "Herb connected" ? "connected" : ""}`}
             >
               <i />
-              {personalKey ? "Personal key saved · unverified" : health}
+              {health}
             </span>
             <button
               className="icon-button"
@@ -300,8 +282,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </main>
         <footer className="app-footer">
           <span>
-            TypeSafe AI <span className="footer-dot">·</span> Community
-            playground
+            Herb Playground <span className="footer-dot">·</span> Based on
+            TypeSafe AI community playground (@nickthompson480, MIT)
           </span>
           <span>Choose with confidence.</span>
         </footer>

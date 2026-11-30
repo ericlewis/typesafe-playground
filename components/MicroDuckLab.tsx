@@ -63,7 +63,7 @@ export function MicroDuckLab() {
   const [world, setWorld] = useState<World>(() => createWorld(defaultArena));
   const [decisions, setDecisions] = useState<Decision[]>([]);
   const [mode, setMode] = useState<ControlMode>("jev");
-  const [model, setModel] = useState("jev-latest");
+  const [model, setModel] = useState("herb-latest");
   const [ticks, setTicks] = useState(15);
   const [degrade, setDegrade] = useState(false);
   const [hidden, setHidden] = useState<SimStateField[]>(defaultHidden);
@@ -300,7 +300,7 @@ export function MicroDuckLab() {
       <Heading
         eyebrow="MicroDuck arena"
         title="Can a typed choice drive a robot?"
-        description="Jev sees nine sensor fields and picks one of seven actions per tick. The arena applies it, dents and all."
+        description="Herb sees nine sensor fields and picks one of seven actions per tick. The arena applies it, dents and all."
       >
         <span className="pill">
           <Bot size={15} />
@@ -567,7 +567,7 @@ export function MicroDuckLab() {
         </section>
         <section className="panel">
           <div className="panel-heading">
-            <h2>What Jev decided</h2>
+            <h2>What Herb decided</h2>
             <Export
               data={
                 decisions.length
@@ -626,7 +626,7 @@ export function MicroDuckLab() {
               <DuckTelemetry decision={last} name={duck.name} />
             ) : (
               <Empty title="The arena is still.">
-                Run a tick to see the nine fields the duck sent, the action Jev
+                Run a tick to see the nine fields the duck sent, the action Herb
                 picked, and what the arena did with it.
               </Empty>
             )}
@@ -673,7 +673,7 @@ export function MicroDuckLab() {
           </div>
           <p className="panel-footnote">
             One tick costs {perTick} request{perTick === 1 ? "" : "s"} at this
-            setting. Jev never sees the arena, only the fields listed above, and
+            setting. Herb never sees the arena, only the fields listed above, and
             an unusable answer stops the duck instead of guessing a move.
           </p>
         </section>

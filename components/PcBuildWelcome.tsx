@@ -280,7 +280,7 @@ export function PcBuildWelcome({ busy }: { busy: boolean }) {
                 <span>02</span>
                 <div>
                   <strong>Follow the research</strong>
-                  <p>The browser reads. Jev ranks. Code checks the budget.</p>
+                  <p>The browser reads. Herb ranks. Code checks the budget.</p>
                 </div>
               </li>
               <li>

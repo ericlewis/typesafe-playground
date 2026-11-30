@@ -12,11 +12,11 @@ import {
 const show = (value: SimState[keyof SimState] | undefined) =>
   typeof value === "boolean" ? (value ? "yes" : "no") : String(value);
 export const sourceNote: Record<Decision["source"], string> = {
-  choice: "Jev named the action",
-  argmax: "Jev named nothing valid, so its highest-scoring action was used",
+  choice: "Herb named the action",
+  argmax: "Herb named nothing valid, so its highest-scoring action was used",
   fallback: "Nothing usable came back, so the duck held position",
   random: "Random baseline",
-  manual: "You drove; Jev only advised",
+  manual: "You drove; Herb only advised",
 };
 function ActionBars({
   probabilities,

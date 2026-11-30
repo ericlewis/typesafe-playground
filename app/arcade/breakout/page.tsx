@@ -6,8 +6,8 @@ export default function Page() {
   return (
     <ArcadeLab
       gameId="breakout"
-      title="Jev plays Breakout"
-      description="Three paddle moves per frame. The game predicts where the ball will land; Jev keeps the paddle under it."
+      title="Herb plays Breakout"
+      description="Three paddle moves per frame. The game predicts where the ball will land; Herb keeps the paddle under it."
     />
   );
 }

@@ -111,7 +111,7 @@ export function Memes() {
                   <figcaption>
                     {input.name === "Meme lab meets itself"
                       ? "A meme about this very lab. The pictured score is part of the joke."
-                      : "Check the recognized text below. Jev does not see the image pixels."}
+                      : "Check the recognized text below. Herb does not see the image pixels."}
                   </figcaption>
                   {input.name === "Meme lab meets itself" && (
                     <a
@@ -196,7 +196,7 @@ export function Memes() {
               </label>
             </fieldset>
             <p className="muted">
-              Jev evaluates your captions, reviewed OCR text, and visual
+              Herb evaluates your captions, reviewed OCR text, and visual
               description. It does not inspect image pixels.
             </p>
           </div>
@@ -254,7 +254,7 @@ export function Memes() {
                     <span style={{ width: percent(lands) }} />
                   </div>
                   <p>
-                    Jev’s estimate for this audience, not a measured reaction.
+                    Herb’s estimate for this audience, not a measured reaction.
                   </p>
                 </div>
                 {(["style", "tone", "confusion"] as const).map((key) => {

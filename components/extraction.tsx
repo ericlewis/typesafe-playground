@@ -60,7 +60,7 @@ export function Extraction() {
       <Heading
         eyebrow="Document extraction"
         title="Every value, grounded."
-        description="Find likely values. Let Jev choose. Trace each result back to the source."
+        description="Find likely values. Let Herb choose. Trace each result back to the source."
       >
         <span className="pill">
           <Braces size={14} /> Closed-set extraction
@@ -126,7 +126,7 @@ export function Extraction() {
                 01 <strong>Find candidates</strong>
               </span>
               <span>
-                02 <strong>Rank with Jev</strong>
+                02 <strong>Rank with Herb</strong>
               </span>
               <p>
                 Values come directly from your document. Every field includes a{" "}
@@ -190,7 +190,7 @@ export function Extraction() {
                 }
               >
                 {busy
-                  ? "Jev is evaluating the selected fields."
+                  ? "Herb is evaluating the selected fields."
                   : "Run extraction to see selected values, probabilities, and source evidence."}
               </Empty>
             ) : (
@@ -244,8 +244,8 @@ export function Extraction() {
                       ) : (
                         <p className="muted">
                           {r.status === "no_candidates"
-                            ? "No candidates found locally. Jev was not called."
-                            : "Jev chose null. No source value was selected."}
+                            ? "No candidates found locally. Herb was not called."
+                            : "Herb chose null. No source value was selected."}
                         </p>
                       )}
                       <div className="candidate-list">
@@ -275,7 +275,7 @@ export function Extraction() {
             )}
           </div>
           <div className="panel-footnote">
-            Probability is Jev’s score for its selected choice, not a guarantee
+            Probability is Herb’s score for its selected choice, not a guarantee
             of accuracy.
           </div>
         </section>

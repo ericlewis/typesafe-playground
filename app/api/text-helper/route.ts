@@ -10,7 +10,7 @@ export function POST() {
   return Response.json(
     {
       error:
-        "Text generation is disabled for this browser example. Use Jev goal spans.",
+        "Text generation is disabled for this browser example. Use Herb goal spans.",
     },
     { status: 410, headers: { "Cache-Control": "no-store" } },
   );

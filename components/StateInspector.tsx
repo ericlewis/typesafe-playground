@@ -11,11 +11,11 @@ export function StateInspector({
   return (
     <details className="doom-state">
       <summary>
-        Inspect exactly what Jev sees{" "}
+        Inspect exactly what Herb sees{" "}
         <span>{seen ? "tick " + seen.tick : "No request yet"}</span>
       </summary>
       <p className="muted">
-        Deterministic geometry supplies these features. Jev receives no pixels,
+        Deterministic geometry supplies these features. Herb receives no pixels,
         source code, or hidden map. Visible targets must be within eight tiles,
         a 90° horizontal field of view, and an unobstructed line of sight.
       </p>

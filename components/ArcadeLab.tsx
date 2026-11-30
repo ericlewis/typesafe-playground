@@ -46,21 +46,21 @@ interface DecisionRecord {
 }
 
 const MODE_LABELS: Record<ArcadeMode, string> = {
-  jev: "Live Jev",
+  jev: "Live Herb",
   scripted: "Scripted demo",
   random: "Random baseline",
   human: "You play",
 };
 const MODE_BLURBS: Record<ArcadeMode, string> = {
-  jev: "Each move is one Jev request over the legal moves. Uses the configured API key.",
+  jev: "Each move is one Herb request over the legal moves.",
   scripted:
-    "A short hand-written rule plays locally. Not Jev, and no model call.",
+    "A short hand-written rule plays locally. Not Herb, and no model call.",
   random:
     "Picks a random legal move that avoids an instant crash. No model call.",
   human: "Use the arrow keys or WASD while the board has focus. No model call.",
 };
 const SOURCE_LABELS: Record<RecordSource, string> = {
-  jev: "Jev choice",
+  jev: "Herb choice",
   fallback: "Fallback: invalid answer",
   forced: "Forced: one safe move",
   scripted: "Scripted rule",
@@ -117,7 +117,7 @@ export function ArcadeLab({
   const [mode, setMode] = useState<ArcadeMode>("scripted");
   const [seed, setSeed] = useState(1);
   const [speed, setSpeed] = useState<keyof typeof SPEEDS>("normal");
-  const [model, setModel] = useState("jev-latest");
+  const [model, setModel] = useState("herb-latest");
   const [state, setState] = useState<unknown>(() => game.create(1));
   const [history, setHistory] = useState<DecisionRecord[]>([]);
   const [running, setRunning] = useState(false);
@@ -215,7 +215,7 @@ export function ArcadeLab({
         };
       } else {
         if (usageBlocked()) {
-          setError("Live Jev calls are paused. Open Usage in the header.");
+          setError("Live Herb calls are paused. Open Usage in the header.");
           return false;
         }
         const ac = new AbortController();
@@ -233,7 +233,7 @@ export function ArcadeLab({
         let response: unknown;
         try {
           response = await runJev(
-            buildArcadePayload(game, current, model.trim() || "jev-latest"),
+            buildArcadePayload(game, current, model.trim() || "herb-latest"),
             ac.signal,
           );
         } catch (e) {
@@ -400,13 +400,13 @@ export function ArcadeLab({
       <div className="callout arcade-callout">
         <Info size={16} />
         <div>
-          <strong>Code computes the consequences. Jev picks the move.</strong>
+          <strong>Code computes the consequences. Herb picks the move.</strong>
           <details className="game-explanation">
             <summary>How choices and comparisons work</summary>
             <p>
               Before every move, the game works out what each legal action would
               do: crash or not, distance to the goal, and a short look-ahead
-              where noted. Jev reads those facts and chooses one action from the
+              where noted. Herb reads those facts and chooses one action from the
               offered set. It is a reactive choice, not a planner, and a
               malformed answer plays a safe fallback that is counted separately.
               Scores are compared with a random baseline on the same seed, which
@@ -525,7 +525,7 @@ export function ArcadeLab({
                   {MODE_LABELS[mode]} {verdict} the random baseline on this
                   seed: {score} vs {baseline.sameSeed}.
                   {mode === "jev" && fallbacks > 0
-                    ? ` ${fallbacks} move${fallbacks === 1 ? " was a fallback" : "s were fallbacks"}, not Jev choices.`
+                    ? ` ${fallbacks} move${fallbacks === 1 ? " was a fallback" : "s were fallbacks"}, not Herb choices.`
                     : ""}
                 </p>
               )}
@@ -548,7 +548,7 @@ export function ArcadeLab({
                 {mode === "jev" && (
                   <dl className="arcade-stats">
                     <div>
-                      <dt>Jev choices</dt>
+                      <dt>Herb choices</dt>
                       <dd>{jevRecords.length}</dd>
                     </div>
                     <div>
@@ -657,7 +657,7 @@ export function ArcadeLab({
                     maxLength={100}
                     disabled={running}
                     onChange={(e) => setModel(e.target.value)}
-                    placeholder="jev-latest"
+                    placeholder="herb-latest"
                   />
                 </>
               )}
@@ -723,7 +723,7 @@ export function ArcadeLab({
                 </ol>
               ) : (
                 <Empty title="No moves yet">
-                  Every move lands here with who chose it: Jev, a forced move, a
+                  Every move lands here with who chose it: Herb, a forced move, a
                   fallback, the scripted rule, random, or you.
                 </Empty>
               )}
@@ -791,7 +791,7 @@ function DecisionDetail({
             <tr>
               <th scope="col">Move</th>
               {Object.keys(record.probabilities).length > 0 && (
-                <th scope="col">Jev probability</th>
+                <th scope="col">Herb probability</th>
               )}
               {factKeys.map((k) => (
                 <th scope="col" key={k}>

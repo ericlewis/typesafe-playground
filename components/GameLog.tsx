@@ -57,12 +57,12 @@ export function GameLog({
       <table>
         <caption>
           {moves.length} {moves.length === 1 ? "half-move" : "half-moves"}{" "}
-          played. Jev is White; click any of its moves to inspect the decision.
+          played. Herb is White; click any of its moves to inspect the decision.
         </caption>
         <thead>
           <tr>
             <th>#</th>
-            <th>Jev (white)</th>
+            <th>Herb (white)</th>
             <th>Opponent (black)</th>
           </tr>
         </thead>

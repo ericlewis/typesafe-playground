@@ -27,7 +27,7 @@ export function AskGateLab() {
   const [transcript, setTranscript] = useState(sampleContext);
   const [docs, setDocs] = useState("");
   const [format, setFormat] = useState("auto");
-  const [model, setModel] = useState("jev-latest");
+  const [model, setModel] = useState("herb-latest");
   const [threshold, setThreshold] = useState(
     Math.round(defaultThreshold * 100),
   );
@@ -193,7 +193,7 @@ export function AskGateLab() {
     <div className="workspace">
       <Heading
         eyebrow="Ask gate"
-        title="Ask Jev, or ask a human?"
+        title="Ask Herb, or ask a human?"
         description="Check official TypeSafe docs first. If they do not resolve it, check community context before asking a person."
       >
         <span className="pill">
@@ -278,7 +278,7 @@ export function AskGateLab() {
                 >
                   the docs index
                 </a>
-                . No API key is needed to retrieve docs.
+                .
               </p>
               {documentation && (
                 <p role="status" className="field-hint">
@@ -309,7 +309,7 @@ export function AskGateLab() {
           <div className="panel-bottom">
             <span className="muted">
               {mode === "single"
-                ? "Docs first · up to 2 Jev requests"
+                ? "Docs first · up to 2 Herb requests"
                 : "Docs first · 3 questions in parallel"}
             </span>
             <RunButton
@@ -358,7 +358,7 @@ export function AskGateLab() {
                 Official docs checked first · {single.docsChecked} shortlisted
                 passages.{" "}
                 {single.stage === "no_match"
-                  ? "No matching passages or community context available; human review required. No Jev call made."
+                  ? "No matching passages or community context available; human review required. No Herb call made."
                   : single.stage === "docs"
                     ? "Decision from the documentation pass."
                     : "No accepted docs match; community context checked next."}{" "}
@@ -401,7 +401,7 @@ export function AskGateLab() {
             </div>
           </div>
           <p className="panel-footnote">
-            Jev only picks one of four outcomes and one piece of evidence. Any
+            Herb only picks one of four outcomes and one piece of evidence. Any
             weak or unsupported match falls back to a human.
           </p>
         </section>

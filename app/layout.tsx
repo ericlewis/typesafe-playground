@@ -8,20 +8,20 @@ import "./polish.css";
 import "./navigation.css";
 import "./viewport.css";
 export const metadata: Metadata = {
-  metadataBase: new URL("https://jev.works"),
-  title: "TypeSafe · Playground",
+  metadataBase: new URL("https://herb.ericlewis.ai"),
+  title: "Herb · Playground",
   description:
-    "An unofficial community workspace for Jev classification, conversation routing, and grounded document extraction.",
+    "An interactive workspace for Herb classification, conversation routing, and grounded document extraction.",
   openGraph: {
     type: "website",
-    siteName: "TypeSafe Playground",
-    title: "TypeSafe Playground — small experiments, clear decisions",
+    siteName: "Herb Playground",
+    title: "Herb Playground — small experiments, clear decisions",
     description:
-      "Unofficial community Jev experiments: classification, routing, extraction, and inspectable decisions.",
+      "Interactive Herb experiments: classification, routing, extraction, and inspectable decisions.",
     images: [
       {
         url: "/opengraph-image",
-        alt: "TypeSafe AI community playground — small experiments, clear decisions",
+        alt: "Herb decision playground — small experiments, clear decisions",
       },
     ],
   },
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/opengraph-image",
-        alt: "TypeSafe AI community playground — small experiments, clear decisions",
+        alt: "Herb decision playground — small experiments, clear decisions",
       },
     ],
   },

@@ -24,7 +24,7 @@ export function RankComparison({
           run: vector,
         },
         {
-          title: "Jev reranked",
+          title: "Herb reranked",
           detail: "Closed-set relevance classification",
           run: jev,
         },

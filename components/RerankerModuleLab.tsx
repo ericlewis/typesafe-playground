@@ -100,7 +100,7 @@ export function RerankerModuleLab() {
       <Heading
         eyebrow="Retrieval & relevance"
         title="Good matches. Better order."
-        description="Compare the vector shortlist, Jev relevance, and a lexical baseline. Every result stays tied to its original snippet."
+        description="Compare the vector shortlist, Herb relevance, and a lexical baseline. Every result stays tied to its original snippet."
       />
       <div className="media-workbench">
         <section className="panel rerank-controls priority-input">
@@ -209,7 +209,7 @@ export function RerankerModuleLab() {
                   />
                 </label>
                 <label>
-                  Estimated USD per Jev request
+                  Estimated USD per Herb request
                   <input
                     type="number"
                     min={0}
@@ -251,7 +251,7 @@ export function RerankerModuleLab() {
                 }
                 onClick={() => run("jev")}
               >
-                Rerank with Jev
+                Rerank with Herb
               </button>
               <button
                 className="button"
@@ -276,7 +276,7 @@ export function RerankerModuleLab() {
                   " / " +
                   candidates.length +
                   " candidates…"
-                : "Jev classifies supplied snippets only. The baseline is a lexical mock, not a traditional neural reranker."}
+                : "Herb classifies supplied snippets only. The baseline is a lexical mock, not a traditional neural reranker."}
             </p>
           </div>
         </section>
@@ -317,7 +317,7 @@ export function RerankerModuleLab() {
                 <p>
                   Vector rank{" "}
                   {vector.candidates.findIndex((c) => c.id === selected.id) + 1}{" "}
-                  · Jev rank{" "}
+                  · Herb rank{" "}
                   {jev
                     ? jev.candidates.findIndex((c) => c.id === selected.id) + 1
                     : "—"}{" "}

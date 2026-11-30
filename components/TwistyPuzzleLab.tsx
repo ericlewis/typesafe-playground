@@ -198,7 +198,7 @@ export function TwistyPuzzleLab() {
       >
         <span className="tag">
           {mode === "jev"
-            ? "Live Jev · local state verification"
+            ? "Live Herb · local state verification"
             : "Local solver · no model calls"}
         </span>
       </Heading>
@@ -248,7 +248,7 @@ export function TwistyPuzzleLab() {
                 ? "A twelve-sided dodecahedral puzzle. Every face turns in fifths."
                 : puzzle === "4x4x4"
                   ? "Includes wide turns that move two layers together."
-                  : "Jev can choose legal turns; the local solver is available as a comparison."}
+                  : "Herb can choose legal turns; the local solver is available as a comparison."}
             </p>
             <label htmlFor="twisty-scramble">
               Scramble from a solved puzzle
@@ -296,11 +296,11 @@ export function TwistyPuzzleLab() {
                   clearRun();
                   setMode("jev");
                   setNotice(
-                    "Live Jev selected. Load a scramble, then ask for a move.",
+                    "Live Herb selected. Load a scramble, then ask for a move.",
                   );
                 }}
               >
-                Live Jev
+                Live Herb
               </button>
               <button
                 className="button"
@@ -370,7 +370,7 @@ export function TwistyPuzzleLab() {
             ) : (
               <>
                 <p className="muted">
-                  Local state search only. This comparison mode makes no Jev
+                  Local state search only. This comparison mode makes no Herb
                   request.
                 </p>
                 <div className="twisty-actions">
@@ -440,8 +440,8 @@ export function TwistyPuzzleLab() {
               <p className="twisty-proof">
                 {result.method === "jev-moves"
                   ? result.moves.length
-                    ? "Verified · Jev-selected moves"
-                    : "Already solved · No Jev request"
+                    ? "Verified · Herb-selected moves"
+                    : "Already solved · No Herb request"
                   : "Verified · State search"}{" "}
                 · {result.moves.length} moves
               </p>
@@ -502,8 +502,8 @@ export function TwistyPuzzleLab() {
           ) : (
             <p className="muted">
               {liveMoves.length
-                ? `${liveMoves.length} Jev moves applied. The puzzle is not yet solved.`
-                : "Load a scramble, then run Jev or choose the local solver. Nothing runs automatically."}
+                ? `${liveMoves.length} Herb moves applied. The puzzle is not yet solved.`
+                : "Load a scramble, then run Herb or choose the local solver. Nothing runs automatically."}
             </p>
           )}
         </section>
@@ -539,12 +539,12 @@ export function TwistyPuzzleLab() {
           orientation is ignored.
         </p>
         <p>
-          Live Jev sends one closed-set choice request per move using your
-          configured key. It receives piece state and one-turn outcomes, never a
-          locally searched solution. Attempts stop after {MAX_JEV_MOVES} moves;
-          each queued request has a 45-second deadline. A legal move or high
-          confidence does not prove progress. Provider errors and invalid
-          choices stop the attempt; there is no local fallback.
+          Live Herb sends one closed-set choice request per move. It receives
+          piece state and one-turn outcomes, never a locally searched solution.
+          Attempts stop after {MAX_JEV_MOVES} moves; each queued request has a
+          45-second deadline. A legal move or high confidence does not prove
+          progress. Provider errors and invalid choices stop the attempt; there
+          is no local fallback.
         </p>
         <p>
           Practice scrambles use seeded random moves, not official competition
@@ -561,9 +561,9 @@ export function TwistyPuzzleLab() {
           >
             Powered by cubing.js
           </a>
-          . Puzzle rules and verification are local; Live Jev chooses the turns.
-          Neither a single solved scramble nor the local comparison is a Jev
-          capability benchmark.
+          . Puzzle rules and verification are local; Live Herb chooses the
+          turns. Neither a single solved scramble nor the local comparison is a
+          Herb capability benchmark.
         </p>
       </details>
     </div>

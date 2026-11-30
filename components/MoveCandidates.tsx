@@ -29,7 +29,7 @@ export function MoveCandidates({
   return (
     <div className="chess-request">
       <div className="chess-summary">
-        <h3>What Jev was told about the position</h3>
+        <h3>What Herb was told about the position</h3>
         <dl>
           {summaryFields.map((field) => (
             <div key={field}>

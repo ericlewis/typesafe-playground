@@ -44,10 +44,10 @@ export const playgroundGroups = [
       },
       {
         href: "/language/jev-chat",
-        label: "Jev Chat",
+        label: "Herb Chat",
         icon: MessageSquare,
         detail:
-          "Explore Jev-driven response composition, source passages, constrained fiction, and visible decisions.",
+          "Explore Herb-driven response composition, source passages, constrained fiction, and visible decisions.",
         flow: "Question → composed response",
       },
       {
@@ -71,7 +71,7 @@ export const playgroundGroups = [
         label: "YouTube extract",
         icon: FileScan,
         detail:
-          "Select original caption passages with Jev scores, cost tracking and timestamp-linked verification.",
+          "Select original caption passages with Herb scores, cost tracking and timestamp-linked verification.",
         flow: "Video captions → chronological extract",
       },
       {
@@ -79,7 +79,7 @@ export const playgroundGroups = [
         label: "Vector reranker",
         icon: ArrowDownWideNarrow,
         detail:
-          "Compare Jev, vector similarity and a lexical baseline on the same candidates.",
+          "Compare Herb, vector similarity and a lexical baseline on the same candidates.",
         flow: "Search results → relevance order",
       },
       {
@@ -106,7 +106,7 @@ export const playgroundGroups = [
         label: "Ask gate",
         icon: Inbox,
         detail:
-          "Decide whether a request belongs with Jev or needs human attention.",
+          "Decide whether a request belongs with Herb or needs human attention.",
         flow: "Request → reviewer",
       },
       {
@@ -173,7 +173,7 @@ export const playgroundGroups = [
         label: "Proposal review",
         icon: ClipboardCheck,
         detail:
-          "Let an agent propose one patch, ask Jev four questions about it, and let code decide.",
+          "Let an agent propose one patch, ask Herb four questions about it, and let code decide.",
         flow: "Proposal → code verdict",
       },
       {
@@ -189,7 +189,7 @@ export const playgroundGroups = [
         label: "SMT solver",
         icon: Scale,
         detail:
-          "Compare Jev’s prediction with an exact solver on structured constraints.",
+          "Compare Herb’s prediction with an exact solver on structured constraints.",
         flow: "Constraints → verified result",
       },
     ],
@@ -204,10 +204,10 @@ export const playgroundGroups = [
     examples: [
       {
         href: "/simulations/doom",
-        label: "Jev plays Doom",
+        label: "Herb plays Doom",
         icon: Gamepad2,
         detail:
-          "Enter JevDoom’s fullscreen 3D arena and compare human, Jev and random play.",
+          "Enter HerbDoom’s fullscreen 3D arena and compare human, Herb and random play.",
         flow: "Arena state → one action",
       },
       {
@@ -220,7 +220,7 @@ export const playgroundGroups = [
       },
       {
         href: "/simulations/chess",
-        label: "Jev attempts chess",
+        label: "Herb attempts chess",
         icon: Crown,
         detail:
           "See why choosing a legal move without lookahead falls short of a chess engine.",
@@ -231,7 +231,7 @@ export const playgroundGroups = [
         label: "IQ-style test",
         icon: Brain,
         detail:
-          "Give Jev 24 original reasoning puzzles and check each choice against an explained answer key.",
+          "Give Herb 24 original reasoning puzzles and check each choice against an explained answer key.",
         flow: "Reasoning puzzles → checked answers",
       },
       {
@@ -239,7 +239,7 @@ export const playgroundGroups = [
         label: "Twisty puzzle solver",
         icon: Blocks,
         detail:
-          "Ask Jev to choose turns on 2×2, 3×3, 4×4 and Megaminx, verify the state, and compare with local search.",
+          "Ask Herb to choose turns on 2×2, 3×3, 4×4 and Megaminx, verify the state, and compare with local search.",
         flow: "Scramble → checked solution",
       },
     ],
@@ -249,8 +249,8 @@ export const playgroundGroups = [
     href: sectionPath("arcade"),
     label: "Arcade",
     description:
-      "Classic games Jev can actually play: one legal move at a time, scored against a random baseline.",
-    headline: ["Insert coin.", "Jev takes the controls."],
+      "Classic games Herb can actually play: one legal move at a time, scored against a random baseline.",
+    headline: ["Insert coin.", "Herb takes the controls."],
     signal: ["Game state", "Legal moves", "Score vs. baseline"],
     examples: [
       {

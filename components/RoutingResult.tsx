@@ -66,7 +66,7 @@ export function RoutingResult({
             {last.source === "mock"
               ? "Mock prediction"
               : last.source === "jev"
-                ? "Live Jev"
+                ? "Live Herb"
                 : last.source === "unavailable"
                   ? "Model unavailable"
                   : "No model call"}
@@ -76,7 +76,7 @@ export function RoutingResult({
         <p>{last.explanation}</p>
         {!modelCalled && state.status === "blocked" && (
           <div className="router-stop-proof">
-            <span>Jev was not called for this step</span>
+            <span>Herb was not called for this step</span>
             <span>No tool executed</span>
           </div>
         )}
@@ -156,7 +156,7 @@ export function RoutingResult({
         )}
         {last.selected && modelCalled && (
           <>
-            <ConfidenceBar label="Jev confidence" value={last.confidence} />
+            <ConfidenceBar label="Herb confidence" value={last.confidence} />
             <ConfidenceBar
               label="Selected probability"
               value={last.probability}
@@ -171,7 +171,7 @@ export function RoutingResult({
         </p>
         {last.excluded.length > 0 && (
           <p>
-            Excluded before Jev: <code>{last.excluded.join(", ")}</code>
+            Excluded before Herb: <code>{last.excluded.join(", ")}</code>
           </p>
         )}
         <p>

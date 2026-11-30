@@ -4,27 +4,27 @@ export const SOCIAL_PAGES = {
     path: "/simulations/twisty-puzzles",
     title: "Twisty puzzle solver",
     description:
-      "Watch Jev choose cube and Megaminx moves with local state verification, or compare with a local solver.",
-    category: "JEV PUZZLE LAB",
-    steps: ["Load a scramble", "Ask Jev for moves", "Follow checked moves"],
+      "Watch Herb choose cube and Megaminx moves with local state verification, or compare with a local solver.",
+    category: "HERB PUZZLE LAB",
+    steps: ["Load a scramble", "Ask Herb for moves", "Follow checked moves"],
     result: "Scramble → checked solution",
   },
   "iq-test": {
     path: "/simulations/iq-test",
-    title: "Jev takes an IQ-style test",
+    title: "Herb takes an IQ-style test",
     description:
       "Twenty-four original reasoning puzzles. Typed choices, checked answers, and a raw score.",
     category: "REASONING PRACTICE",
-    steps: ["Read a puzzle", "Choose with Jev", "Check the answer"],
+    steps: ["Read a puzzle", "Choose with Herb", "Check the answer"],
     result: "Reasoning puzzles → checked answers",
   },
   "jev-chat": {
     path: "/language/jev-chat",
-    title: "Jev Chat",
+    title: "Herb Chat",
     description:
-      "Conversation, by choice. Jev decisions, scripted composition, source passages, and verifiable response graphs.",
-    category: "JEV-ONLY CONVERSATION",
-    steps: ["Ask a question", "Compose with Jev", "Inspect the source"],
+      "Conversation, by choice. Herb decisions, scripted composition, source passages, and verifiable response graphs.",
+    category: "HERB-ONLY CONVERSATION",
+    steps: ["Ask a question", "Compose with Herb", "Inspect the source"],
     result: "Question → supported reply",
   },
   "clean-room": {
@@ -41,7 +41,7 @@ export const SOCIAL_PAGES = {
   },
   doom: {
     path: "/simulations/doom",
-    title: "JevDoom",
+    title: "HerbDoom",
     description: "Ten actions. One tiny decision at a time.",
     category: "REACTIVE GAME CONTROL",
     steps: [
@@ -58,34 +58,34 @@ export const SOCIAL_PAGES = {
     category: "RETRIEVAL & RELEVANCE",
     steps: [
       "Load vector candidates",
-      "Score relevance with Jev",
+      "Score relevance with Herb",
       "Compare the rankings",
     ],
     result: "Shortlist → better order",
   },
   "tool-router": {
     path: "/agents/tool-router",
-    title: "Jev tool router",
+    title: "Herb tool router",
     description: "Choose the next step. Keep policy in control.",
     category: "GRAPH-BASED ROUTING",
-    steps: ["Gather allowed nodes", "Route with Jev", "Apply policy gates"],
+    steps: ["Gather allowed nodes", "Route with Herb", "Apply policy gates"],
     result: "Request → safe next step",
   },
   langchain: {
     path: "/agents/langchain",
-    title: "Jev × LangChain",
+    title: "Herb × LangChain",
     description: "A small classifier. A useful tool.",
     category: "TYPESCRIPT INTEGRATION",
     steps: [
       "Invoke a LangChain tool",
-      "Classify with Jev",
+      "Classify with Herb",
       "Return a governed route",
     ],
     result: "Tool call → typed decision",
   },
   home: {
     path: "/",
-    title: "The Jev playground",
+    title: "The Herb playground",
     description: "Find your next small experiment.",
     category: "EXPLORE THE POSSIBILITIES",
     steps: [
@@ -143,8 +143,8 @@ export const SOCIAL_PAGES = {
   },
   arcade: {
     path: "/arcade",
-    title: "Jev Arcade",
-    description: "Insert coin. Jev takes the controls.",
+    title: "Herb Arcade",
+    description: "Insert coin. Herb takes the controls.",
     category: "SECTION",
     steps: [
       "Read the game state",
@@ -155,7 +155,7 @@ export const SOCIAL_PAGES = {
   },
   snake: {
     path: "/arcade/snake",
-    title: "Jev plays Snake",
+    title: "Herb plays Snake",
     description: "Four directions. One apple at a time.",
     category: "ARCADE",
     steps: ["Read the board", "Choose a direction", "Beat the random baseline"],
@@ -163,7 +163,7 @@ export const SOCIAL_PAGES = {
   },
   breakout: {
     path: "/arcade/breakout",
-    title: "Jev plays Breakout",
+    title: "Herb plays Breakout",
     description: "Three paddle moves. Keep the ball alive.",
     category: "ARCADE",
     steps: ["Track the ball", "Move the paddle", "Clear the bricks"],
@@ -171,7 +171,7 @@ export const SOCIAL_PAGES = {
   },
   "meteor-dodge": {
     path: "/arcade/meteor-dodge",
-    title: "Jev plays Meteor dodge",
+    title: "Herb plays Meteor dodge",
     description: "Five lanes. Nothing but falling rock.",
     category: "ARCADE",
     steps: [
@@ -185,7 +185,7 @@ export const SOCIAL_PAGES = {
     path: "/language/examples",
     title: "Example builder",
     description: "Small experiments. Clear decisions.",
-    category: "EXPLORE JEV",
+    category: "EXPLORE HERB",
     steps: ["Choose an example", "Define the choices", "See the decision"],
     result: "Ideas → clear outcomes",
   },
@@ -220,7 +220,7 @@ export const SOCIAL_PAGES = {
     category: "EXTRACTIVE TEXT",
     steps: [
       "Fetch existing captions",
-      "Score with Jev",
+      "Score with Herb",
       "Verify at the source",
     ],
     result: "Captions → chronological extract",
@@ -230,7 +230,7 @@ export const SOCIAL_PAGES = {
     title: "Document extraction",
     description: "From raw text to grounded answers.",
     category: "CLOSED-SET EXTRACTION",
-    steps: ["Find candidate values", "Rank with Jev", "Keep the evidence"],
+    steps: ["Find candidate values", "Rank with Herb", "Keep the evidence"],
     result: "Document → structured data",
   },
   memes: {
@@ -260,7 +260,7 @@ export const SOCIAL_PAGES = {
     category: "AGENT REVIEW GATE",
     steps: [
       "Propose one patch",
-      "Ask Jev four questions",
+      "Ask Herb four questions",
       "Decide in code, keep the receipt",
     ],
     result: "Proposal → verdict + receipt",
@@ -276,7 +276,7 @@ export const SOCIAL_PAGES = {
   gate: {
     path: "/agents/gate",
     title: "Ask gate",
-    description: "Ask Jev, or ask a human?",
+    description: "Ask Herb, or ask a human?",
     category: "QUESTION TRIAGE",
     steps: ["Read the channel", "Gate the question", "Cite the answer"],
     result: "Question → routed or answered",
@@ -291,15 +291,15 @@ export const SOCIAL_PAGES = {
   },
   chess: {
     path: "/simulations/chess",
-    title: "Jev attempts chess",
+    title: "Herb attempts chess",
     description: "The wrong tool for the job, on purpose.",
     category: "KNOWN LIMITATION",
-    steps: ["Generate legal moves", "Pick one with Jev", "Watch it lose"],
+    steps: ["Generate legal moves", "Pick one with Herb", "Watch it lose"],
     result: "One decision → no plan",
   },
   "jev-browser-agent": {
     path: "/agents/jev-browser-agent",
-    title: "Jev-powered browser agent",
+    title: "Herb-powered browser agent",
     description: "One goal. One request per step.",
     category: "DYNAMIC ACTION SPACE",
     steps: [
@@ -313,8 +313,8 @@ export const SOCIAL_PAGES = {
     path: "/governance/smt-solver",
     title: "SMT solver lab",
     description: "Fast predictions. Exact verification.",
-    category: "JEV + Z3",
-    steps: ["Define constraints", "Predict with Jev", "Verify with Z3"],
+    category: "HERB + Z3",
+    steps: ["Define constraints", "Predict with Herb", "Verify with Z3"],
     result: "Constraints → verified result",
   },
 } as const;
@@ -323,27 +323,27 @@ export function pageMetadata(key: SocialPage): Metadata {
   const p = SOCIAL_PAGES[key];
   const image = `${p.path === "/" ? "" : p.path}/opengraph-image`;
   return {
-    title: `${p.title} · TypeSafe Playground`,
+    title: `${p.title} · Herb Playground`,
     description: p.description,
     alternates: { canonical: p.path },
     openGraph: {
-      title: `${p.title} · TypeSafe AI`,
+      title: `${p.title} · Herb`,
       description: p.description,
       url: p.path,
-      siteName: "TypeSafe AI Playground",
+      siteName: "Herb Playground",
       type: "website",
       images: [
         {
           url: image,
           width: 1200,
           height: 630,
-          alt: `TypeSafe AI Playground — ${p.title}. ${p.description}`,
+          alt: `Herb Playground — ${p.title}. ${p.description}`,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${p.title} · TypeSafe AI`,
+      title: `${p.title} · Herb`,
       description: p.description,
       images: [image],
     },

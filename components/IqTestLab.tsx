@@ -17,7 +17,7 @@ import { runIqTest } from "../lib/iq-test-runner";
 import { ErrorNote, Export, Heading, RunButton } from "./ui";
 import { IqTestReport } from "./IqTestReport";
 
-const MODE_LABELS = { demo: "Local demo", live: "Live Jev" };
+const MODE_LABELS = { demo: "Local demo", live: "Live Herb" };
 const STATUS_LABELS = {
   correct: "Correct",
   incorrect: "Incorrect",
@@ -122,7 +122,7 @@ export function IqTestLab() {
     keyRevision.current = apiKeyRevision();
     const onKey = () => {
       keyRevision.current = apiKeyRevision();
-      stop("API key changed. Start a new run with the selected key.");
+      stop("Settings changed. Start a new run.");
     };
     const onStorage = () => {
       if (keyRevision.current !== apiKeyRevision()) onKey();
@@ -201,7 +201,7 @@ export function IqTestLab() {
     ? {
         version: IQ_TEST_VERSION,
         execution: mode === "live" ? "live" : "local-demo",
-        requestedModel: mode === "live" ? "jev-latest" : null,
+        requestedModel: mode === "live" ? "herb-latest" : null,
         startedAt,
         status: phase.toLowerCase(),
         summary,
@@ -220,8 +220,8 @@ export function IqTestLab() {
     >
       <Heading
         eyebrow={`REASONING / ${IQ_QUESTIONS.length} QUESTIONS`}
-        title="Jev takes an IQ-style test"
-        description="24 questions from warm-ups to multistep challenges. Watch Jev choose between plausible answers, then check every choice against the answer key."
+        title="Herb takes an IQ-style test"
+        description="24 questions from warm-ups to multistep challenges. Watch Herb choose between plausible answers, then check every choice against the answer key."
       >
         <Export data={report} name="jev-iq-test.json" />
       </Heading>
@@ -245,7 +245,7 @@ export function IqTestLab() {
               }}
             >
               <option value="demo">Local demo</option>
-              <option value="live">Live Jev</option>
+              <option value="live">Live Herb</option>
             </select>
           </label>
           <RunButton busy={busy} onClick={run} usesJev={mode === "live"}>
@@ -270,7 +270,7 @@ export function IqTestLab() {
           <p className="muted">
             {mode === "demo"
               ? "The local demo always picks A. It shows how scoring works and makes no model calls."
-              : "Uses jev-latest and your configured API key. Up to 24 requests, one question at a time. Answers and explanations are withheld from Jev."}
+              : "Uses herb-latest. Up to 24 requests, one question at a time. Answers and explanations are withheld from Herb."}
           </p>
           <p className="iq-boundary">
             The numerical estimate uses assumed reference values; these original
@@ -472,7 +472,7 @@ export function IqTestLab() {
                   {result?.choice
                     ? `Selected: ${result.choice.toUpperCase()} · ${question.options[result.choice]}`
                     : active === selected
-                      ? "Waiting for Jev…"
+                      ? "Waiting for Herb…"
                       : "No scored answer yet"}
                 </strong>
                 {result && (

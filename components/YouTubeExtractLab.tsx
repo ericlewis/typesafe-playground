@@ -133,7 +133,7 @@ export function YouTubeExtractLab() {
         if (!c.text) continue;
         setPhase("scoring");
         setStatus(
-          `Step 2 of 3 · Scoring chunk ${c.id + 1} of ${natural.length} — one Jev request each`,
+          `Step 2 of 3 · Scoring chunk ${c.id + 1} of ${natural.length} — one Herb request each`,
         );
         setCalls((v) => v + 1);
         setPending(true);
@@ -199,7 +199,7 @@ export function YouTubeExtractLab() {
       <Heading
         eyebrow="Language & data · extractive prototype"
         title="Keep the words. Find the point."
-        description="Existing YouTube captions → Jev relevance decisions → a chronological extract. No generated prose, transcription, or translation."
+        description="Existing YouTube captions → Herb relevance decisions → a chronological extract. No generated prose, transcription, or translation."
       />
       <div className="media-workbench">
         <section
@@ -209,7 +209,7 @@ export function YouTubeExtractLab() {
         >
           <div className="panel-heading">
             <h2>YouTube extract</h2>
-            <span className="muted">Live Jev · two questions per call</span>
+            <span className="muted">Live Herb · two questions per call</span>
           </div>
           <div className="panel-content">
             <form
@@ -235,7 +235,7 @@ export function YouTubeExtractLab() {
               <p className="muted">
                 Public captions only, never transcription or translation.
                 Caption access can be blocked by YouTube. Running sends caption
-                text to TypeSafe.
+                text to Herb.
               </p>
               <details className="disclosure extract-limits">
                 <summary>Limits before a run</summary>
@@ -259,7 +259,7 @@ export function YouTubeExtractLab() {
                 disabled={!ready || !url.trim()}
                 onCancel={() => controller.current?.abort()}
               >
-                Create extract · Live Jev
+                Create extract · Live Herb
               </RunButton>
             </form>
             <label htmlFor="extract-length">
@@ -345,7 +345,7 @@ export function YouTubeExtractLab() {
                     <dd>{percent(result.average)}</dd>
                   </div>
                   <div>
-                    <dt>Jev calls attempted</dt>
+                    <dt>Herb calls attempted</dt>
                     <dd data-testid="extract-calls">{calls}</dd>
                   </div>
                   <div>
@@ -388,7 +388,7 @@ export function YouTubeExtractLab() {
                     : "Your source-linked extract will appear here.")}
               </p>
               <p className="muted">
-                An extract can omit critical context. Jev scores and confidence
+                An extract can omit critical context. Herb scores and confidence
                 are not verification. Compare kept and dropped passages with the
                 video. Cleanup removes fillers conservatively; joining adds
                 whitespace only, preserving existing source transitions.

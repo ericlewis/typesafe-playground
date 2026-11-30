@@ -56,7 +56,7 @@ export async function POST(request: Request) {
         error:
           error instanceof JevProviderError
             ? error.message
-            : "TypeSafe could not complete this request. Please try again.",
+            : "Herb could not complete this request. Please try again.",
       },
       {
         status: error instanceof JevProviderError ? error.status : 502,

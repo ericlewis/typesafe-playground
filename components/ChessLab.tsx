@@ -37,7 +37,7 @@ export function ChessLab() {
   useUsage();
   const quotaBlocked = usageBlocked();
   const [options, setOptions] = useState<LoopOptions>(defaultOptions);
-  const [model, setModel] = useState("jev-latest");
+  const [model, setModel] = useState("herb-latest");
   const [sans, setSans] = useState<string[]>([]);
   const [moves, setMoves] = useState<MoveRecord[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
@@ -225,7 +225,7 @@ export function ChessLab() {
     <div className="workspace compact-lab chess-lab">
       <Heading
         eyebrow="Known limitation"
-        title="Jev attempts chess"
+        title="Herb attempts chess"
         description="A System One model picking one legal move at a time, with no search behind it. It never plays an illegal move, and it plays badly — that gap is the whole demo."
       >
         <Export
@@ -240,11 +240,11 @@ export function ChessLab() {
           <details className="game-explanation">
             <summary>Why this is a one-move experiment</summary>
             <p>
-              Jev&rsquo;s own guidance puts chess-like planning outside what a
+              Herb&rsquo;s own guidance puts chess-like planning outside what a
               fast decision model should be asked to do: positions that need
               lookahead, a search tree and an evaluation function belong to a
               dedicated engine, or to a large reasoning model that can think in
-              extended steps. Jev answers in one classification and keeps
+              extended steps. Herb answers in one classification and keeps
               nothing between calls — no plan, no memory of the last move, no
               idea what the reply will be. This page wires it up to a real board
               anyway, so the shape of that limit is something you can watch
@@ -377,13 +377,13 @@ export function ChessLab() {
               value={model}
               maxLength={100}
               onChange={(event) => setModel(event.target.value)}
-              placeholder="jev-latest"
+              placeholder="herb-latest"
             />
           </div>
           <p className="panel-footnote">
             The seed fixes the opponent&rsquo;s choices, so the same seed and
             mode replay the same game. Changing the blunder threshold re-marks
-            the moves already played without asking Jev anything again.
+            the moves already played without asking Herb anything again.
           </p>
         </section>
       </div>
@@ -418,7 +418,7 @@ export function ChessLab() {
                 </>
               ) : (
                 <Empty title="No moves yet">
-                  Play a move to see the position summary Jev received, the
+                  Play a move to see the position summary Herb received, the
                   legal moves it chose between, and what the referee made of its
                   pick.
                 </Empty>
@@ -438,7 +438,7 @@ export function ChessLab() {
                 />
               ) : (
                 <Empty title="No moves yet">
-                  Every half-move lands here. Jev&rsquo;s are marked with what
+                  Every half-move lands here. Herb&rsquo;s are marked with what
                   they cost against the referee&rsquo;s best line.
                 </Empty>
               )}

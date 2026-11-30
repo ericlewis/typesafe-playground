@@ -56,7 +56,7 @@ export function ResultSummary({
         <div>
           <span>Mean confidence</span>
           <strong>{percent(summary.meanConfidence)}</strong>
-          <small>across Jev&rsquo;s moves</small>
+          <small>across Herb&rsquo;s moves</small>
         </div>
         <div>
           <span>Final material</span>
@@ -95,7 +95,7 @@ export function ResultSummary({
         A move counts as a blunder when it gives away {blunderCp} centipawns or
         more against the best move the depth-{refereeDepth} referee found, or
         when it walks into mate. The referee is the same minimax engine offered
-        as an opponent — Jev is being marked against the cheapest search there
+        as an opponent — Herb is being marked against the cheapest search there
         is, not a strong one.
       </p>
       {summary.failures > 0 && (

@@ -72,10 +72,10 @@ export function socialImage(key: SocialPage) {
           <img src={mark} width={44} height={44} alt="" />
           <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
             <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: -1 }}>
-              TypeSafe AI
+              Herb
             </div>
             <div style={{ fontSize: 10, letterSpacing: 2 }}>
-              COMMUNITY PLAYGROUND
+              DECISION PLAYGROUND
             </div>
           </div>
         </div>
@@ -151,7 +151,7 @@ export function socialImage(key: SocialPage) {
               padding: "8px 12px",
             }}
           >
-            Jev / decision workspace
+            Herb / decision workspace
           </div>
           <div
             style={{
@@ -211,7 +211,7 @@ export function socialImage(key: SocialPage) {
       >
         <div>Small model. Clear choices.</div>
         <div>
-          {p.path === "/" ? "typesafe-ai-playground.vercel.app" : p.path}
+          {p.path === "/" ? "herb.ericlewis.ai" : p.path}
         </div>
       </div>
     </div>,

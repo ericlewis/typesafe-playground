@@ -31,7 +31,7 @@ export function GraphView({ state }: { state: RouterState }) {
       </div>
       {policy.blockedRequest && state.status === "ready" && (
         <p className="router-policy-note">
-          {policy.reason} No candidate will be sent to Jev.
+          {policy.reason} No candidate will be sent to Herb.
         </p>
       )}
       {state.status !== "ready" && (
@@ -43,7 +43,7 @@ export function GraphView({ state }: { state: RouterState }) {
       )}
       {policy.excluded.length > 0 && (
         <p className="router-policy-note">
-          Excluded before Jev: {policy.excluded.join(", ")} · always blocked
+          Excluded before Herb: {policy.excluded.join(", ")} · always blocked
         </p>
       )}
       <details>

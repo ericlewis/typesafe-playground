@@ -58,7 +58,7 @@ export function Examples() {
   const [results, setResults] = useState<
     { label: string; data?: ResponseData; error?: string }[]
   >([]);
-  const [model, setModel] = useState("jev-latest");
+  const [model, setModel] = useState("herb-latest");
   const [runSignature, setRunSignature] = useState("");
   const controller = useRef<AbortController | null>(null);
   const [restored, setRestored] = useState(false);
@@ -105,7 +105,8 @@ export function Examples() {
         setDrafts(clean);
         if (all.some((e) => e.id === saved.activeId))
           setSelected(saved.activeId);
-        if (typeof saved.model === "string") setModel(saved.model);
+        if (typeof saved.model === "string")
+          setModel(saved.model === "jev-latest" ? "herb-latest" : saved.model);
       }
     } catch (e) {
       storageWritable.current = false;
@@ -551,7 +552,7 @@ export function Examples() {
               <div className="setup-step">
                 <span>02</span>
                 <div>
-                  <h3>Choose what Jev evaluates</h3>
+                  <h3>Choose what Herb evaluates</h3>
                   <p>
                     {selectedCount} of {draft.questions.length} questions
                     included. Expand a question to edit its instructions.
@@ -693,7 +694,7 @@ export function Examples() {
               role="status"
             >
               {validation.error ||
-                `${selectedCount} question${selectedCount === 1 ? "" : "s"} · Run: 1 request${example.comparison ? " · A/B: 2 requests" : ""} · ${model.trim() || "jev-latest"}`}
+                `${selectedCount} question${selectedCount === 1 ? "" : "s"} · Run: 1 request${example.comparison ? " · A/B: 2 requests" : ""} · ${model.trim() || "herb-latest"}`}
             </div>
             <RunButton
               disabled={!!validation.error || !restored}
@@ -757,7 +758,7 @@ export function Examples() {
               )}
             {!results.length ? (
               <Empty
-                title={busy ? "Jev is evaluating…" : "Ready to experiment."}
+                title={busy ? "Herb is evaluating…" : "Ready to experiment."}
               >
                 Choose an example, inspect the input, and run it to see typed
                 results here.

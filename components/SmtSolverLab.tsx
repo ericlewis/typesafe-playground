@@ -123,7 +123,7 @@ export function SmtSolverLab() {
       <Heading
         eyebrow="EXACT VERIFICATION + PROBABILISTIC TRIAGE"
         title="SMT solver lab"
-        description="Can every constraint be true at once? Compare Jev’s prediction with Z3’s exact check."
+        description="Can every constraint be true at once? Compare Herb’s prediction with Z3’s exact check."
       />
       <div className="solver-scenarios" aria-label="Choose a logic scenario">
         {SOLVER_EXAMPLES.map((ex, i) => {
@@ -152,7 +152,7 @@ export function SmtSolverLab() {
         <section className="panel lab-panel priority-input">
           <div className="panel-heading">
             <h2>Build your logic puzzle</h2>
-            <span className="tag">Z3 + Jev</span>
+            <span className="tag">Z3 + Herb</span>
           </div>
           <div
             className="task-scroll"
@@ -278,7 +278,7 @@ export function SmtSolverLab() {
             </fieldset>
 
             <p className="field-hint">
-              Jev predicts; Z3 verifies every rule. Uncertain predictions stay
+              Herb predicts; Z3 verifies every rule. Uncertain predictions stay
               uncertain until the exact check completes.
             </p>
           </div>
@@ -341,7 +341,7 @@ export function SmtSolverLab() {
                   </p>
                 </article>
                 <article className="compact-finding">
-                  <span>Jev · prediction</span>
+                  <span>Herb · prediction</span>
                   <h3>{result.jev.prediction}</h3>
                   <p>
                     {percent(result.jev.confidence)} conservative score ·{" "}
@@ -391,7 +391,7 @@ export function SmtSolverLab() {
                             {g.prediction.prediction.replaceAll("_", " ")}
                           </span>
                           <small>
-                            Jev confidence · {percent(g.prediction.confidence)}
+                            Herb confidence · {percent(g.prediction.confidence)}
                           </small>
                         </span>
                       </summary>
@@ -417,7 +417,7 @@ export function SmtSolverLab() {
                 <b>→</b>
                 <span>
                   <ToggleLeft size={25} />
-                  <small>Jev predicts</small>
+                  <small>Herb predicts</small>
                 </span>
                 <b>→</b>
                 <span>
@@ -428,7 +428,7 @@ export function SmtSolverLab() {
               <h3>One puzzle. Two approaches.</h3>
               <p>
                 Choose a scenario or write your own rules. You’ll see whether
-                they can coexist, how confident Jev was, and which method took
+                they can coexist, how confident Herb was, and which method took
                 longer.
               </p>
               <div className="solver-outcome-key">
@@ -480,10 +480,10 @@ export function SmtSolverLab() {
                 <tr>
                   <th>Example</th>
                   <th>Z3</th>
-                  <th>Jev</th>
+                  <th>Herb</th>
                   <th>Confidence</th>
                   <th>Z3 server</th>
-                  <th>Jev round trip</th>
+                  <th>Herb round trip</th>
                   <th>Agree</th>
                 </tr>
               </thead>

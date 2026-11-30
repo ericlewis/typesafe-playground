@@ -88,7 +88,7 @@ export function ToolRouterLab() {
     <div className="workspace priority-lab compact-lab router-workspace">
       <Heading
         eyebrow="LANGGRAPH-STYLE · MOCK EXECUTION"
-        title="Jev tool router"
+        title="Herb tool router"
         description="Find the right tool for a request. Follow each decision, approval, and policy stop."
       />
       <div className="router-journey" aria-label="How routing works">
@@ -176,7 +176,7 @@ export function ToolRouterLab() {
               <GraphView state={state} />
             </details>
             <details className="router-policy">
-              <summary>How policy overrides Jev</summary>
+              <summary>How policy overrides Herb</summary>
               <ol>
                 <li>
                   Sensitive-data keywords block the entire request before any
@@ -186,7 +186,7 @@ export function ToolRouterLab() {
                   Always-blocked nodes are removed from the candidate set.
                 </li>
                 <li>
-                  Both Jev scores must meet 85%; otherwise the path stops for
+                  Both Herb scores must meet 85%; otherwise the path stops for
                   clarification.
                 </li>
                 <li>Configuration changes pause for explicit mock approval.</li>
@@ -214,7 +214,7 @@ export function ToolRouterLab() {
               </button>
             </div>
             <p className="field-hint">
-              Live step: Jev chooses. Mock scenario: seeded choices. All
+              Live step: Herb chooses. Mock scenario: seeded choices. All
               execution is simulated.
             </p>
           </div>

@@ -31,12 +31,12 @@ export function PlaygroundHome() {
     >
       <header className="home-intro">
         <div>
-          <p className="home-eyebrow">TYPESAFE AI / COMMUNITY PLAYGROUND</p>
+          <p className="home-eyebrow">HERB / DECISION PLAYGROUND</p>
           <h1>
             Small model. <span>Many possibilities.</span>
           </h1>
           <p className="home-description">
-            Explore Jev through {total} hands-on examples. Give it context,
+            Explore Herb through {total} hands-on examples. Give it context,
             define the choices, and watch a decision take shape.
           </p>
           <div className="home-guide">
@@ -45,7 +45,7 @@ export function PlaygroundHome() {
         </div>
         <div
           className="home-signal"
-          aria-label="How Jev works: context, fixed choices, decision"
+          aria-label="How Herb works: context, fixed choices, decision"
         >
           <span>Context</span>
           <ArrowRight size={15} aria-hidden="true" />

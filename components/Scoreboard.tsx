@@ -53,7 +53,7 @@ export function Scoreboard({
               <th>Damage</th>
               <th>Survival</th>
               <th>Accuracy</th>
-              <th>Jev decisions/s</th>
+              <th>Herb decisions/s</th>
             </tr>
           </thead>
           <tbody>
@@ -63,7 +63,7 @@ export function Scoreboard({
               return (
                 <tr key={m}>
                   <th>
-                    {m === "human" ? "Human" : m === "jev" ? "Jev" : "Random"}{" "}
+                    {m === "human" ? "Human" : m === "jev" ? "Herb" : "Random"}{" "}
                     {live ? (
                       <small>· current</small>
                     ) : last ? (
@@ -105,11 +105,11 @@ export function Scoreboard({
         </table>
       </div>
       <p className="doom-score-note">
-        Same seed, 200ms simulation ticks, 90s simulation limit. Jev pauses the
+        Same seed, 200ms simulation ticks, 90s simulation limit. Herb pauses the
         simulation while awaiting each decision; API wait time does not count as
         survival. Its chosen turns use visible-target precision. Human and
         random controls run continuously. These are session observations, not a
-        controlled model benchmark. Jev decisions/s counts valid frame
+        controlled model benchmark. Herb decisions/s counts valid frame
         classifications per second of elapsed request time, including the safety
         queue and network; only the
         newest frame can control the arena. Switching mode saves this run and

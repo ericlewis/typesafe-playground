@@ -23,9 +23,9 @@ export function ReviewResults({
   const result = resolveReviewStatus(a, decisions, threshold);
   const reviewFindings = a.checks.findings.filter((f) => f.severity !== "info");
   const mode = decisions.some((d) => d.source === "mock")
-    ? "Demo labels · no Jev call"
+    ? "Demo labels · no Herb call"
     : decisions.some((d) => d.source === "jev")
-      ? "Live Jev classifications"
+      ? "Live Herb classifications"
       : "Static checks only";
   return (
     <div className="lab-result-stack">
@@ -118,9 +118,9 @@ export function ReviewResults({
       </section>
       <PolicyFindings analysis={a} />
       <section>
-        <h3>Jev classifications · {decisions.length}</h3>
+        <h3>Herb classifications · {decisions.length}</h3>
         <p className="field-hint">
-          Jev ranks six predefined outcomes for compatibility, test coverage or
+          Herb ranks six predefined outcomes for compatibility, test coverage or
           the change itself. Scores reflect model certainty, not proof that a
           bug exists. Both scores must meet {percent(threshold)}; fixed policy
           findings still win.
@@ -128,7 +128,7 @@ export function ReviewResults({
         {!decisions.length && (
           <p className="field-hint">
             {a.checks.blocked
-              ? "Hard block: nothing is sent to Jev."
+              ? "Hard block: nothing is sent to Herb."
               : "Classify ambiguous findings after inspecting the deterministic checks."}
           </p>
         )}

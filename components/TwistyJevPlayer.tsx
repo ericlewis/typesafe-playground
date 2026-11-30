@@ -35,7 +35,7 @@ export function TwistyJevPlayer({
   const [busy, setBusy] = useState(false);
   const [finished, setFinished] = useState(false);
   const [notice, setNotice] = useState(
-    "One real Jev request per move. Nothing runs until you press a control.",
+    "One real Herb request per move. Nothing runs until you press a control.",
   );
   const [error, setError] = useState("");
   const history = useRef<Receipt[]>([]);
@@ -55,7 +55,7 @@ export function TwistyJevPlayer({
       if (document.hidden && controller.current) {
         stop();
         setNotice(
-          "Jev paused because the page was hidden. Applied moves are retained.",
+          "Herb paused because the page was hidden. Applied moves are retained.",
         );
       }
     }
@@ -65,7 +65,7 @@ export function TwistyJevPlayer({
       revision = next;
       stop();
       setNotice(
-        "API key changed. Pending answers were discarded; resume explicitly.",
+        "Settings changed. Pending answers were discarded; resume explicitly.",
       );
     }
     document.addEventListener("visibilitychange", visibility);
@@ -95,7 +95,7 @@ export function TwistyJevPlayer({
     const current = () => {
       if (generation.current !== gen || apiKeyRevision() !== revision)
         return false;
-      if (active.signal.aborted) throw Error("Jev request timed out.");
+      if (active.signal.aborted) throw Error("Herb request timed out.");
       return true;
     };
     setBusy(true);
@@ -116,8 +116,8 @@ export function TwistyJevPlayer({
         setFinished(true);
         setNotice(
           moves.length
-            ? "Solved by Jev-selected moves; the complete puzzle state is independently verified."
-            : "Already solved. No Jev request was needed.",
+            ? "Solved by Herb-selected moves; the complete puzzle state is independently verified."
+            : "Already solved. No Herb request was needed.",
         );
         onSolved({
           puzzle,
@@ -135,12 +135,12 @@ export function TwistyJevPlayer({
       do {
         if (!current()) return;
         if (usageBlocked())
-          throw Error("Live Jev calls are paused. Open Usage in the header.");
+          throw Error("Live Herb calls are paused. Open Usage in the header.");
         clearTimeout(deadline);
         deadline = setTimeout(() => active.abort(), 45_000);
         const moves = history.current.map((entry) => entry.move);
         setNotice(
-          `Asking Jev for move ${moves.length + 1} of at most ${MAX_JEV_MOVES}…`,
+          `Asking Herb for move ${moves.length + 1} of at most ${MAX_JEV_MOVES}…`,
         );
         const response = await runJev(
           buildTwistyPayload(puzzle, pattern, moves),
@@ -161,13 +161,13 @@ export function TwistyJevPlayer({
       setNotice(
         history.current.length === MAX_JEV_MOVES
           ? `Incomplete: reached the ${MAX_JEV_MOVES}-move limit. The puzzle is not solved. Load a scramble to start a new attempt.`
-          : "Jev move applied. The puzzle is not solved; continue when ready.",
+          : "Herb move applied. The puzzle is not solved; continue when ready.",
       );
     } catch (e) {
       if (generation.current !== gen) return;
       setError(
         active.signal.aborted
-          ? "Jev reached the 45-second request limit. No pending move was applied."
+          ? "Herb reached the 45-second request limit. No pending move was applied."
           : errorMessage(e),
       );
       setNotice(
@@ -181,7 +181,7 @@ export function TwistyJevPlayer({
         // A key revision changed without a delivered browser event.
         if (apiKeyRevision() !== revision)
           setNotice(
-            "API key changed. Pending answers were discarded; resume explicitly.",
+            "Settings changed. Pending answers were discarded; resume explicitly.",
           );
       }
     }
@@ -201,7 +201,7 @@ export function TwistyJevPlayer({
           }
           onClick={() => void play(false)}
         >
-          Run Jev · up to {MAX_JEV_MOVES} moves
+          Run Herb · up to {MAX_JEV_MOVES} moves
         </button>
         <button
           className="button"
@@ -214,7 +214,7 @@ export function TwistyJevPlayer({
           }
           onClick={() => void play(true)}
         >
-          One Jev move
+          One Herb move
         </button>
         {busy && (
           <button
@@ -222,17 +222,17 @@ export function TwistyJevPlayer({
             onClick={() => {
               stop();
               setNotice(
-                "Jev paused. Pending answers were discarded; applied moves are retained.",
+                "Herb paused. Pending answers were discarded; applied moves are retained.",
               );
             }}
           >
-            Pause Jev
+            Pause Herb
           </button>
         )}
       </div>
       {usageBlocked() && (
         <p className="muted">
-          Live Jev calls are paused. Open Usage in the header.
+          Live Herb calls are paused. Open Usage in the header.
         </p>
       )}
       <p role="status" className="twisty-jev-status">
@@ -244,20 +244,20 @@ export function TwistyJevPlayer({
         </p>
       )}
       <p className="muted">
-        {receipts.length} Jev moves applied · requested model jev-latest · usage
-        recorded in the header
+        {receipts.length} Herb moves applied · requested model herb-latest ·
+        usage recorded in the header
       </p>
       <details className="twisty-execution">
-        <summary>How Jev chooses · hard scrambles may remain unsolved</summary>
+        <summary>How Herb chooses · hard scrambles may remain unsolved</summary>
         <p className="muted">
-          Jev chooses each legal turn from the current piece state and one-turn
-          outcomes. Local code checks the result; it does not search for Jev’s
-          moves. Hard scrambles may remain unsolved.
+          Herb chooses each legal turn from the current piece state and one-turn
+          outcomes. Local code checks the result; it does not search for
+          Herb’s moves. Hard scrambles may remain unsolved.
         </p>
       </details>
       {receipts.length > 0 && (
         <details className="twisty-receipts">
-          <summary>Jev decision receipts ({receipts.length})</summary>
+          <summary>Herb decision receipts ({receipts.length})</summary>
           <ol>
             {receipts.map((receipt, index) => (
               <li key={index}>

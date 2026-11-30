@@ -54,7 +54,7 @@ export function BrowserResearch({ onNeweggGoal }: { onNeweggGoal?: () => void } 
         ? "“Number 1” means the first repository on GitHub Trending · Today, across all languages. Daily Trending order is not an all-time star ranking or a sort by stars gained."
         : "Reads TypeSafe’s official documentation and ranks ten practical applications by documented fit, value, and ease of implementation."}</p>
       <RunButton busy={busy} onClick={run} onCancel={() => controller.current?.abort()} usesJev={false}>Research docs</RunButton>
-      <p className="field-hint" role="status">{busy ? "Reading live sources and preparing a cited answer…" : "Fetches public docs directly. Answer generation uses the server’s TEXT_MODEL configuration; no Jev calls are needed for this preset."}</p>
+      <p className="field-hint" role="status">{busy ? "Reading live sources and preparing a cited answer…" : "Fetches public docs directly. Answer generation uses the server’s TEXT_MODEL configuration; no Herb calls are needed for this preset."}</p>
       <ErrorNote message={error} />
       {result && <div className="research-results">
         <ResearchMetrics metrics={result.metrics} />

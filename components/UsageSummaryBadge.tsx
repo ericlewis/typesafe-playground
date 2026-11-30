@@ -5,11 +5,9 @@ import { quotaState } from "../lib/logUsageEntry";
 export function UsageSummaryBadge({
   usage,
   onClick,
-  personal,
   queueCount = 0,
 }: {
   usage: UsageSnapshot;
-  personal: boolean;
   queueCount?: number;
   onClick: () => void;
 }) {
@@ -25,9 +23,7 @@ export function UsageSummaryBadge({
       aria-haspopup="dialog"
     >
       <Activity size={15} />
-      <span className="usage-key-label">
-        {personal ? "Personal" : "Community"}
-      </span>
+      <span className="usage-key-label">Herb</span>
       <span>
         {state === "exhausted" ? "Calls paused" : `${usage.requests} calls`}
       </span>
@@ -46,7 +42,7 @@ export function UsageSummaryBadge({
         {usage.estimatedTokens > 0 ? " ≈" : ""}
         <span
           className="usage-cost"
-          title="Estimated input cost at TypeSafe’s published $42 per billion input tokens. Unknown failed-call costs excluded."
+          title="Estimated input cost from reported tokens. Unknown failed-call costs excluded."
         >
           {" "}
           ·{" "}

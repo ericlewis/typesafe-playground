@@ -10,7 +10,7 @@ export function PolicyFindings({
       <h3>Why these rules fired</h3>
       <p className="field-hint">
         These are deterministic checks against paths, signatures and test
-        mappings. Jev cannot remove them.
+        mappings. Herb cannot remove them.
       </p>
       {a.checks.findings.map((f) => (
         <article className="compact-finding" key={f.id}>

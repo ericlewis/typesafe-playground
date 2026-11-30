@@ -91,13 +91,13 @@ export function LangChainLab() {
     <div className="workspace priority-lab compact-lab langchain-workspace">
       <Heading
         eyebrow="RUNNABLE TYPESCRIPT INTEGRATION"
-        title="Jev × LangChain"
-        description="Wrap Jev as a real LangChain tool. Return a policy-checked routing decision to your host application."
+        title="Herb × LangChain"
+        description="Wrap Herb as a real LangChain tool. Return a policy-checked routing decision to your host application."
       />
       <div className="integration-flow" aria-label="Integration flow">
         <span>LangChain .invoke()</span>
         <span>→</span>
-        <span>Jev closed-set choice</span>
+        <span>Herb closed-set choice</span>
         <span>→</span>
         <span>Policy gate</span>
         <span>→</span>
@@ -172,7 +172,7 @@ export function LangChainLab() {
                   points.
                 </li>
                 <li>
-                  Blocked requests stop before Jev; forbidden nodes never enter
+                  Blocked requests stop before Herb; forbidden nodes never enter
                   the candidate set.
                 </li>
                 <li>
@@ -207,7 +207,7 @@ export function LangChainLab() {
             </div>
             <p className="field-hint">
               Both buttons invoke a real LangChain structured tool on the
-              server. Live mode uses Jev; mock mode substitutes seeded
+              server. Live mode uses Herb; mock mode substitutes seeded
               predictions. Neither executes a downstream action.
             </p>
           </div>
@@ -232,7 +232,7 @@ export function LangChainLab() {
                   <span className="eyebrow">ROUTING RESULT</span>
                   <span className="tag">
                     {result.mode === "mock"
-                      ? "Mock Jev · real tool invocation"
+                      ? "Mock Herb · real tool invocation"
                       : "Live integration"}
                   </span>
                 </div>
@@ -317,8 +317,9 @@ export function LangChainLab() {
               predictions.
             </p>
             <p>
-              <strong>Use live Jev:</strong> set <code>TYPESAFE_API_KEY</code>{" "}
-              in your server environment or <code>.env.local</code>, then run{" "}
+              <strong>Use live Herb:</strong> configure{" "}
+              <code>TYPESAFE_API_URL</code> in your server environment or{" "}
+              <code>.env.local</code>, then run{" "}
               <code>pnpm example:langchain --live</code>.
             </p>
             <p>
