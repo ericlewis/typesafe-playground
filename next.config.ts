@@ -47,6 +47,31 @@ const config: NextConfig = {
         destination: workspacePath("extraction"),
         permanent: true,
       },
+      {
+        source: "/router",
+        destination: `${workspacePath("omni-studio")}?tab=router`,
+        permanent: false,
+      },
+      {
+        source: "/span",
+        destination: `${workspacePath("omni-studio")}?tab=span`,
+        permanent: false,
+      },
+      {
+        source: "/api-docs",
+        destination: "/docs",
+        permanent: true,
+      },
+      {
+        source: "/reference",
+        destination: "/docs",
+        permanent: true,
+      },
+      {
+        source: "/openapi",
+        destination: "/docs/openapi.json",
+        permanent: true,
+      },
       // Flat workspace routes, such as /jev-chat, now live under a section.
       ...legacyRedirects(),
     ];
