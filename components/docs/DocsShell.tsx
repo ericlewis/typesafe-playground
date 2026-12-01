@@ -932,13 +932,13 @@ export function DocsShell() {
                     <tbody>
                       <tr>
                         <td><code>Herb-150M</code> (L4 <code>$0.80/hr</code> · Default)</td>
-                        <td><strong>&le; $0.37</strong> (<code>2.84×</code> cheaper than T4)</td>
-                        <td><strong>Yes (3.75–3.92 ms)</strong></td>
+                        <td><strong>&le; $0.37</strong> (<code>&ge; 2.84×</code> cheaper than T4)</td>
+                        <td><strong>Yes (3.58–3.92 ms)</strong></td>
                       </tr>
                       <tr>
                         <td><code>Herb-150M</code> (<code>t4-cu126</code> low-QPS self-host)</td>
-                        <td>$1.06 (T4 <code>$0.50/hr</code>)</td>
-                        <td>Yes (3.0–3.35× slower vs L4)</td>
+                        <td>$1.06 (T4 <code>$0.50/hr</code> · 130.7 QPS)</td>
+                        <td>&le;1k ctx only (11.98 ms · 3.0–3.35× slower)</td>
                       </tr>
                       <tr>
                         <td><code>Herb-Omni</code> FP8 (L4 <code>$0.80/hr</code>)</td>
