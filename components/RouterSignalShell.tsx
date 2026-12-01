@@ -156,7 +156,7 @@ export function RouterSignalShell({
       setLatencyMs(elapsed);
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) {
-        recordUsage(requestBody, data?._playgroundUsage ?? null, "error", endpoint, ctx, "router-10-signal");
+        recordUsage(requestBody, data?._playgroundUsage ?? null, "failed", endpoint, ctx, "router-10-signal");
         throw new Error(
           data?.error ||
             `HTTP ${resp.status}. Track 2 router_lora adapter may still be deploying.`,

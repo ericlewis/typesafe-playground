@@ -356,7 +356,7 @@ export function SpanExtractionLab({
 
       const data = (await resp.json().catch(() => ({}))) as SpanApiResponse;
       if (!resp.ok) {
-        recordUsage(requestBody, data._playgroundUsage ?? null, "error", endpoint, ctx, "span-extraction");
+        recordUsage(requestBody, data._playgroundUsage ?? null, "failed", endpoint, ctx, "span-extraction");
         const msg =
           data?.error ||
           `HTTP ${resp.status} from ${endpoint}. Endpoint may still be rolling out capabilities.span.`;
