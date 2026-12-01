@@ -18,8 +18,10 @@ import {
   Mic,
   Play,
   Plus,
+  Route,
   ScanSearch,
   Sparkles,
+  Tag,
   Trash2,
   Upload,
   X,
@@ -32,9 +34,11 @@ import {
   usageContext,
 } from "../lib/logUsageEntry";
 import { percent } from "../lib/client";
+import { RouterSignalShell } from "./RouterSignalShell";
+import { SpanExtractionLab } from "./SpanExtractionLab";
 import { WorkspaceGuide } from "./WorkspaceGuide";
 
-type StudioMode = "single" | "dual";
+type StudioMode = "single" | "dual" | "span" | "router";
 
 type OmniAnswer =
   | { type: "noul"; noul: number }
@@ -1040,9 +1044,18 @@ export function OmniStudioLab() {
       setResult(null);
       setHoveredBox(null);
       setError("");
+      if (typeof window !== "undefined") {
+        const url = new URL(window.location.href);
+        if (nextMode === "single") {
+          url.searchParams.delete("tab");
+        } else {
+          url.searchParams.set("tab", nextMode);
+        }
+        window.history.replaceState({}, "", url.toString());
+      }
       if (nextMode === "dual") {
         void loadDualPreset(DUAL_PRESETS[0]);
-      } else {
+      } else if (nextMode === "single") {
         replaceExemplars([]);
         setBoxZoom(false);
         void loadSamplePreset(SAMPLE_PRESETS[0]);
@@ -1050,6 +1063,17 @@ export function OmniStudioLab() {
     },
     [mode, loadDualPreset, loadSamplePreset, replaceExemplars],
   );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const tab = new URLSearchParams(window.location.search).get("tab");
+    if (tab === "span" || tab === "router") {
+      setMode(tab);
+    } else if (tab === "dual") {
+      setMode("dual");
+      void loadDualPreset(DUAL_PRESETS[0]);
+    }
+  }, [loadDualPreset]);
 
   const addCustomExemplar = useCallback(
     (file: File) => {
@@ -1347,15 +1371,58 @@ export function OmniStudioLab() {
             <Eye size={22} aria-hidden="true" /> Herb Omni Studio
           </h1>
           <p className="muted">
-            Evaluate single scenes or cross-reference visual exemplars in ~5ms GPU via{" "}
-            <code>herb.ericlewis.ai/v1/systemone</code> with calibrated{" "}
-            <code>noul</code>, <code>choice</code>, <code>score</code>, and{" "}
-            <code>box</code> localization.
+            Evaluate single scenes, cross-reference visual exemplars, or extract calibrated{" "}
+            <code>span</code> &amp; 10-signal routing decisions via{" "}
+            <code>herb.ericlewis.ai/v1/systemone</code> (<code>noul</code>, <code>choice</code>,{" "}
+            <code>score</code>, <code>box</code>, <code>span</code>).
           </p>
         </div>
         <WorkspaceGuide />
       </header>
 
+      {(mode === "span" || mode === "router") ? (
+        <section className="panel" aria-label={mode === "span" ? "Span extraction studio" : "10-signal router studio"} style={{ display: "grid", gap: "16px" }}>
+          <div className="omni-toolbar">
+            <div className="omni-step-heading">
+              <span className="omni-step-num">01</span>
+              <strong>{mode === "span" ? "Span Extraction (PII / NER / Hallucination)" : "10-Signal Router"}</strong>
+              <div className="omni-mode-switch" role="group" aria-label="Studio mode">
+                <button
+                  type="button"
+                  onClick={() => switchMode("single")}
+                >
+                  Single Image
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchMode("dual")}
+                >
+                  <Layers size={12} aria-hidden="true" /> Find Exemplar (2-Image)
+                </button>
+                <button
+                  type="button"
+                  className={mode === "span" ? "is-active" : ""}
+                  onClick={() => switchMode("span")}
+                >
+                  <Tag size={12} aria-hidden="true" /> Span Extraction
+                </button>
+                <button
+                  type="button"
+                  className={mode === "router" ? "is-active" : ""}
+                  onClick={() => switchMode("router")}
+                >
+                  <Route size={12} aria-hidden="true" /> 10-Signal Router
+                </button>
+              </div>
+            </div>
+          </div>
+          {mode === "span" ? (
+            <SpanExtractionLab endpoint="/api/span" model="herb-150m" />
+          ) : (
+            <RouterSignalShell endpoint="/api/span" model="herb-150m" />
+          )}
+        </section>
+      ) : (
       <div className="omni-studio-grid">
         <section className="panel omni-media-panel" aria-label="Multimodal inputs">
           <div className="omni-toolbar">
@@ -1376,6 +1443,18 @@ export function OmniStudioLab() {
                   onClick={() => switchMode("dual")}
                 >
                   <Layers size={12} aria-hidden="true" /> Find Exemplar (2-Image)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchMode("span")}
+                >
+                  <Tag size={12} aria-hidden="true" /> Span Extraction
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchMode("router")}
+                >
+                  <Route size={12} aria-hidden="true" /> 10-Signal Router
                 </button>
               </div>
             </div>
@@ -1944,6 +2023,7 @@ export function OmniStudioLab() {
           </details>
         </section>
       </div>
+      )}
     </div>
   );
 }

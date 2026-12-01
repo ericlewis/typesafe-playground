@@ -1,0 +1,1110 @@
+"use client";
+
+import { useCallback, useMemo, useState, type CSSProperties } from "react";
+import {
+  AlertTriangle,
+  Check,
+  Copy,
+  Eye,
+  EyeOff,
+  Play,
+  ShieldCheck,
+  Sparkles,
+  Tag,
+  Terminal,
+} from "lucide-react";
+import { readApiKey } from "../lib/api-key";
+import { recordLastTelemetry } from "../lib/herbModel";
+import {
+  assertUsageAvailable,
+  recordUsage,
+  usageContext,
+} from "../lib/logUsageEntry";
+import type { ProviderUsage } from "../types/usage";
+
+export type SpanMode = "pii" | "ner" | "hallucination";
+
+export type ExtractedSpan = {
+  text: string;
+  start: number;
+  end: number;
+  utf16_start?: number;
+  utf16_end?: number;
+  label: string;
+  confidence: number;
+  label_probabilities?: Record<string, number>;
+};
+
+export type SpanAnswerPayload = {
+  type: "span";
+  mode?: string;
+  target?: string;
+  target_char_len?: number;
+  present_prob?: number;
+  spans: ExtractedSpan[];
+};
+
+type SpanApiResponse = {
+  model?: string;
+  answers?: Record<string, SpanAnswerPayload>;
+  usage?: { input_tokens?: number; output_tokens?: number };
+  _serverTiming?: string | null;
+  _playgroundUsage?: ProviderUsage & {
+    model?: string | null;
+    upstream?: string | null;
+    upstreamMs?: number | null;
+    cache?: string | null;
+  };
+  error?: string;
+};
+
+type SpanPreset = {
+  id: string;
+  title: string;
+  badge: string;
+  mode: SpanMode;
+  targetKey: "document" | "claim";
+  documentText: string;
+  claimText?: string;
+  instructions: string;
+  labels: Record<string, string>;
+  demoPresentProb: number;
+  demoSpans: ExtractedSpan[];
+};
+
+const SPAN_PRESETS: SpanPreset[] = [
+  {
+    id: "pii-ticket",
+    title: "PII Redaction",
+    badge: "1.000 F1",
+    mode: "pii",
+    targetKey: "document",
+    documentText:
+      "Customer Dr. Maya Lin (maya.lin@acme.io, phone 415-555-0198, SSN 123-45-6789) requested a refund on invoice INV-418 from 742 Evergreen Terrace.",
+    instructions:
+      "Locate personally identifiable information that must be redacted before logging or training.",
+    labels: {
+      person: "Personal names",
+      email: "Email addresses",
+      phone: "Phone numbers",
+      ssn: "Social security or government ID numbers",
+      address: "Street addresses",
+    },
+    demoPresentProb: 0.994,
+    demoSpans: [
+      { text: "Dr. Maya Lin", start: 9, end: 21, label: "person", confidence: 0.972 },
+      { text: "maya.lin@acme.io", start: 23, end: 39, label: "email", confidence: 0.996 },
+      { text: "415-555-0198", start: 47, end: 59, label: "phone", confidence: 0.985 },
+      { text: "123-45-6789", start: 65, end: 76, label: "ssn", confidence: 0.993 },
+      { text: "742 Evergreen Terrace", start: 121, end: 142, label: "address", confidence: 0.941 },
+    ],
+  },
+  {
+    id: "ner-finance",
+    title: "Named Entities (NER)",
+    badge: "0.867 F1",
+    mode: "ner",
+    targetKey: "document",
+    documentText:
+      "Northwind Logistics approved purchase order PO-9042 with Acme Robotics for $18,450 on December 1, 2026 in Austin, TX.",
+    instructions:
+      "Extract organizations, order identifiers, monetary amounts, dates, and locations.",
+    labels: {
+      organization: "Companies or organizations",
+      order_id: "Purchase order or invoice IDs",
+      money: "Currency amounts",
+      date: "Calendar dates",
+      location: "Cities or regions",
+    },
+    demoPresentProb: 0.986,
+    demoSpans: [
+      { text: "Northwind Logistics", start: 0, end: 19, label: "organization", confidence: 0.961 },
+      { text: "PO-9042", start: 44, end: 51, label: "order_id", confidence: 0.948 },
+      { text: "Acme Robotics", start: 57, end: 70, label: "organization", confidence: 0.955 },
+      { text: "$18,450", start: 75, end: 82, label: "money", confidence: 0.979 },
+      { text: "December 1, 2026", start: 86, end: 102, label: "date", confidence: 0.932 },
+      { text: "Austin, TX", start: 106, end: 116, label: "location", confidence: 0.914 },
+    ],
+  },
+  {
+    id: "rag-hallucination",
+    title: "Hallucination Audit",
+    badge: "0.784 F1",
+    mode: "hallucination",
+    targetKey: "claim",
+    documentText:
+      "Source: Invoice INV-418 was approved by Elena Vance for $4,200 via ACH transfer on November 28, 2026.",
+    claimText:
+      "Invoice INV-418 was rejected by John Doe for $9,000 via wire transfer.",
+    instructions:
+      "Highlight exact spans in the claim that contradict or are unsupported by the source document.",
+    labels: {
+      hallucination: "Unsupported or contradictory phrases",
+    },
+    demoPresentProb: 0.952,
+    demoSpans: [
+      { text: "rejected by John Doe", start: 20, end: 40, label: "hallucination", confidence: 0.946 },
+      { text: "$9,000", start: 45, end: 51, label: "hallucination", confidence: 0.968 },
+      { text: "wire transfer", start: 56, end: 69, label: "hallucination", confidence: 0.891 },
+    ],
+  },
+  {
+    id: "clean-abstain",
+    title: "Zero-Span Abstention",
+    badge: "Clean Log",
+    mode: "pii",
+    targetKey: "document",
+    documentText:
+      "System health nominal across us-east4 workers. Cache hit ratio 98.4% over the last 15 minutes with zero customer payloads logged.",
+    instructions:
+      "Locate personally identifiable information that must be redacted before logging or training.",
+    labels: {
+      person: "Personal names",
+      email: "Email addresses",
+      phone: "Phone numbers",
+      ssn: "Social security or government ID numbers",
+    },
+    demoPresentProb: 0.031,
+    demoSpans: [],
+  },
+];
+
+const MODE_THEME: Record<
+  SpanMode,
+  {
+    label: string;
+    bg: string;
+    border: string;
+    chipBg: string;
+    chipText: string;
+    wavy?: boolean;
+  }
+> = {
+  pii: {
+    label: "PII",
+    bg: "rgba(212, 82, 42, 0.14)",
+    border: "#D4522A",
+    chipBg: "rgba(212, 82, 42, 0.16)",
+    chipText: "#A63714",
+  },
+  ner: {
+    label: "NER",
+    bg: "rgba(26, 92, 72, 0.13)",
+    border: "#1A5C48",
+    chipBg: "rgba(26, 92, 72, 0.14)",
+    chipText: "#134535",
+  },
+  hallucination: {
+    label: "HALLUCINATION",
+    bg: "rgba(196, 48, 43, 0.13)",
+    border: "#C4302B",
+    chipBg: "rgba(196, 48, 43, 0.15)",
+    chipText: "#9E1F1B",
+    wavy: true,
+  },
+};
+
+function parseServerTimingSummary(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const parts: string[] = [];
+  for (const seg of raw.split(",")) {
+    const trimmed = seg.trim();
+    const m = /^([a-zA-Z0-9_-]+);dur=([0-9.]+)/.exec(trimmed);
+    if (m) {
+      parts.push(`${m[1]} ${Number(m[2]).toFixed(1)}ms`);
+    }
+  }
+  return parts.length ? parts.join(" · ") : null;
+}
+
+export function SpanExtractionLab({
+  endpoint = "/api/span",
+  model = "herb-150m",
+}: {
+  endpoint?: string;
+  model?: string;
+}) {
+  const [activePresetId, setActivePresetId] = useState<string>(SPAN_PRESETS[0].id);
+  const [mode, setMode] = useState<SpanMode>(SPAN_PRESETS[0].mode);
+  const [targetKey, setTargetKey] = useState<"document" | "claim">(SPAN_PRESETS[0].targetKey);
+  const [documentText, setDocumentText] = useState<string>(SPAN_PRESETS[0].documentText);
+  const [claimText, setClaimText] = useState<string>(SPAN_PRESETS[0].claimText || "");
+  const [instructions, setInstructions] = useState<string>(SPAN_PRESETS[0].instructions);
+  const [labelsInput, setLabelsInput] = useState<string>(
+    Object.keys(SPAN_PRESETS[0].labels).join(", "),
+  );
+  const [thresholdPct, setThresholdPct] = useState<number>(50);
+  const [redactPii, setRedactPii] = useState<boolean>(false);
+  const [hotIdx, setHotIdx] = useState<number | null>(null);
+
+  const [running, setRunning] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isDemoPreview, setIsDemoPreview] = useState<boolean>(false);
+  const [result, setResult] = useState<SpanAnswerPayload | null>(null);
+  const [rawJson, setRawJson] = useState<string>("");
+  const [showRawJson, setShowRawJson] = useState<boolean>(false);
+  const [latencyMs, setLatencyMs] = useState<number | null>(null);
+  const [upstreamMs, setUpstreamMs] = useState<number | null>(null);
+  const [serverTiming, setServerTiming] = useState<string | null>(null);
+  const [servedModel, setServedModel] = useState<string>(model);
+  const [copiedKey, setCopiedKey] = useState<"json" | "curl" | null>(null);
+
+  const parsedLabels = useMemo(() => {
+    const out: Record<string, string> = {};
+    for (const raw of labelsInput.split(",")) {
+      const k = raw.trim().toLowerCase().replace(/\s+/g, "_");
+      if (k) out[k] = `Extract ${k.replace(/_/g, " ")} spans`;
+    }
+    return out;
+  }, [labelsInput]);
+
+  const targetText = targetKey === "claim" ? claimText : documentText;
+
+  const requestBody = useMemo(() => {
+    const stateObj: Record<string, string> =
+      targetKey === "claim"
+        ? { source: documentText, claim: claimText }
+        : { text: documentText };
+    const effectiveTarget = targetKey === "claim" ? "claim" : "text";
+    const qObj: Record<string, unknown> = {
+      type: "span",
+      mode,
+      target: effectiveTarget,
+      instructions: instructions.trim() || `Extract ${mode} spans.`,
+      threshold: 0.25,
+      max_spans: 32,
+    };
+    if (Object.keys(parsedLabels).length > 0 && mode !== "hallucination") {
+      qObj.labels = parsedLabels;
+    }
+    return {
+      model,
+      state: stateObj,
+      questions: {
+        extracted_spans: qObj,
+      },
+    };
+  }, [claimText, documentText, instructions, mode, model, parsedLabels, targetKey]);
+
+  const loadPreset = useCallback((preset: SpanPreset) => {
+    setActivePresetId(preset.id);
+    setMode(preset.mode);
+    setTargetKey(preset.targetKey);
+    setDocumentText(preset.documentText);
+    setClaimText(preset.claimText || "");
+    setInstructions(preset.instructions);
+    setLabelsInput(Object.keys(preset.labels).join(", "));
+    setHotIdx(null);
+    setError(null);
+    setIsDemoPreview(false);
+    setResult(null);
+    setRawJson("");
+  }, []);
+
+  const loadDemoPreview = useCallback(() => {
+    const preset =
+      SPAN_PRESETS.find((p) => p.id === activePresetId) || SPAN_PRESETS[0];
+    const demoPayload: SpanAnswerPayload = {
+      type: "span",
+      mode: preset.mode,
+      target: preset.targetKey,
+      target_char_len: Array.from(
+        preset.targetKey === "claim"
+          ? preset.claimText || ""
+          : preset.documentText,
+      ).length,
+      present_prob: preset.demoPresentProb,
+      spans: preset.demoSpans,
+    };
+    setResult(demoPayload);
+    setIsDemoPreview(true);
+    setError(null);
+    setLatencyMs(null);
+    setUpstreamMs(null);
+    setServerTiming(null);
+    setRawJson(
+      JSON.stringify(
+        { model, answers: { extracted_spans: demoPayload }, _preview: true },
+        null,
+        2,
+      ),
+    );
+  }, [activePresetId, model]);
+
+  const runLive = useCallback(async () => {
+    setRunning(true);
+    setError(null);
+    setIsDemoPreview(false);
+    setHotIdx(null);
+    const t0 = performance.now();
+    const ctx = usageContext();
+    try {
+      const apiKey = readApiKey();
+      assertUsageAvailable();
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+      if (apiKey) headers["x-api-key"] = apiKey;
+
+      const resp = await fetch(endpoint, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(requestBody),
+      });
+      const elapsed = Math.round(performance.now() - t0);
+      setLatencyMs(elapsed);
+
+      const data = (await resp.json().catch(() => ({}))) as SpanApiResponse;
+      if (!resp.ok) {
+        recordUsage(requestBody, data._playgroundUsage ?? null, "error", endpoint, ctx, "span-extraction");
+        const msg =
+          data?.error ||
+          `HTTP ${resp.status} from ${endpoint}. Endpoint may still be rolling out capabilities.span.`;
+        throw new Error(msg);
+      }
+
+      const ans =
+        data?.answers?.extracted_spans ||
+        (data?.answers ? Object.values(data.answers)[0] : null);
+      if (!ans || ans.type !== "span") {
+        throw new Error("Response did not include a typed 'span' answer.");
+      }
+
+      setResult(ans);
+      setServedModel(data.model || model);
+      setUpstreamMs(data._playgroundUsage?.upstreamMs ?? null);
+      setServerTiming(parseServerTimingSummary(data._serverTiming));
+      setRawJson(JSON.stringify(data, null, 2));
+
+      recordLastTelemetry({
+        model: data.model || model,
+        upstream: data._playgroundUsage?.upstream ?? null,
+        upstreamMs: data._playgroundUsage?.upstreamMs ?? null,
+        cache: data._playgroundUsage?.cache ?? null,
+      });
+      recordUsage(requestBody, data._playgroundUsage ?? null, "success", endpoint, ctx, "span-extraction");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setRunning(false);
+    }
+  }, [endpoint, model, requestBody]);
+
+  const filteredSpans = useMemo(() => {
+    if (!result?.spans?.length) return [];
+    const thresh = thresholdPct / 100;
+    return result.spans
+      .filter((s) => Number(s.confidence || 0) >= thresh)
+      .slice()
+      .sort((a, b) => a.start - b.start || b.confidence - a.confidence);
+  }, [result, thresholdPct]);
+
+  const renderedSegments = useMemo(() => {
+    const chars = Array.from(targetText);
+    const segs: Array<
+      | { kind: "text"; text: string }
+      | { kind: "span"; span: ExtractedSpan; idx: number; text: string }
+    > = [];
+    let cursor = 0;
+    filteredSpans.forEach((sp, idx) => {
+      const s = Math.max(cursor, Math.min(chars.length, sp.start));
+      const e = Math.max(s, Math.min(chars.length, sp.end));
+      if (s > cursor) {
+        segs.push({ kind: "text", text: chars.slice(cursor, s).join("") });
+      }
+      if (e > s) {
+        segs.push({
+          kind: "span",
+          span: sp,
+          idx,
+          text: chars.slice(s, e).join(""),
+        });
+        cursor = e;
+      }
+    });
+    if (cursor < chars.length) {
+      segs.push({ kind: "text", text: chars.slice(cursor).join("") });
+    }
+    return segs;
+  }, [filteredSpans, targetText]);
+
+  const copyText = useCallback(async (kind: "json" | "curl") => {
+    const payload =
+      kind === "json"
+        ? rawJson || JSON.stringify(requestBody, null, 2)
+        : `curl -sS https://herb.ericlewis.ai/v1/systemone \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(requestBody).replace(/'/g, "'\\''")}'`;
+    try {
+      await navigator.clipboard.writeText(payload);
+      setCopiedKey(kind);
+      setTimeout(() => setCopiedKey(null), 1600);
+    } catch {
+      // Clipboard unavailable in headless contexts
+    }
+  }, [rawJson, requestBody]);
+
+  const theme = MODE_THEME[mode];
+  const cardStyle: CSSProperties = {
+    background: "#FCFBF7",
+    border: "1px solid rgba(31, 45, 39, 0.12)",
+    borderRadius: "14px",
+    padding: "16px 18px",
+  };
+
+  return (
+    <div style={{ display: "grid", gap: "16px" }}>
+      {/* Top Preset & Mode Toolbar */}
+      <div
+        style={{
+          ...cardStyle,
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "12px",
+        }}
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" }}>
+          <span
+            style={{
+              fontSize: "11px",
+              fontWeight: 700,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: "#52635B",
+              marginRight: "4px",
+            }}
+          >
+            Samples
+          </span>
+          {SPAN_PRESETS.map((preset) => {
+            const active = preset.id === activePresetId;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => loadPreset(preset)}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "6px 11px",
+                  borderRadius: "999px",
+                  border: active
+                    ? "1px solid #1A5C48"
+                    : "1px solid rgba(31, 45, 39, 0.16)",
+                  background: active ? "#1A5C48" : "#F5F4EE",
+                  color: active ? "#FCFBF7" : "#1F2D27",
+                  fontSize: "12.5px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                <span>{preset.title}</span>
+                <span
+                  style={{
+                    fontSize: "10.5px",
+                    fontFamily: "var(--font-mono, ui-monospace, monospace)",
+                    opacity: active ? 0.9 : 0.72,
+                    padding: "1px 5px",
+                    borderRadius: "999px",
+                    background: active
+                      ? "rgba(255,255,255,0.16)"
+                      : "rgba(31,45,39,0.08)",
+                  }}
+                >
+                  {preset.badge}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <button
+            type="button"
+            onClick={runLive}
+            disabled={running || !targetText.trim()}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "7px",
+              padding: "8px 16px",
+              borderRadius: "999px",
+              border: "none",
+              background: running ? "#52635B" : "#1A5C48",
+              color: "#FCFBF7",
+              fontSize: "13px",
+              fontWeight: 650,
+              cursor: running ? "wait" : "pointer",
+            }}
+          >
+            <Play size={14} />
+            <span>{running ? "Extracting…" : `Run ${model} Span`}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => copyText("curl")}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "5px",
+              padding: "7px 11px",
+              borderRadius: "999px",
+              border: "1px solid rgba(31, 45, 39, 0.18)",
+              background: "#F5F4EE",
+              color: "#1F2D27",
+              fontSize: "12px",
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            {copiedKey === "curl" ? <Check size={13} /> : <Terminal size={13} />}
+            <span>{copiedKey === "curl" ? "Copied" : "Copy curl"}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Main Split: Input Controls (Left) + Highlighted Stage & Rail (Right) */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+          gap: "16px",
+          alignItems: "start",
+        }}
+      >
+        {/* Left: Request Composer */}
+        <div style={{ ...cardStyle, display: "grid", gap: "12px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <strong style={{ fontSize: "13.5px", color: "#1F2D27" }}>
+              Input Text &amp; Span Mode
+            </strong>
+            <div style={{ display: "inline-flex", gap: "4px" }}>
+              {(["pii", "ner", "hallucination"] as SpanMode[]).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => {
+                    setMode(m);
+                    setTargetKey(m === "hallucination" ? "claim" : "document");
+                  }}
+                  style={{
+                    padding: "3px 9px",
+                    borderRadius: "6px",
+                    border:
+                      mode === m
+                        ? `1px solid ${MODE_THEME[m].border}`
+                        : "1px solid rgba(31,45,39,0.14)",
+                    background: mode === m ? MODE_THEME[m].bg : "transparent",
+                    color: mode === m ? MODE_THEME[m].chipText : "#52635B",
+                    fontSize: "11px",
+                    fontWeight: 700,
+                    textTransform: "uppercase",
+                    cursor: "pointer",
+                  }}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <label style={{ display: "grid", gap: "5px" }}>
+            <span style={{ fontSize: "11.5px", fontWeight: 600, color: "#52635B" }}>
+              {mode === "hallucination" ? "Source Document (ground truth)" : "Target Document"}
+            </span>
+            <textarea
+              value={documentText}
+              onChange={(e) => setDocumentText(e.target.value)}
+              rows={4}
+              style={{
+                width: "100%",
+                padding: "10px 12px",
+                borderRadius: "10px",
+                border: "1px solid rgba(31,45,39,0.16)",
+                background: "#F5F4EE",
+                color: "#1F2D27",
+                fontSize: "13px",
+                lineHeight: 1.55,
+                resize: "vertical",
+              }}
+            />
+          </label>
+
+          {mode === "hallucination" && (
+            <label style={{ display: "grid", gap: "5px" }}>
+              <span style={{ fontSize: "11.5px", fontWeight: 600, color: "#9E1F1B" }}>
+                Claim to Audit (target: &quot;claim&quot;)
+              </span>
+              <textarea
+                value={claimText}
+                onChange={(e) => setClaimText(e.target.value)}
+                rows={3}
+                style={{
+                  width: "100%",
+                  padding: "10px 12px",
+                  borderRadius: "10px",
+                  border: "1px solid rgba(196, 48, 43, 0.3)",
+                  background: "#FFF7F6",
+                  color: "#1F2D27",
+                  fontSize: "13px",
+                  lineHeight: 1.55,
+                  resize: "vertical",
+                }}
+              />
+            </label>
+          )}
+
+          <label style={{ display: "grid", gap: "5px" }}>
+            <span style={{ fontSize: "11.5px", fontWeight: 600, color: "#52635B" }}>
+              Extraction Instructions
+            </span>
+            <input
+              type="text"
+              value={instructions}
+              onChange={(e) => setInstructions(e.target.value)}
+              style={{
+                width: "100%",
+                padding: "8px 11px",
+                borderRadius: "8px",
+                border: "1px solid rgba(31,45,39,0.16)",
+                background: "#F5F4EE",
+                color: "#1F2D27",
+                fontSize: "12.5px",
+              }}
+            />
+          </label>
+
+          {mode !== "hallucination" && (
+            <label style={{ display: "grid", gap: "5px" }}>
+              <span style={{ fontSize: "11.5px", fontWeight: 600, color: "#52635B" }}>
+                Labels (comma-separated)
+              </span>
+              <input
+                type="text"
+                value={labelsInput}
+                onChange={(e) => setLabelsInput(e.target.value)}
+                placeholder="person, email, ssn, phone"
+                style={{
+                  width: "100%",
+                  padding: "8px 11px",
+                  borderRadius: "8px",
+                  border: "1px solid rgba(31,45,39,0.16)",
+                  background: "#F5F4EE",
+                  color: "#1F2D27",
+                  fontSize: "12.5px",
+                  fontFamily: "var(--font-mono, ui-monospace, monospace)",
+                }}
+              />
+            </label>
+          )}
+        </div>
+
+        {/* Right: Highlighted Prose Stage & Offset Token Rail */}
+        <div style={{ ...cardStyle, display: "grid", gap: "12px" }}>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: "8px",
+            }}
+          >
+            <div style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+              <Sparkles size={15} color="#1A5C48" />
+              <strong style={{ fontSize: "13.5px", color: "#1F2D27" }}>
+                Inline Span Highlights
+              </strong>
+              {result && (
+                <span
+                  style={{
+                    fontSize: "11px",
+                    fontWeight: 700,
+                    padding: "2px 8px",
+                    borderRadius: "999px",
+                    background: isDemoPreview
+                      ? "rgba(212, 82, 42, 0.14)"
+                      : "rgba(26, 92, 72, 0.14)",
+                    color: isDemoPreview ? "#A63714" : "#1A5C48",
+                  }}
+                >
+                  {isDemoPreview ? "Contract Preview" : `Live · ${servedModel}`}
+                </span>
+              )}
+            </div>
+
+            {/* Live Latency Pill */}
+            <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+              {latencyMs !== null && (
+                <span
+                  style={{
+                    fontSize: "11.5px",
+                    fontFamily: "var(--font-mono, ui-monospace, monospace)",
+                    padding: "3px 9px",
+                    borderRadius: "999px",
+                    background: "#1F2D27",
+                    color: "#CBEB86",
+                    fontWeight: 600,
+                  }}
+                >
+                  {latencyMs}ms e2e
+                  {upstreamMs !== null ? ` · ${upstreamMs}ms up` : ""}
+                  {serverTiming ? ` · ${serverTiming}` : ""}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Threshold Slider + Redact PII Toggle */}
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: "10px",
+              padding: "8px 11px",
+              borderRadius: "10px",
+              background: "#F5F4EE",
+              border: "1px solid rgba(31,45,39,0.08)",
+            }}
+          >
+            <label
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "8px",
+                fontSize: "12px",
+                color: "#52635B",
+                fontWeight: 600,
+              }}
+            >
+              <span>Confidence ≥</span>
+              <input
+                type="range"
+                min={25}
+                max={95}
+                step={5}
+                value={thresholdPct}
+                onChange={(e) => setThresholdPct(Number(e.target.value))}
+                style={{ width: "110px", accentColor: "#1A5C48" }}
+              />
+              <span
+                style={{
+                  fontFamily: "var(--font-mono, ui-monospace, monospace)",
+                  color: "#1A5C48",
+                  fontWeight: 700,
+                  minWidth: "34px",
+                }}
+              >
+                {thresholdPct}%
+              </span>
+            </label>
+
+            {mode === "pii" && (
+              <button
+                type="button"
+                onClick={() => setRedactPii((v) => !v)}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "4px 10px",
+                  borderRadius: "999px",
+                  border: redactPii
+                    ? "1px solid #D4522A"
+                    : "1px solid rgba(31,45,39,0.16)",
+                  background: redactPii ? "rgba(212,82,42,0.14)" : "#FCFBF7",
+                  color: redactPii ? "#A63714" : "#1F2D27",
+                  fontSize: "11.5px",
+                  fontWeight: 650,
+                  cursor: "pointer",
+                }}
+              >
+                {redactPii ? <EyeOff size={13} /> : <Eye size={13} />}
+                <span>{redactPii ? "PII Redacted" : "Redact PII"}</span>
+              </button>
+            )}
+          </div>
+
+          {error && (
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "8px",
+                padding: "10px 12px",
+                borderRadius: "10px",
+                background: "rgba(212, 82, 42, 0.1)",
+                border: "1px solid rgba(212, 82, 42, 0.35)",
+                color: "#8F2D0E",
+                fontSize: "12.5px",
+              }}
+            >
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "7px" }}>
+                <AlertTriangle size={15} />
+                <span>{error}</span>
+              </span>
+              <button
+                type="button"
+                onClick={loadDemoPreview}
+                style={{
+                  padding: "4px 10px",
+                  borderRadius: "999px",
+                  border: "1px solid #D4522A",
+                  background: "#FCFBF7",
+                  color: "#A63714",
+                  fontSize: "11.5px",
+                  fontWeight: 650,
+                  cursor: "pointer",
+                }}
+              >
+                Preview Contract Output
+              </button>
+            </div>
+          )}
+
+          {/* Highlighted Text Surface */}
+          <div
+            aria-label="Highlighted span extraction output"
+            style={{
+              padding: "14px 16px",
+              borderRadius: "12px",
+              background: "#F5F4EE",
+              border: "1px solid rgba(31,45,39,0.12)",
+              fontSize: "14px",
+              lineHeight: 2.15,
+              color: "#1F2D27",
+              whiteSpace: "pre-wrap",
+              wordBreak: "break-word",
+            }}
+          >
+            {result ? (
+              renderedSegments.map((seg, i) => {
+                if (seg.kind === "text") return <span key={i}>{seg.text}</span>;
+                const isHot = hotIdx === seg.idx;
+                const pct = Math.round(Number(seg.span.confidence || 0) * 100);
+                return (
+                  <mark
+                    key={i}
+                    onMouseEnter={() => setHotIdx(seg.idx)}
+                    onMouseLeave={() => setHotIdx(null)}
+                    title={`${seg.span.label} [${seg.span.start}:${seg.span.end}] · ${pct}%`}
+                    style={{
+                      background: theme.bg,
+                      borderBottom: theme.wavy
+                        ? undefined
+                        : `2px ${mode === "pii" ? "dashed" : "solid"} ${theme.border}`,
+                      textDecoration: theme.wavy
+                        ? `underline wavy ${theme.border}`
+                        : undefined,
+                      textUnderlineOffset: theme.wavy ? "4px" : undefined,
+                      borderRadius: "5px",
+                      padding: "2px 5px 3px",
+                      color: "inherit",
+                      boxShadow: isHot ? `0 0 0 2px ${theme.border}` : undefined,
+                      cursor: "pointer",
+                      transition: "box-shadow 0.14s ease",
+                    }}
+                  >
+                    <span
+                      style={{
+                        filter:
+                          redactPii && mode === "pii" ? "blur(4.5px)" : undefined,
+                        userSelect: redactPii && mode === "pii" ? "none" : undefined,
+                      }}
+                    >
+                      {seg.text}
+                    </span>
+                    <span
+                      style={{
+                        display: "inline-block",
+                        marginLeft: "5px",
+                        padding: "0 5px",
+                        borderRadius: "4px",
+                        background: theme.chipBg,
+                        color: theme.chipText,
+                        fontFamily: "var(--font-mono, ui-monospace, monospace)",
+                        fontSize: "10px",
+                        fontWeight: 700,
+                        letterSpacing: "0.04em",
+                        textTransform: "uppercase",
+                        verticalAlign: "1px",
+                        textDecoration: "none",
+                      }}
+                    >
+                      {seg.span.label} {pct}%
+                    </span>
+                  </mark>
+                );
+              })
+            ) : (
+              <span style={{ color: "#52635B", fontSize: "13px" }}>
+                Click <strong>Run {model} Span</strong> to extract live character-exact spans from{" "}
+                <code>/v1/systemone</code>, or{" "}
+                <button
+                  type="button"
+                  onClick={loadDemoPreview}
+                  style={{
+                    border: "none",
+                    background: "none",
+                    color: "#1A5C48",
+                    fontWeight: 700,
+                    textDecoration: "underline",
+                    cursor: "pointer",
+                    padding: 0,
+                  }}
+                >
+                  preview sample highlights
+                </button>
+                .
+              </span>
+            )}
+          </div>
+
+          {/* Offset Token Rail */}
+          {result && (
+            <div style={{ display: "grid", gap: "8px" }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  fontSize: "11.5px",
+                  color: "#52635B",
+                }}
+              >
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "5px", fontWeight: 600 }}>
+                  <Tag size={12} />
+                  <span>
+                    {filteredSpans.length} span{filteredSpans.length === 1 ? "" : "s"} ≥ {thresholdPct}%
+                  </span>
+                </span>
+                {typeof result.present_prob === "number" && (
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "5px",
+                      fontFamily: "var(--font-mono, ui-monospace, monospace)",
+                      fontWeight: 600,
+                      color: filteredSpans.length ? "#1A5C48" : "#52635B",
+                    }}
+                  >
+                    <ShieldCheck size={13} />
+                    present_prob {(result.present_prob * 100).toFixed(1)}%
+                  </span>
+                )}
+              </div>
+
+              {filteredSpans.length > 0 ? (
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                  {filteredSpans.map((sp, idx) => {
+                    const isHot = hotIdx === idx;
+                    return (
+                      <button
+                        key={`${sp.start}-${sp.end}-${idx}`}
+                        type="button"
+                        onMouseEnter={() => setHotIdx(idx)}
+                        onMouseLeave={() => setHotIdx(null)}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "6px",
+                          padding: "5px 9px",
+                          borderRadius: "8px",
+                          border: isHot
+                            ? `1px solid ${theme.border}`
+                            : "1px solid rgba(31,45,39,0.14)",
+                          background: isHot ? theme.bg : "#F5F4EE",
+                          color: "#1F2D27",
+                          fontFamily: "var(--font-mono, ui-monospace, monospace)",
+                          fontSize: "11px",
+                          cursor: "pointer",
+                        }}
+                      >
+                        <strong style={{ color: theme.chipText, textTransform: "uppercase" }}>
+                          {sp.label}
+                        </strong>
+                        <span>
+                          [{sp.start}:{sp.end}]
+                        </span>
+                        <span>{Math.round(Number(sp.confidence || 0) * 100)}%</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div style={{ fontSize: "12px", color: "#52635B" }}>
+                  Calibrated zero-span abstention — no spans above {thresholdPct}% threshold.
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Collapsible Raw JSON */}
+          {rawJson && (
+            <div style={{ display: "grid", gap: "6px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <button
+                  type="button"
+                  onClick={() => setShowRawJson((v) => !v)}
+                  style={{
+                    border: "none",
+                    background: "none",
+                    color: "#52635B",
+                    fontSize: "11.5px",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                    padding: 0,
+                  }}
+                >
+                  {showRawJson ? "▾ Hide Raw JSON" : "▸ Show Raw JSON"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => copyText("json")}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "4px",
+                    border: "none",
+                    background: "none",
+                    color: "#1A5C48",
+                    fontSize: "11.5px",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                    padding: 0,
+                  }}
+                >
+                  {copiedKey === "json" ? <Check size={12} /> : <Copy size={12} />}
+                  <span>{copiedKey === "json" ? "Copied" : "Copy JSON"}</span>
+                </button>
+              </div>
+              {showRawJson && (
+                <pre
+                  style={{
+                    margin: 0,
+                    padding: "10px 12px",
+                    borderRadius: "10px",
+                    background: "#1F2D27",
+                    color: "#E8F0EC",
+                    fontSize: "11px",
+                    lineHeight: 1.45,
+                    overflowX: "auto",
+                    maxHeight: "240px",
+                  }}
+                >
+                  {rawJson}
+                </pre>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
