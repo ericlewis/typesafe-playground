@@ -12,8 +12,9 @@ const NAV_SECTIONS = [
   { id: "adapters", label: "Adapters (router, span_*)", keywords: "adapter lora router pre-merged zero regression span_pii span_ner" },
   { id: "multimodal", label: "Multimodal & Backticks", keywords: "assets image audio backticks multipart box_zoom danger-zone siglip2" },
   { id: "models-benchmarks", label: "Models & Benchmarks", keywords: "herb-150m herb-omni herb-240m-vl decision index di 0.3 router-signal-suite latency" },
-  { id: "cookbooks", label: "Cookbooks", keywords: "recipes examples router guard pii hallucination bounding box" },
-  { id: "changelog", label: "Changelog", keywords: "releases track 1 track 2 rust-sha-ee42e21 wave 2 v2.1.1 v1.1.4" },
+  { id: "system-one-vs-extractors", label: "System One vs. 9B Extractors", keywords: "clairic-flash 9b 27b generative autoregressive latency vram cogs output tokens comparison foil" },
+  { id: "cookbooks", label: "Cookbooks", keywords: "recipes examples router guard pii hallucination bounding box clients herb_client" },
+  { id: "changelog", label: "Changelog", keywords: "releases track 1 track 2 rust-sha-ee42e21 v2.1.1 v1.1.4" },
 ] as const;
 
 const QUICKSTART_TABS = [
@@ -777,7 +778,174 @@ export function DocsShell() {
             </div>
           </section>
 
-          {/* 7. Cookbooks */}
+          {/* 7. System One vs. 9B/27B Generative Extractors */}
+          <section id="system-one-vs-extractors" className="docs-section">
+            <div className="docs-section-header">
+              <h2>System One vs. 9B/27B Generative Extractors</h2>
+              <span className="docs-section-tag">Why 0 Output Tokens Matters</span>
+            </div>
+
+            <p className="docs-prose">
+              Autoregressive structured-JSON extractors (even with constrained decoding such as{" "}
+              <code>xgrammar</code>) are physically memory-bandwidth bound: every generated token forces a
+              full serial read of model weights from GPU HBM.{" "}
+              <strong>Herb eliminates the decode loop entirely</strong>—scoring all decisions and exact
+              character spans in a single parallel bidirectional forward pass with{" "}
+              <strong>zero generated output tokens</strong>.
+            </p>
+
+            <div className="docs-guarantees">
+              <div className="docs-guarantee-item">
+                <strong>3,404× faster</strong>
+                <span>Sealed PII: 6.82 ms (1.000 F1) vs 23.2 s</span>
+              </div>
+              <div className="docs-guarantee-item">
+                <strong>965× faster</strong>
+                <span>Hallucination: 6.74 ms (0.784 F1) vs 6.51 s</span>
+              </div>
+              <div className="docs-guarantee-item">
+                <strong>0 vs 85–301 tok</strong>
+                <span>Zero autoregressive output tokens</span>
+              </div>
+              <div className="docs-guarantee-item">
+                <strong>39.8× less VRAM</strong>
+                <span>~0.45 GiB vs 17.93 GiB (9B BF16)</span>
+              </div>
+            </div>
+
+            <div className="docs-table-wrap">
+              <table className="docs-table">
+                <thead>
+                  <tr>
+                    <th>Dimension / Sealed Eval</th>
+                    <th><code>Herb-150M</code> (Rust/Candle)</th>
+                    <th><code>Herb-Omni</code> (FP8)</th>
+                    <th><code>Cloudflare/clairic-flash</code> (9B Foil)</th>
+                    <th>System One Advantage</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Parameters / License</strong></td>
+                    <td><strong>152.9M</strong> (Apache-2.0)</td>
+                    <td>343.4M (Apache-2.0)</td>
+                    <td>9.0B (Apache-2.0)</td>
+                    <td><strong>58.9× smaller</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Peak GPU VRAM</strong></td>
+                    <td><strong>~0.45–0.80 GiB</strong></td>
+                    <td>0.84 GiB</td>
+                    <td>17.93 GiB (18,357 MiB)</td>
+                    <td><strong>Up to 39.8× less VRAM</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cold Start (<code>/health</code>)</strong></td>
+                    <td><strong>0.96–1.81 s</strong></td>
+                    <td><strong>2.53 s</strong></td>
+                    <td>78.39 s</td>
+                    <td><strong>43–82× faster boot</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Output Tokens</strong></td>
+                    <td><strong>0</strong> (<code>input_tokens</code> only)</td>
+                    <td><strong>0</strong> (<code>input_tokens</code> only)</td>
+                    <td>2.9 – 301.0 tokens</td>
+                    <td><strong>Zero decode loop</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>1:1 NER Demo (<code>INV-4410</code>)</strong></td>
+                    <td><strong>6.80 ms</strong> L4 (9.16 ms GB10)</td>
+                    <td>—</td>
+                    <td>1,088.5 ms (31 out tok, 9 passes)</td>
+                    <td><strong>160.1× faster</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Sealed PII (<code>n=10</code>)</strong></td>
+                    <td><strong>6.82 ms</strong> · <strong>1.0000 F1</strong></td>
+                    <td>—</td>
+                    <td>23,218.3 ms · 0.8966 F1 (301 tok)</td>
+                    <td><strong>3,404× faster · +10.34 pp F1</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Sealed NER (<code>n=10</code>)</strong></td>
+                    <td><strong>6.80 ms</strong> · 0.8667 F1</td>
+                    <td>—</td>
+                    <td>20,666.0 ms · 1.0000 F1 (258 tok)</td>
+                    <td><strong>3,039× faster</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Sealed Hallucination (<code>n=8</code>)</strong></td>
+                    <td><strong>6.74 ms</strong> · <strong>0.7838 F1</strong></td>
+                    <td>—</td>
+                    <td>6,505.5 ms · 0.0800 F1 (85 tok)</td>
+                    <td><strong>965× faster · +70.38 pp F1</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Real-World Vision (<code>n=11</code>)</strong></td>
+                    <td>Text-only</td>
+                    <td><strong>8.06–12.55 ms</strong> (cached)</td>
+                    <td>360.5 ms · 90.9% Real (+54.5 pp lift)</td>
+                    <td><strong>~30× faster serving</strong> (elite teacher)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div className="docs-grid-2">
+              <div className="docs-card">
+                <h3>Cost per 1M Requests (Inline Hot Path)</h3>
+                <div className="docs-table-wrap" style={{ marginTop: "8px" }}>
+                  <table className="docs-table">
+                    <thead>
+                      <tr>
+                        <th>Tier</th>
+                        <th>Est. Cost / 1M Req</th>
+                        <th>&lt;20 ms SLA?</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><code>Herb-150M</code> (T4 / L4)</td>
+                        <td><strong>$0.35 – $1.13</strong></td>
+                        <td><strong>Yes (3.5–9 ms)</strong></td>
+                      </tr>
+                      <tr>
+                        <td><code>Herb-Omni</code> FP8 (L4)</td>
+                        <td><strong>$1.78 – $2.78</strong></td>
+                        <td><strong>Yes (8–13 ms)</strong></td>
+                      </tr>
+                      <tr>
+                        <td>9B Generative (L4/A10G)</td>
+                        <td>$44 – $667</td>
+                        <td>No (0.5–23 s)</td>
+                      </tr>
+                      <tr>
+                        <td>27B+ Frontier API</td>
+                        <td>$500 – $5,000+</td>
+                        <td>No (1–5 s)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div className="docs-callout-note">
+                <h3>Methodology &amp; Fairness Note</h3>
+                <p className="docs-prose">
+                  Receipts archived in <code>clairic_flash_foil_20261201.json</code> ran{" "}
+                  <code>Cloudflare/clairic-flash@36ad68b9</code> (9B, Apache-2.0) on NVIDIA GB10 using
+                  PyTorch SDPA eager because <code>clairic_runtime</code> requires x86_64{" "}
+                  <code>sgl-deep-gemm</code>. Even with an idealized 5–10× x86_64 FP8/SGLang speedup,
+                  emitting 31–301 output tokens across 9–17 constrained passes still lands in the{" "}
+                  <strong>150–2,500+ ms</strong> regime (<strong>15–250× slower</strong> than Herb) while
+                  using <strong>&gt;22× more GPU memory</strong>. Pair System One (<code>Herb</code>) on
+                  the &lt;10 ms hot path with System Two LLMs for open-ended generation.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* 8. Cookbooks */}
           <section id="cookbooks" className="docs-section">
             <div className="docs-section-header">
               <h2>Cookbooks</h2>
@@ -809,9 +977,21 @@ export function DocsShell() {
               </p>
               <CodeBlock tabs={COOKBOOK_OMNI_TABS} />
             </div>
+
+            <div className="docs-callout-note">
+              <h3>Zero-Dependency Typed Clients (Python &amp; TypeScript)</h3>
+              <p className="docs-prose">
+                Drop-in typed clients covering all 5 primitives, <code>adapter: &quot;router&quot;</code>,
+                object-map <code>assets</code>, <code>Server-Timing</code> parsing, and strict{" "}
+                <code>usage.input_tokens</code> are published in the repository at{" "}
+                <code>examples/clients/herb_client.py</code> (stdlib-only Python) and{" "}
+                <code>examples/clients/herb_client.ts</code> (native <code>fetch</code> TypeScript),
+                alongside runnable cookbook scripts under <code>examples/</code>.
+              </p>
+            </div>
           </section>
 
-          {/* 8. Changelog */}
+          {/* 9. Changelog */}
           <section id="changelog" className="docs-section">
             <div className="docs-section-header">
               <h2>Changelog</h2>

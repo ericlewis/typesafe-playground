@@ -912,6 +912,21 @@
   font-size: 12.5px;
 }
 
+.docs-callout-note {
+  background: var(--docs-forest-soft);
+  border: 1px solid var(--docs-line);
+  border-left: 3px solid var(--docs-forest);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+
+.docs-callout-note h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--docs-forest);
+}
+
 @media (max-width: 960px) {
   .docs-layout {
     grid-template-columns: minmax(0, 1fr);
