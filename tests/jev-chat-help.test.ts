@@ -90,7 +90,7 @@ test("an unresolved request after a clarification receives recovery guidance", a
   assert.equal(second.status, "clarify");
   assert.notEqual(second.text, first.text);
   assert.match(second.text, /selection checks|reliable response/);
-  assert.ok(second.options.includes("Explain how Jev works"));
+  assert.ok(second.options.includes("Explain how Herb works"));
 });
 
 test("help routing never discards extra instructions, negation, or source questions", async () => {
@@ -118,7 +118,7 @@ test("help routing never discards extra instructions, negation, or source questi
 });
 
 test("zero-request help is honestly recorded and replayed by the benchmark", async () => {
-  const { mode: _mode, ...request } = input("Explain how Jev works");
+  const { mode: _mode, ...request } = input("Explain how Herb works");
   const report = await runLiveBenchmark(
     {
       version: "jev-chat-evaluation-v1",
