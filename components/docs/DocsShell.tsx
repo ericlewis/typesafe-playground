@@ -318,7 +318,7 @@ export function DocsShell() {
         <aside className="docs-sidebar" aria-label="Documentation navigation">
           <div className="docs-sidebar-header">
             <span className="docs-sidebar-title">Herb Docs</span>
-            <span className="docs-version-pill">v1.2</span>
+            <span className="docs-version-pill">API v1</span>
           </div>
           <div className="docs-search-wrap">
             <Search size={13} aria-hidden="true" className="docs-search-icon" />
@@ -378,7 +378,7 @@ export function DocsShell() {
           {/* 1. Overview & 60s Quickstart */}
           <section id="overview" className="docs-section">
             <div className="docs-hero">
-              <p className="docs-eyebrow">HERB / SYSTEM ONE API · BOTANICAL PRECISION</p>
+              <p className="docs-eyebrow">HERB · SYSTEM ONE API</p>
               <h1>Small model. Clear decisions.</h1>
               <p className="docs-lead">
                 Herb is a calibrated <strong>System One</strong> inference engine. Instead of generating

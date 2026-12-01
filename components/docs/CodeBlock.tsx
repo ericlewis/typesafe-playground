@@ -36,7 +36,7 @@ export function CodeBlock({
   }
 
   return (
-    <div className="docs-codeblock">
+    <div className="docs-codeblock docs-code-wrap">
       <div className="docs-codeblock-head">
         {tabs && tabs.length > 0 ? (
           <div className="docs-codeblock-tabs" role="tablist" aria-label="Code language">
@@ -66,7 +66,7 @@ export function CodeBlock({
           <span>{copied ? "Copied" : "Copy"}</span>
         </button>
       </div>
-      <pre>
+      <pre className="docs-code-pre">
         <code>{activeCode}</code>
       </pre>
     </div>

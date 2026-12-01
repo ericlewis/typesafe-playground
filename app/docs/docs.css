@@ -117,8 +117,9 @@
   font-weight: 600;
   padding: 2px 7px;
   border-radius: 999px;
-  background: var(--docs-lime);
-  color: #1f2d27;
+  background: var(--docs-well);
+  color: var(--docs-forest);
+  border: 1px solid var(--docs-line);
 }
 
 .docs-search-wrap {
@@ -130,15 +131,17 @@
 
 .docs-search-icon {
   position: absolute;
-  left: 9px;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
   color: var(--docs-muted);
   pointer-events: none;
 }
 
-.docs-search-input {
+.docs-page input.docs-search-input {
   width: 100%;
-  min-height: 32px;
-  padding: 5px 26px 5px 28px;
+  min-height: 34px;
+  padding: 6px 28px 6px 34px !important;
   border-radius: 8px;
   border: 1px solid var(--docs-line);
   background: var(--docs-well);
@@ -148,7 +151,7 @@
   transition: border-color 0.15s, background 0.15s;
 }
 
-.docs-search-input:focus {
+.docs-page input.docs-search-input:focus {
   border-color: var(--docs-forest);
   background: var(--docs-card);
 }
@@ -156,6 +159,8 @@
 .docs-search-clear {
   position: absolute;
   right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -303,13 +308,18 @@
   color: var(--docs-forest);
 }
 
+.docs-page h1,
+.docs-page h2,
+.docs-page h3 {
+  font-family: var(--font-sans, "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif);
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+
 .docs-hero h1 {
   margin: 0 0 12px;
-  font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
   font-size: clamp(2rem, 3.6vw, 2.75rem);
-  font-weight: 400;
   line-height: 1.08;
-  letter-spacing: -0.02em;
   color: var(--docs-ink);
 }
 
@@ -455,6 +465,17 @@
   color: var(--docs-ink);
 }
 
+.docs-page pre code,
+.docs-code-pre code {
+  background: transparent !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: inherit !important;
+  font-size: inherit !important;
+  display: block;
+}
+
 .docs-card {
   background: var(--docs-card);
   border: 1px solid var(--docs-line);
@@ -520,11 +541,12 @@
 .docs-prim-badge.box { color: var(--prim-box-fg); background: var(--prim-box-bg); }
 .docs-prim-badge.span { color: var(--prim-span-fg); background: var(--prim-span-bg); }
 
-/* CodeBlock */
-.docs-codeblock {
-  border: 1px solid var(--docs-line);
+/* CodeBlock (Stripe / Cloudflare Docs dark forest-obsidian surface) */
+.docs-codeblock,
+.docs-code-wrap {
+  border: 1px solid #23332b;
   border-radius: 10px;
-  background: var(--docs-card);
+  background: #121b17;
   overflow: hidden;
 }
 
@@ -533,9 +555,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 8px 12px;
-  background: var(--docs-well);
-  border-bottom: 1px solid var(--docs-line);
+  padding: 8px 14px;
+  background: #18231e;
+  border-bottom: 1px solid #23332b;
 }
 
 .docs-codeblock-tabs {
@@ -550,23 +572,27 @@
   border-radius: 6px;
   border: 1px solid transparent;
   background: transparent;
-  color: var(--docs-muted);
+  color: #9db3a6;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 
+.docs-codeblock-tab:hover {
+  color: #edf4ef;
+}
+
 .docs-codeblock-tab.is-active {
-  background: var(--docs-card);
-  border-color: var(--docs-line);
-  color: var(--docs-ink);
+  background: #23332b;
+  border-color: #32483d;
+  color: #edf4ef;
 }
 
 .docs-codeblock-label {
   font-family: var(--docs-mono);
   font-size: 11.5px;
   font-weight: 600;
-  color: var(--docs-muted);
+  color: #9db3a6;
 }
 
 .docs-copy-btn {
@@ -576,27 +602,30 @@
   min-height: 28px;
   padding: 3px 9px;
   border-radius: 6px;
-  border: 1px solid var(--docs-line);
-  background: var(--docs-card);
-  color: var(--docs-ink);
+  border: 1px solid #2e4238;
+  background: #1c2a23;
+  color: #dbe7df;
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .docs-copy-btn:hover {
-  border-color: var(--docs-forest);
-  color: var(--docs-forest);
+  border-color: #4ce0a0;
+  color: #edf4ef;
 }
 
-.docs-codeblock pre {
+.docs-codeblock pre,
+.docs-code-pre {
   margin: 0;
-  padding: 14px 16px;
+  padding: 14px 18px;
   overflow-x: auto;
+  background: #121b17;
+  color: #edf4ef;
   font-family: var(--docs-mono);
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: var(--docs-ink);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre;
 }
 
 /* Tables */
