@@ -106,12 +106,12 @@ const PRESETS: ExplorerPreset[] = [
         },
       },
       usage: { input_tokens: 112 },
-      _serverTiming: "parse;dur=0.02, queue;dur=0.07, infer;dur=4.22, total;dur=4.76",
+      _serverTiming: "parse;dur=0.02, queue;dur=0.07, infer;dur=3.75, total;dur=4.13",
     },
   },
   {
     id: "span-pii",
-    label: "PII & NER Span (~4ms)",
+    label: "PII & NER Span (<4ms)",
     endpoint: "/api/span",
     defaultModel: "herb-150m",
     payload: {
@@ -174,7 +174,7 @@ const PRESETS: ExplorerPreset[] = [
         },
       },
       usage: { input_tokens: 148 },
-      _serverTiming: "parse;dur=0.02, queue;dur=0.05, infer;dur=6.90, total;dur=7.24",
+      _serverTiming: "parse;dur=0.02, queue;dur=0.06, infer;dur=3.89, total;dur=4.20",
     },
   },
   {
@@ -240,7 +240,7 @@ const PRESETS: ExplorerPreset[] = [
         },
       },
       usage: { input_tokens: 126 },
-      _serverTiming: "infer;dur=9.21, total;dur=9.95",
+      _serverTiming: "parse;dur=0.02, queue;dur=0.06, infer;dur=3.79, total;dur=4.12",
     },
   },
   {

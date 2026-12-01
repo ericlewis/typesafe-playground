@@ -987,7 +987,7 @@ export function DocsShell() {
             </div>
 
             <div className="docs-card">
-              <h3>2. ~10 ms PII &amp; Hallucination Span Guard (<code>type: &quot;span&quot;</code>)</h3>
+              <h3>2. &lt; 4 ms PII &amp; Hallucination Span Guard (<code>type: &quot;span&quot;</code>)</h3>
               <p className="docs-prose" style={{ marginBottom: "10px" }}>
                 Redact PII and flag unsupported claims in one pass with exact Unicode character offsets.
               </p>
@@ -1033,8 +1033,8 @@ export function DocsShell() {
                 </thead>
                 <tbody>
                   <tr>
-                    <td><code>rust-sha-19a35e6</code></td>
-                    <td>Wave 5 sub-4ms live L4 release: <code>router_1q</code> <strong>3.75 ms</strong> p50 (4.22 ms p95), <code>span_pii</code> <strong>3.92 ms</strong> (2.63× faster), <code>span_ner</code> <strong>3.89 ms</strong> (2.77× faster), <code>span_hallucination</code> <strong>3.79 ms</strong> (2.72× faster), <code>0.00 ms</code> adapter tax, plus live <code>GET /api/models</code> hydration.</td>
+                    <td><code>rust-sha-19a35e6</code> (Wave 5 · Live)</td>
+                    <td><code>SpanLabelProtoCache</code> + sparse candidate <code>SpanBilinearHead</code> — every primitive sub-4 ms live on L4 (<code>router</code> <strong>3.75 ms</strong>, <code>span_hallucination</code> <strong>3.79 ms</strong>, <code>span_ner</code> <strong>3.89 ms</strong>, <code>span_pii</code> <strong>3.92 ms</strong>, 2.63–2.77× faster live, <code>0.00 ms</code> adapter tax) + live <code>GET /api/models</code> hydration.</td>
                   </tr>
                   <tr>
                     <td><code>rust-sha-ee42e21</code></td>
