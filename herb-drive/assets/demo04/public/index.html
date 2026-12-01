@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f4f3ed">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f5f4ee">
 <meta name="description" content="A small world. Real decisions. Watch Herb take the wheel.">
 <title>Herb Drives · 3D Decision Simulator</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23df572b'/%3E%3Cpath d='M13 10v20M27 10v20M13 20h14' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none'%3E%3Crect width='40' height='40' rx='10' fill='%23d4522a'/%3E%3Cpath d='M12 10v20M12 20.5c0-3.6 2.6-6 6-6s5.8 2.4 5.8 6V30' stroke='%23fcfbf7' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='30' cy='29' r='2.8' fill='%23cbeb86'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/public/style.css">
 </head>
 <body>
@@ -12,14 +12,14 @@
 <div class="ui">
 <header class="topbar">
 <a class="brand" href="/" aria-label="Herb Drives home"><span class="brand-mark">h.</span><span>herb<span class="brand-divider">/</span><strong>drives</strong></span><span class="edition">SIMULATOR 04</span></a>
-<div class="header-note">Running on Herb · <a href="/decision-lab/" style="color:inherit;text-decoration:underline">Decision Lab</a> · <a href="https://herb.ericlewis.ai/" style="color:inherit;text-decoration:underline">Herb Playground ↗</a></div>
+<nav class="herb-switcher" aria-label="Herb experiences"><a href="/" class="is-active">Astra 3D</a><a href="/driving-lab/">Driving Lab</a><a href="/fable/">Fable HUD</a><a href="/decision-lab/">Decision Lab</a><a href="https://herb.ericlewis.ai/language/omni-studio">Omni Studio ↗</a><a href="https://herb.ericlewis.ai/">Playground ↗</a></nav>
 <div class="header-actions"><span class="run-status"><i id="runDot"></i><span id="runStatus">Ready to drive</span></span><button id="inspectBtn" class="quiet" title="Inspect requests and answers (I)">Inspect <span aria-hidden="true">↗</span></button><button id="startBtn" class="primary">Start driving</button></div>
 </header>
 <main class="drive-layout">
 <div class="drive-main">
 <section class="toolbar" aria-label="Drive setup">
 <div class="setup-fields"><label>Model<select id="modelSel" aria-label="Herb model"><option value="herb-latest" selected>herb-latest (150M)</option><option value="herb-150m">herb-150m</option><option value="herb-omni">herb-omni (340M)</option></select></label><label>Traffic<select id="trafficSel"><option value="light">Light</option><option value="normal" selected>Normal</option><option value="dense">Dense</option></select></label><label>Duration<select id="lengthSel"></select></label><label class="seed-field">Seed<input id="seedInput" type="number" min="1" max="99999" value="7"></label></div>
-<div class="setup-actions"><button id="restartBtn" class="text-button" title="Restart this traffic (R)"><span aria-hidden="true">↻</span> Restart</button><button id="shuffleBtn" class="text-button" title="Start with new random traffic (N)"><span aria-hidden="true">⤨</span> New traffic</button><label class="switch-label"><input id="autoChk" type="checkbox" checked><span class="switch"></span>Repeat</label></div>
+<div class="setup-actions"><button id="restartBtn" class="text-button" title="Restart this traffic (R)"><span aria-hidden="true">↻</span> Restart</button><button id="shuffleBtn" class="text-button" title="Start with new random traffic (N)"><span aria-hidden="true">⤨</span> New traffic</button><button id="shareBtn" class="text-button share-button" title="Copy a shareable link to this seed and model"><span aria-hidden="true">⤴</span> Share run</button><label class="switch-label"><input id="autoChk" type="checkbox" checked><span class="switch"></span>Repeat</label></div>
 </section>
 <section class="world-view" id="worldView" aria-label="The drive">
 <div class="world-top"><div class="world-title"><span class="eyebrow">HERB / SYSTEM ONE</span><h1>Instinct,<br><em>in motion.</em></h1><p>Herb takes the wheel.</p></div><div class="world-options"><span class="scene-caption"><i></i> SIMULATED WORLD</span><label class="light-control"><span>Light</span><select id="lightSel" aria-label="Scene lighting"><option value="afternoon">Late afternoon</option><option value="morning">Clear morning</option><option value="golden">Golden hour</option></select></label><label class="light-control" id="subjectControl" hidden><span>Subject</span><select id="subjectSel" aria-label="Explore subject"><option value="ego">Herb</option></select></label></div></div>
@@ -50,7 +50,7 @@
 <details class="run-details"><summary>Run measurements<span>VIEW</span></summary><div class="metrics" id="metrics"></div></details><div class="panel-footnote">Herb chooses. Code carries it out.</div>
 </aside>
 </main>
-<footer class="footer"><span><strong>Herb</strong><span class="footer-separator">/</span>Real Herb decisions · simulated sensing</span><span class="shortcuts"><kbd>SPACE</kbd> drive / pause <kbd>V</kbd> view <kbd>F</kbd> focus <kbd>I</kbd> inspect</span><span class="credit"><a href="/decision-lab/" style="color:inherit;text-decoration:underline">Decision Lab</a> · <a href="https://herb.ericlewis.ai/" style="color:inherit;text-decoration:underline">Herb Playground ↗</a></span></footer>
+<footer class="footer"><span><strong>Herb</strong><span class="footer-separator">/</span>Real Herb decisions · simulated sensing</span><span class="shortcuts"><kbd>SPACE</kbd> drive / pause <kbd>V</kbd> view <kbd>F</kbd> focus <kbd>I</kbd> inspect</span><span class="credit"><a href="/driving-lab/" style="color:inherit;text-decoration:underline">Driving Lab</a> · <a href="/fable/" style="color:inherit;text-decoration:underline">Fable HUD</a> · <a href="/decision-lab/" style="color:inherit;text-decoration:underline">Decision Lab</a> · <a href="https://herb.ericlewis.ai/" style="color:inherit;text-decoration:underline">Herb Playground ↗</a></span></footer>
 </div>
 <div class="banner" id="banner" role="status" hidden></div>
 <div class="modal" id="endCard" role="dialog" aria-labelledby="endTitle" hidden><span class="eyebrow">THE DRIVE / COMPLETE</span><h2 id="endTitle"></h2><div class="end-body" id="endBody"></div><p id="endNote"></p></div>

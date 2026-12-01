@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#184d43">
+  <meta name="theme-color" content="#1a5c48">
   <meta name="description" content="A hands-on experiment in small AI judgments and transparent software decisions.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23184d43'/%3E%3Cpath d='M11 13h18M20 13v16' stroke='%23d6f483' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none'%3E%3Crect width='40' height='40' rx='10' fill='%231a5c48'/%3E%3Cpath d='M12 10v20M12 20.5c0-3.6 2.6-6 6-6s5.8 2.4 5.8 6V30' stroke='%23fcfbf7' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='30' cy='29' r='2.8' fill='%23cbeb86'/%3E%3C/svg%3E">
   <title>Decision Lab · Herb Demo 01</title>
   <link rel="stylesheet" href="/decision-lab/style.css">
   <script type="module" src="/decision-lab/app.mjs"></script>
@@ -13,7 +13,8 @@
 <body>
   <header class="topbar">
     <a class="brand" href="/decision-lab/" aria-label="Herb Decision Lab home"><span class="brand-mark" aria-hidden="true">h<span>·</span></span><strong>Herb <span class="brand-light">/ decision lab</span></strong></a>
-    <div class="top-right"><a href="/" style="color:inherit;text-decoration:underline;font-size:12px">3D Self-Driving Car →</a><a href="https://herb.ericlewis.ai/" style="color:inherit;text-decoration:underline;font-size:12px">Herb Playground ↗</a><span class="demo-label">DEMO 01</span><span class="connection" id="connection"><i></i>Connecting</span></div>
+    <nav class="herb-switcher" aria-label="Herb experiences"><a href="/">Astra 3D</a><a href="/driving-lab/">Driving Lab</a><a href="/fable/">Fable HUD</a><a href="/decision-lab/" class="is-active">Decision Lab</a><a href="https://herb.ericlewis.ai/language/omni-studio">Omni Studio ↗</a><a href="https://herb.ericlewis.ai/">Playground ↗</a></nav>
+    <div class="top-right"><span class="demo-label">DEMO 01</span><span class="connection" id="connection"><i></i>Connecting</span></div>
   </header>
 
   <main>
@@ -73,7 +74,7 @@
 
     <details class="inspector panel" id="inspector"><summary><span><span class="code-icon" aria-hidden="true">{ }</span> Under the hood <small>Exact request, response &amp; decision</small></span><span aria-hidden="true">+</span></summary><div class="inspect-tabs" role="group" aria-label="Inspect data"><button class="active" data-view="request">Request</button><button data-view="response">Response</button><button data-view="decision">Code decision</button><button id="copy-json">Copy JSON</button></div><pre id="inspect-content">Loading question definitions…</pre></details>
 
-    <footer><span><b>Herb</b> / Decision Lab <span class="footer-separator">·</span> Demo 01</span><span><a href="/">3D Self-Driving Car →</a> <span class="footer-separator">·</span> <a href="https://herb.ericlewis.ai/">Herb Playground ↗</a></span></footer>
+    <footer><span><b>Herb</b> / Decision Lab <span class="footer-separator">·</span> Demo 01</span><span><a href="/">Astra 3D</a> <span class="footer-separator">·</span> <a href="/driving-lab/">Driving Lab</a> <span class="footer-separator">·</span> <a href="/fable/">Fable HUD</a> <span class="footer-separator">·</span> <a href="https://herb.ericlewis.ai/">Herb Playground ↗</a></span></footer>
   </main>
 </body>
 </html>

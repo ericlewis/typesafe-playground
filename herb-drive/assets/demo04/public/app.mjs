@@ -9,14 +9,18 @@ import { hud } from '/public/hud.mjs';
 const $ = id => document.getElementById(id);
 const MIN_INTERVAL_S = 0.4, RESTART_DELAY_S = 3.5, PRICE_PER_TOKEN = 42e-9;
 const state = { running: false, inFlight: false, lastSnapshotTime: -1, latencyEma: 350, latencies: [], decisions: 0, tokens: 0, log: [], lastRequest: null, lastAnswer: null, endedAt: null, autoRestart: true, config: null, error: null, resumeAt: 0 };
-// Remembered controls (per browser) so a reload keeps your setup.
+// Remembered controls (per browser) + shareable URL params (?seed=&traffic=&model=).
 const prefs = (() => { try { return JSON.parse(localStorage.getItem('herb-drives-demo04-prefs') || localStorage.getItem('jev-drives-demo04-prefs') || '{}'); } catch { return {}; } })();
+const urlParams = new URLSearchParams(window.location.search);
 const selectedModel = () => ($('modelSel')?.value || state.config?.model || 'herb-latest');
 const savePrefs = () => { try { localStorage.setItem('herb-drives-demo04-prefs', JSON.stringify({ model: selectedModel(), seed: Number($('seedInput').value) || 7, traffic: $('trafficSel').value, length: Number($('lengthSel').value), view: $('cameraSel').value, light: $('lightSel').value, overlays: $('overlayChk').checked, auto: $('autoChk').checked })); } catch {} };
 $('lengthSel').innerHTML = DRIVE_LENGTHS.map(d => `<option value="${d.length}">${d.label}</option>`).join('');
-if (prefs.model && $('modelSel') && [...$('modelSel').options].some(o => o.value === prefs.model)) $('modelSel').value = prefs.model;
-if (prefs.seed) $('seedInput').value = prefs.seed;
-if (prefs.traffic) $('trafficSel').value = prefs.traffic;
+const initModel = urlParams.get('model') || prefs.model;
+const initSeed = Number(urlParams.get('seed')) || prefs.seed;
+const initTraffic = urlParams.get('traffic') || prefs.traffic;
+if (initModel && $('modelSel') && [...$('modelSel').options].some(o => o.value === initModel)) $('modelSel').value = initModel;
+if (initSeed) $('seedInput').value = initSeed;
+if (initTraffic && ['light','normal','dense'].includes(initTraffic)) $('trafficSel').value = initTraffic;
 $('lengthSel').value = String(DRIVE_LENGTHS.some(d => d.length === prefs.length) ? prefs.length : 840);
 if (prefs.view) $('cameraSel').value = prefs.view;
 if (['afternoon','morning','golden'].includes(prefs.light)) $('lightSel').value = prefs.light;
@@ -125,6 +129,20 @@ function feedRects() { const out = {}; for (const [name, el] of Object.entries(f
 $('startBtn').addEventListener('click', () => { if (sim.result) { newRun(randomSeed(), $('trafficSel').value); setRunning(true); return; } state.resumeAt = 0; setRunning(!state.running); });
 $('restartBtn').addEventListener('click', () => { newRun(Number($('seedInput').value) || 7, $('trafficSel').value); setRunning(true); });
 $('shuffleBtn').addEventListener('click', () => { newRun(randomSeed(), $('trafficSel').value); setRunning(true); });
+$('shareBtn')?.addEventListener('click', async () => {
+  const url = new URL(window.location.href);
+  url.searchParams.set('seed', String(Number($('seedInput').value) || 7));
+  url.searchParams.set('traffic', $('trafficSel').value);
+  url.searchParams.set('model', selectedModel());
+  window.history.replaceState({}, '', url.toString());
+  try {
+    await navigator.clipboard.writeText(url.toString());
+    hud.banner(`Shareable run link copied (seed ${url.searchParams.get('seed')} · ${url.searchParams.get('traffic')} · ${url.searchParams.get('model')}).`, 'info');
+  } catch {
+    hud.banner(`URL updated for sharing: ?seed=${url.searchParams.get('seed')}&traffic=${url.searchParams.get('traffic')}&model=${url.searchParams.get('model')}`, 'info');
+  }
+  setTimeout(() => { if (state.running) hud.banner(null); }, 2800);
+});
 $('modelSel')?.addEventListener('change', () => { $('modelName').textContent = selectedModel(); savePrefs(); });
 $('trafficSel').addEventListener('change', () => { newRun(Number($('seedInput').value) || 7, $('trafficSel').value); setRunning(false); });
 $('lengthSel').addEventListener('change', () => { newRun(Number($('seedInput').value) || 7, $('trafficSel').value); setRunning(false); });
