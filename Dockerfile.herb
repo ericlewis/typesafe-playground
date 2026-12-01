@@ -10,7 +10,7 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build
 
-FROM ghcr.io/ericlewis/herb-serve:rust-sha-cc2b598
+FROM ghcr.io/ericlewis/herb-serve:rust-sha-f28e9f0
 
 LABEL org.opencontainers.image.source="https://github.com/ericlewis/typesafe-playground"
 
@@ -19,6 +19,9 @@ ENV DEBIAN_FRONTEND=noninteractive \
     TYPESAFE_MODEL=herb-latest \
     TYPESAFE_DISABLE_RATE_LIMIT=1 \
     HERB_DISABLE_LOCAL_BROWSER=1 \
+    HERB_CUDA_GRAPH=true \
+    HERB_NATIVE_FP8_GEMM=false \
+    HERB_WARMUP=true \
     PLAYGROUND_PORT=3042 \
     HERB_INTERNAL_PORT=8001
 
