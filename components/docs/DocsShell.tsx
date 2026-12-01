@@ -931,14 +931,19 @@ export function DocsShell() {
                     </thead>
                     <tbody>
                       <tr>
-                        <td><code>Herb-150M</code> (T4 / L4)</td>
-                        <td><strong>$0.35 – $1.13</strong></td>
-                        <td><strong>Yes (3.5–9 ms)</strong></td>
+                        <td><code>Herb-150M</code> (L4 <code>$0.80/hr</code> · Default)</td>
+                        <td><strong>&le; $0.37</strong> (<code>2.84×</code> cheaper than T4)</td>
+                        <td><strong>Yes (3.75–3.92 ms)</strong></td>
                       </tr>
                       <tr>
-                        <td><code>Herb-Omni</code> FP8 (L4)</td>
-                        <td><strong>$1.78 – $2.78</strong></td>
-                        <td><strong>Yes (8–13 ms)</strong></td>
+                        <td><code>Herb-150M</code> (<code>t4-cu126</code> low-QPS self-host)</td>
+                        <td>$1.06 (T4 <code>$0.50/hr</code>)</td>
+                        <td>Yes (3.0–3.35× slower vs L4)</td>
+                      </tr>
+                      <tr>
+                        <td><code>Herb-Omni</code> FP8 (L4 <code>$0.80/hr</code>)</td>
+                        <td><strong>$1.35 – $1.93</strong></td>
+                        <td><strong>Yes (5.98–8.12 ms)</strong></td>
                       </tr>
                       <tr>
                         <td>9B Generative (L4/A10G)</td>
