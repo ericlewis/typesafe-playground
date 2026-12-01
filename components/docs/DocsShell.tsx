@@ -15,7 +15,7 @@ const NAV_SECTIONS = [
   { id: "models-benchmarks", label: "Models & Benchmarks", keywords: "herb-150m herb-omni herb-240m-vl decision index di 0.3 router-signal-suite latency" },
   { id: "system-one-vs-extractors", label: "System One vs. 9B Extractors", keywords: "clairic-flash 9b 27b generative autoregressive latency vram cogs output tokens comparison foil" },
   { id: "cookbooks", label: "Cookbooks", keywords: "recipes examples router guard pii hallucination bounding box clients herb_client" },
-  { id: "changelog", label: "Changelog", keywords: "releases track 1 track 2 wave 5 rust-sha-19a35e6 rust-sha-ee42e21 v2.1.1 v1.1.4" },
+  { id: "changelog", label: "Changelog", keywords: "releases track 1 track 2 wave 5 wave 6 rust-sha-cc2b598 rust-sha-19a35e6 rust-sha-ee42e21 v2.1.1 v1.1.4" },
 ] as const;
 
 const QUICKSTART_TABS = [
@@ -761,7 +761,7 @@ export function DocsShell() {
                     <td><code>herb-omni</code></td>
                     <td>343M (FP8/BF16)</td>
                     <td><code>vision</code>, <code>audio</code>, <code>box</code>, <code>noul</code>, <code>choice</code>, <code>score</code></td>
-                    <td><strong>1.45x–2.05x</strong> OOD ECE calibration reduction (<code>v2.1.1</code>)</td>
+                    <td><strong>5.98 ms</strong> live L4 1-Q <code>box</code> (<strong>11.97 ms</strong> 4-Q) · <strong>7.22 ms</strong> QA · <strong>1.45x–2.05x</strong> OOD ECE (<code>v2.1.1</code>)</td>
                   </tr>
                   <tr>
                     <td><code>herb-240m-vl</code></td>
@@ -909,9 +909,9 @@ export function DocsShell() {
                   <tr>
                     <td><strong>Real-World Vision (<code>n=11</code>)</strong></td>
                     <td>Text-only</td>
-                    <td><strong>8.06–12.55 ms</strong> (cached)</td>
+                    <td><strong>5.98 ms</strong> <code>box</code> · <strong>7.22 ms</strong> QA (15.11 ms cold)</td>
                     <td>360.5 ms · 90.9% Real (+54.5 pp lift)</td>
-                    <td><strong>~30× faster serving</strong> (elite teacher)</td>
+                    <td><strong>49.9× faster QA</strong> (<code>3.64×</code> faster <code>box</code>)</td>
                   </tr>
                 </tbody>
               </table>
@@ -995,7 +995,7 @@ export function DocsShell() {
             </div>
 
             <div className="docs-card">
-              <h3>3. Multimodal Image QA &amp; Bounding Box (<code>herb-omni</code>)</h3>
+              <h3>3. Multimodal Image QA &amp; Bounding Box (~6 ms warm / 15 ms cold · <code>herb-omni</code>)</h3>
               <p className="docs-prose" style={{ marginBottom: "10px" }}>
                 Upload an image via <code>multipart/form-data</code>, bind it in <code>assets</code>,
                 and combine <code>box</code> localization with <code>noul</code> verification.
@@ -1032,6 +1032,10 @@ export function DocsShell() {
                   </tr>
                 </thead>
                 <tbody>
+                  <tr>
+                    <td><code>rust-sha-cc2b598</code> (Wave 6a+6b · Live)</td>
+                    <td>Vectorized 9-tap <code>SepConv2dBlock</code> + fused SigLIP2 QKV/KV + GPU-thread <code>MediaContextCache</code> LRU + <code>rank_gate []|[1]</code>: live L4 <code>herb-omni</code> 1-Q <code>box</code> <strong>5.98 ms</strong> p50 (<strong>3.64×</strong> faster), 4-Q <code>box</code> <strong>11.97 ms</strong> (<strong>7.02×</strong> vs Wave 2), <code>img_qa</code> <strong>7.22 ms</strong> (<strong>49.9×</strong> vs 9B), cold miss <strong>15.11 ms</strong>.</td>
+                  </tr>
                   <tr>
                     <td><code>rust-sha-19a35e6</code> (Wave 5 · Live)</td>
                     <td><code>SpanLabelProtoCache</code> + sparse candidate <code>SpanBilinearHead</code> — every primitive sub-4 ms live on L4 (<code>router</code> <strong>3.75 ms</strong>, <code>span_hallucination</code> <strong>3.79 ms</strong>, <code>span_ner</code> <strong>3.89 ms</strong>, <code>span_pii</code> <strong>3.92 ms</strong>, 2.63–2.77× faster live, <code>0.00 ms</code> adapter tax) + live <code>GET /api/models</code> hydration.</td>

@@ -336,7 +336,7 @@ const PRESETS: ExplorerPreset[] = [
         has_text: { type: "noul", noul: 0.94 },
       },
       usage: { input_tokens: 184 },
-      _serverTiming: "parse;dur=0.04, media_pre;dur=1.94, media_enc;dur=2.76, infer;dur=6.18, total;dur=11.02",
+      _serverTiming: "parse;dur=0.02, media_pre;dur=0.00, media_enc;dur=0.00, queue;dur=0.10, infer;dur=5.98, total;dur=7.11",
     },
   },
 ];
