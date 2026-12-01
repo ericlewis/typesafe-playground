@@ -279,6 +279,7 @@ export function SystemOneSpeedRace({
 
   const rafRef = useRef<number | null>(null);
   const raceStartRef = useRef<number>(0);
+  const abortRef = useRef<AbortController | null>(null);
 
   const stopRaf = useCallback(() => {
     if (rafRef.current !== null) {
@@ -287,9 +288,13 @@ export function SystemOneSpeedRace({
     }
   }, []);
 
-  useEffect(() => () => stopRaf(), [stopRaf]);
+  useEffect(() => () => {
+    stopRaf();
+    abortRef.current?.abort();
+  }, [stopRaf]);
 
   const resetRace = useCallback(() => {
+    abortRef.current?.abort();
     stopRaf();
     setRacing(false);
     setHerbDone(false);
@@ -319,6 +324,8 @@ export function SystemOneSpeedRace({
       return;
     }
 
+    const controller = new AbortController();
+    abortRef.current = controller;
     setRacing(true);
     const startPerf = performance.now();
     raceStartRef.current = startPerf;
@@ -350,9 +357,12 @@ export function SystemOneSpeedRace({
         method: "POST",
         headers,
         body: JSON.stringify(requestBody),
+        signal: controller.signal,
       });
+      if (controller.signal.aborted) return;
       const e2e = Math.round(performance.now() - startPerf);
       const data = (await res.json()) as RaceApiResponse;
+      if (controller.signal.aborted) return;
 
       if (data?._playgroundUsage) {
         recordLastTelemetry({
@@ -393,6 +403,7 @@ export function SystemOneSpeedRace({
       setHerbSummary(summarizeAnswer(data.answers));
       setHerbDone(true);
     } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") return;
       recordUsage(requestBody, null, "failed", endpoint, ctx, "speed-race");
       setError(err instanceof Error ? err.message : String(err));
       setHerbDone(true);
@@ -508,7 +519,7 @@ export function SystemOneSpeedRace({
           <button
             type="button"
             onClick={startRace}
-            disabled={racing}
+            disabled={racing && !herbDone}
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -516,15 +527,15 @@ export function SystemOneSpeedRace({
               padding: "7px 15px",
               borderRadius: "999px",
               border: "1px solid var(--accent)",
-              background: racing ? "var(--muted)" : "var(--accent)",
+              background: racing && !herbDone ? "var(--muted)" : "var(--accent)",
               color: "#ffffff",
               fontSize: "12.5px",
               fontWeight: 650,
-              cursor: racing ? "wait" : "pointer",
+              cursor: racing && !herbDone ? "wait" : "pointer",
             }}
           >
             <Play size={13} />
-            <span>{racing ? "Racing…" : "Start Live Race"}</span>
+            <span>{racing && !herbDone ? "Racing…" : "Start Live Race"}</span>
           </button>
           {(herbDone || racing) && (
             <button
@@ -598,8 +609,9 @@ export function SystemOneSpeedRace({
               fontWeight: 700,
               padding: "4px 10px",
               borderRadius: "999px",
-              background: "var(--titlebar)",
-              color: "var(--brand-lime)",
+              background: "var(--accent-soft)",
+              border: "1px solid color-mix(in srgb, var(--accent) 30%, var(--line))",
+              color: "var(--accent)",
             }}
           >
             <Zap size={11} style={{ display: "inline", marginRight: "4px" }} />

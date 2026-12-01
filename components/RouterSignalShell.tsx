@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useMemo, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { AlertTriangle, Check, Play, Route, Shield, Terminal, Zap } from "lucide-react";
 import { readApiKey } from "../lib/api-key";
+import { recordLastTelemetry } from "../lib/herbModel";
 import {
   assertUsageAvailable,
   recordUsage,
@@ -124,6 +125,9 @@ export function RouterSignalShell({
   const [inputTokens, setInputTokens] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copiedCurl, setCopiedCurl] = useState<boolean>(false);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   const requestBody = useMemo(() => {
     const questions: Record<string, unknown> = {};
@@ -142,6 +146,8 @@ export function RouterSignalShell({
   }, [model, promptText]);
 
   const loadPreset = useCallback((p: RouterPreset) => {
+    abortRef.current?.abort();
+    setRunning(false);
     setActivePresetId(p.id);
     setPromptText(p.prompt);
     setScores(p.demoScores);
@@ -153,6 +159,9 @@ export function RouterSignalShell({
   }, []);
 
   const runRouter = useCallback(async () => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
     setRunning(true);
     setError(null);
     const t0 = performance.now();
@@ -161,16 +170,19 @@ export function RouterSignalShell({
       const apiKey = readApiKey();
       assertUsageAvailable();
       const headers: Record<string, string> = { "Content-Type": "application/json" };
-      if (apiKey) headers["x-api-key"] = apiKey;
+      if (apiKey) headers["x-typesafe-api-key"] = apiKey;
 
       const resp = await fetch(endpoint, {
         method: "POST",
         headers,
         body: JSON.stringify(requestBody),
+        signal: controller.signal,
       });
       const elapsed = Math.round(performance.now() - t0);
+      if (controller.signal.aborted) return;
       setLatencyMs(elapsed);
       const data = await resp.json().catch(() => ({}));
+      if (controller.signal.aborted) return;
       if (!resp.ok) {
         recordUsage(requestBody, data?._playgroundUsage ?? null, "failed", endpoint, ctx, "router-10-signal");
         throw new Error(data?.error || `HTTP ${resp.status} from ${endpoint}.`);
@@ -190,11 +202,20 @@ export function RouterSignalShell({
       const inTok = data?.usage?.input_tokens ?? data?._playgroundUsage?.inputTokens ?? null;
       setInputTokens(typeof inTok === "number" ? inTok : null);
       setIsDemo(false);
+      recordLastTelemetry({
+        model: data?.model || model,
+        upstream: data?._playgroundUsage?.upstream ?? null,
+        upstreamMs: data?._playgroundUsage?.upstreamMs ?? null,
+        cache: data?._playgroundUsage?.cache ?? null,
+      });
       recordUsage(requestBody, data?._playgroundUsage ?? null, "success", endpoint, ctx, "router-10-signal");
     } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") return;
       setError(err instanceof Error ? err.message : String(err));
     } finally {
-      setRunning(false);
+      if (abortRef.current === controller) {
+        setRunning(false);
+      }
     }
   }, [endpoint, model, requestBody]);
 
@@ -388,8 +409,9 @@ export function RouterSignalShell({
                   fontFamily: "var(--font-mono, ui-monospace, monospace)",
                   padding: "2px 8px",
                   borderRadius: "999px",
-                  background: "var(--titlebar)",
-                  color: "var(--brand-lime)",
+                  background: "var(--accent-soft)",
+                  border: "1px solid color-mix(in srgb, var(--accent) 30%, var(--line))",
+                  color: "var(--accent)",
                   fontWeight: 600,
                 }}
               >

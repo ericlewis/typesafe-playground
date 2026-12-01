@@ -261,7 +261,7 @@
   min-height: 38px;
   line-height: 1.5;
 }
-.dashboard-shell .workspace details:not(.doom-minimap) {
+.dashboard-shell .workspace details:not(.doom-minimap):not(.omni-questions-editor):not(.omni-inspector) {
   min-width: 0;
   padding: var(--card-padding);
   margin-block: 12px;
@@ -270,7 +270,7 @@
   background: var(--card-bg);
   box-shadow: 0 1px 2px #00000004;
 }
-.dashboard-shell .workspace details:not(.doom-minimap) > summary {
+.dashboard-shell .workspace details:not(.doom-minimap):not(.omni-questions-editor):not(.omni-inspector) > summary {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -287,14 +287,14 @@
   overflow-wrap: anywhere;
   transition: background-color 120ms ease-out;
 }
-.dashboard-shell .workspace details:not(.doom-minimap) > summary:hover {
+.dashboard-shell .workspace details:not(.doom-minimap):not(.omni-questions-editor):not(.omni-inspector) > summary:hover {
   background: var(--card-hover);
 }
-.dashboard-shell .workspace details:not(.doom-minimap) > summary:focus-visible {
+.dashboard-shell .workspace details:not(.doom-minimap):not(.omni-questions-editor):not(.omni-inspector) > summary:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -3px;
 }
-.dashboard-shell .workspace details:not(.doom-minimap)[open] > summary {
+.dashboard-shell .workspace details:not(.doom-minimap):not(.omni-questions-editor):not(.omni-inspector)[open] > summary {
   margin-bottom: var(--card-padding);
   border-bottom: 1px solid var(--line);
   border-radius: calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px) 0

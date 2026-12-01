@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   AlertTriangle,
   Check,
@@ -316,6 +316,17 @@ export function SpanExtractionLab({
   const [inputTokens, setInputTokens] = useState<number | null>(null);
   const [servedModel, setServedModel] = useState<string>(model);
   const [copiedKey, setCopiedKey] = useState<"json" | "curl" | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  const clearStaleOutput = useCallback(() => {
+    setResult(null);
+    setParallelResults(null);
+    setHotIdx(null);
+    setIsDemoPreview(false);
+    setError(null);
+  }, []);
 
   const parsedLabels = useMemo(() => {
     const out: Record<string, string> = {};
@@ -418,6 +429,8 @@ export function SpanExtractionLab({
   }, [claimText, documentText, instructions, mode, model, parallel4, parsedLabels, targetKey]);
 
   const loadPreset = useCallback((preset: SpanPreset) => {
+    abortRef.current?.abort();
+    setRunning(false);
     setActivePresetId(preset.id);
     setMode(preset.mode);
     setParallel4(Boolean(preset.parallel4));
@@ -450,22 +463,89 @@ export function SpanExtractionLab({
       present_prob: preset.demoPresentProb,
       spans: preset.demoSpans,
     };
-    setResult(demoPayload);
+    if (parallel4) {
+      const evPreset = SPAN_PRESETS.find((p) => p.id === "parallel-4mode") || preset;
+      const piiPreset = SPAN_PRESETS.find((p) => p.id === "pii-ticket");
+      const nerPreset = SPAN_PRESETS.find((p) => p.id === "ner-finance");
+      const halPreset = SPAN_PRESETS.find((p) => p.id === "rag-hallucination");
+      const nextPar: Partial<Record<SpanMode, SpanAnswerPayload>> = {
+        evidence: {
+          type: "span",
+          mode: "evidence",
+          target: "source",
+          target_char_len: Array.from(documentText).length,
+          present_prob: evPreset.demoPresentProb,
+          spans:
+            activePresetId === "parallel-4mode"
+              ? evPreset.demoSpans
+              : preset.demoSpans,
+        },
+      };
+      if (piiPreset && activePresetId === "parallel-4mode") {
+        nextPar.pii = {
+          type: "span",
+          mode: "pii",
+          target: "source",
+          target_char_len: Array.from(documentText).length,
+          present_prob: 0.994,
+          spans: [
+            { text: "Dr. Maya Lin", start: 0, end: 12, label: "person", confidence: 0.972 },
+            { text: "maya.lin@acme.io", start: 14, end: 30, label: "email", confidence: 0.996 },
+            { text: "123-45-6789", start: 36, end: 47, label: "ssn", confidence: 0.993 },
+          ],
+        };
+      }
+      if (nerPreset && activePresetId === "parallel-4mode") {
+        nextPar.ner = {
+          type: "span",
+          mode: "ner",
+          target: "source",
+          target_char_len: Array.from(documentText).length,
+          present_prob: 0.986,
+          spans: [
+            { text: "Northwind Optics", start: 52, end: 68, label: "organization", confidence: 0.961 },
+            { text: "INV-418", start: 86, end: 93, label: "invoice_id", confidence: 0.948 },
+            { text: "$4,200", start: 98, end: 104, label: "money", confidence: 0.979 },
+          ],
+        };
+      }
+      if (halPreset && claimText.trim()) {
+        nextPar.hallucination = {
+          type: "span",
+          mode: "hallucination",
+          target: "claim",
+          target_char_len: Array.from(claimText).length,
+          present_prob: halPreset.demoPresentProb,
+          spans: halPreset.demoSpans,
+        };
+      }
+      setParallelResults(nextPar);
+      setResult(nextPar.evidence ?? null);
+      setRawJson(
+        JSON.stringify({ model, answers: nextPar, _preview: true }, null, 2),
+      );
+    } else {
+      setParallelResults(null);
+      setResult(demoPayload);
+      setRawJson(
+        JSON.stringify(
+          { model, answers: { extracted_spans: demoPayload }, _preview: true },
+          null,
+          2,
+        ),
+      );
+    }
     setIsDemoPreview(true);
     setError(null);
     setLatencyMs(null);
     setUpstreamMs(null);
     setServerTiming(null);
-    setRawJson(
-      JSON.stringify(
-        { model, answers: { extracted_spans: demoPayload }, _preview: true },
-        null,
-        2,
-      ),
-    );
-  }, [activePresetId, model]);
+  }, [activePresetId, claimText, documentText, model, parallel4]);
 
   const runLive = useCallback(async () => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
     setRunning(true);
     setError(null);
     setIsDemoPreview(false);
@@ -478,17 +558,20 @@ export function SpanExtractionLab({
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
       };
-      if (apiKey) headers["x-api-key"] = apiKey;
+      if (apiKey) headers["x-typesafe-api-key"] = apiKey;
 
       const resp = await fetch(endpoint, {
         method: "POST",
         headers,
         body: JSON.stringify(requestBody),
+        signal: controller.signal,
       });
       const elapsed = Math.round(performance.now() - t0);
+      if (controller.signal.aborted) return;
       setLatencyMs(elapsed);
 
       const data = (await resp.json().catch(() => ({}))) as SpanApiResponse;
+      if (controller.signal.aborted) return;
       if (!resp.ok) {
         recordUsage(requestBody, data._playgroundUsage ?? null, "failed", endpoint, ctx, "span-extraction");
         const msg =
@@ -535,11 +618,14 @@ export function SpanExtractionLab({
       });
       recordUsage(requestBody, data._playgroundUsage ?? null, "success", endpoint, ctx, "span-extraction");
     } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") return;
       setError(err instanceof Error ? err.message : String(err));
     } finally {
-      setRunning(false);
+      if (abortRef.current === controller) {
+        setRunning(false);
+      }
     }
-  }, [endpoint, model, requestBody]);
+  }, [endpoint, model, parallel4, requestBody]);
 
   const filteredSpans = useMemo(() => {
     if (!result?.spans?.length) return [];
@@ -674,8 +760,10 @@ export function SpanExtractionLab({
           <button
             type="button"
             onClick={() => {
+              abortRef.current?.abort();
+              setRunning(false);
               setParallel4((v) => !v);
-              setParallelResults(null);
+              clearStaleOutput();
             }}
             style={{
               display: "inline-flex",
@@ -697,7 +785,7 @@ export function SpanExtractionLab({
           <button
             type="button"
             onClick={runLive}
-            disabled={running || !documentText.trim()}
+            disabled={running || !documentText.trim() || (!parallel4 && mode === "hallucination" && !claimText.trim())}
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -765,10 +853,12 @@ export function SpanExtractionLab({
                   key={m}
                   type="button"
                   onClick={() => {
+                    abortRef.current?.abort();
+                    setRunning(false);
                     setParallel4(false);
-                    setParallelResults(null);
                     setMode(m);
                     setTargetKey(m === "hallucination" ? "claim" : "document");
+                    clearStaleOutput();
                   }}
                   style={{
                     padding: "3px 9px",
@@ -797,7 +887,10 @@ export function SpanExtractionLab({
             </span>
             <textarea
               value={documentText}
-              onChange={(e) => setDocumentText(e.target.value)}
+              onChange={(e) => {
+                setDocumentText(e.target.value);
+                clearStaleOutput();
+              }}
               rows={4}
               style={{
                 width: "100%",
@@ -820,7 +913,11 @@ export function SpanExtractionLab({
               </span>
               <textarea
                 value={claimText}
-                onChange={(e) => setClaimText(e.target.value)}
+                onChange={(e) => {
+                  setClaimText(e.target.value);
+                  clearStaleOutput();
+                }}
+                placeholder="Paste a model claim to audit against the source document…"
                 rows={3}
                 style={{
                   width: "100%",
@@ -925,8 +1022,9 @@ export function SpanExtractionLab({
                     fontFamily: "var(--font-mono, ui-monospace, monospace)",
                     padding: "3px 9px",
                     borderRadius: "999px",
-                    background: "var(--titlebar)",
-                    color: "var(--brand-lime)",
+                    background: "var(--accent-soft)",
+                    border: "1px solid color-mix(in srgb, var(--accent) 30%, var(--line))",
+                    color: "var(--accent)",
                     fontWeight: 600,
                   }}
                 >

@@ -187,6 +187,12 @@ body {
   min-width: 0;
   min-height: 0;
 }
+.dashboard-shell #main {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  scroll-padding-block: 16px;
+}
 .workspace-topbar {
   flex-shrink: 0;
   display: flex;
@@ -1539,16 +1545,29 @@ body {
 }
 
 /* Herb Omni Multimodal Studio */
+.dashboard-shell .workspace.omni-studio {
+  height: auto;
+  min-height: 100%;
+  padding-bottom: 32px;
+  gap: 16px;
+}
 .omni-hero-header h1 {
   display: inline-flex;
   align-items: center;
   gap: 9px;
 }
+.omni-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
 .omni-studio-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
   gap: 18px;
-  margin-top: 14px;
+  margin-top: 0;
   align-items: start;
 }
 @media (max-width: 980px) {
@@ -1561,6 +1580,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 13px;
+  min-width: 0;
   padding: 18px;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -1830,6 +1850,8 @@ body {
   font-size: 12px;
   font-weight: 600;
   color: var(--ink);
+  cursor: pointer;
+  list-style: none;
 }
 .omni-q-count {
   margin-left: 6px;
@@ -2062,6 +2084,8 @@ body {
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
+  cursor: pointer;
+  list-style: none;
 }
 .omni-copy-btn {
   display: inline-flex;
@@ -2100,25 +2124,28 @@ body {
 /* Dual-Image Cross-Reference Box Stage (SpatialBoxHead v2.5) */
 .omni-mode-switch {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 999px;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--soft);
-  margin-left: 4px;
+  width: fit-content;
+  max-width: 100%;
+  margin-left: 0;
 }
 .omni-mode-switch button {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 9px;
   background: transparent;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 500;
-  padding: 4px 9px;
+  padding: 6px 11px;
   transition: background 0.14s, color 0.14s;
 }
 .omni-mode-switch button.is-active {

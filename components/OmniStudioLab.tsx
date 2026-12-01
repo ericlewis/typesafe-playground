@@ -956,7 +956,11 @@ export function OmniStudioLab() {
   const imgInputRef = useRef<HTMLInputElement>(null);
   const exemplarInputRef = useRef<HTMLInputElement>(null);
   const audioInputRef = useRef<HTMLInputElement>(null);
+  const imageUrlRef = useRef<string | null>(null);
+  const audioUrlRef = useRef<string | null>(null);
   const exemplarsRef = useRef<ExemplarItem[]>([]);
+  const presetLoadSeqRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     exemplarsRef.current = exemplars;
@@ -965,7 +969,9 @@ export function OmniStudioLab() {
   const setPreviewImage = useCallback((file: File | null) => {
     setImageUrl((prev) => {
       if (prev) URL.revokeObjectURL(prev);
-      return file ? URL.createObjectURL(file) : null;
+      const next = file ? URL.createObjectURL(file) : null;
+      imageUrlRef.current = next;
+      return next;
     });
     setImageFile(file);
     setResult(null);
@@ -984,7 +990,9 @@ export function OmniStudioLab() {
   const setPreviewAudio = useCallback((file: File | null) => {
     setAudioUrl((prev) => {
       if (prev) URL.revokeObjectURL(prev);
-      return file ? URL.createObjectURL(file) : null;
+      const next = file ? URL.createObjectURL(file) : null;
+      audioUrlRef.current = next;
+      return next;
     });
     setAudioFile(file);
     setResult(null);
@@ -992,8 +1000,10 @@ export function OmniStudioLab() {
 
   const loadSamplePreset = useCallback(
     async (preset: SamplePreset) => {
+      abortRef.current?.abort();
+      const seq = ++presetLoadSeqRef.current;
       const file = await renderCanvasToFile(preset.draw, `${preset.id}.png`);
-      if (!file) return;
+      if (!file || seq !== presetLoadSeqRef.current) return;
       setActivePresetId(preset.id);
       setPreviewImage(file);
       setStateText(preset.stateText);
@@ -1005,17 +1015,23 @@ export function OmniStudioLab() {
 
   const loadDualPreset = useCallback(
     async (preset: DualPreset) => {
+      abortRef.current?.abort();
+      const seq = ++presetLoadSeqRef.current;
       const sceneFile = await renderCanvasToFile(
         preset.drawScene,
         `${preset.id}-scene.png`,
         640,
         400,
       );
-      if (!sceneFile) return;
+      if (!sceneFile || seq !== presetLoadSeqRef.current) return;
       const items: ExemplarItem[] = [];
       const questions: Record<string, unknown> = {};
       for (const ex of preset.exemplars) {
         const f = await renderCanvasToFile(ex.draw, `${ex.key}.png`, 160, 160);
+        if (seq !== presetLoadSeqRef.current) {
+          for (const item of items) URL.revokeObjectURL(item.url);
+          return;
+        }
         if (!f) continue;
         items.push({
           key: ex.key,
@@ -1042,7 +1058,10 @@ export function OmniStudioLab() {
   const switchMode = useCallback(
     (nextMode: StudioMode) => {
       if (nextMode === mode) return;
+      abortRef.current?.abort();
+      presetLoadSeqRef.current += 1;
       setMode(nextMode);
+      setBusy(false);
       setResult(null);
       setHoveredBox(null);
       setError("");
@@ -1074,8 +1093,10 @@ export function OmniStudioLab() {
     } else if (tab === "dual") {
       setMode("dual");
       void loadDualPreset(DUAL_PRESETS[0]);
+    } else {
+      void loadSamplePreset(SAMPLE_PRESETS[0]);
     }
-  }, [loadDualPreset]);
+  }, [loadDualPreset, loadSamplePreset]);
 
   const addCustomExemplar = useCallback(
     (file: File) => {
@@ -1132,25 +1153,6 @@ export function OmniStudioLab() {
     setResult(null);
   }, []);
 
-  // Auto-load the flagship Road Crossing scene on first paint so visitors
-  // can hit "Run with herb-omni" in one click without facing an empty dropzone.
-  useEffect(() => {
-    let cancelled = false;
-    renderCanvasToFile(SAMPLE_PRESETS[0].draw, `${SAMPLE_PRESETS[0].id}.png`).then(
-      (file) => {
-        if (cancelled || !file) return;
-        setImageUrl((prev) => {
-          if (prev) return prev;
-          return URL.createObjectURL(file);
-        });
-        setImageFile((prev) => prev ?? file);
-      },
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   // Support clipboard image paste (Cmd/Ctrl+V) anywhere in Omni Studio.
   useEffect(() => {
     const onPaste = (event: ClipboardEvent) => {
@@ -1176,13 +1178,15 @@ export function OmniStudioLab() {
     return () => window.removeEventListener("paste", onPaste);
   }, [mode, imageFile, setPreviewImage, addCustomExemplar]);
 
+  // Unmount cleanup only so changing audio or scene never revokes active preview URLs.
   useEffect(() => {
     return () => {
-      if (imageUrl) URL.revokeObjectURL(imageUrl);
-      if (audioUrl) URL.revokeObjectURL(audioUrl);
+      abortRef.current?.abort();
+      if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current);
+      if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
       for (const item of exemplarsRef.current) URL.revokeObjectURL(item.url);
     };
-  }, [imageUrl, audioUrl]);
+  }, []);
 
   function generateAudioSample(freqHz: number, label: string) {
     const blob = createSynthWavBlob(freqHz, 1.0);
@@ -1284,6 +1288,9 @@ export function OmniStudioLab() {
     form.append("request", JSON.stringify(reqPayload));
     setLastRequestPreview(reqPayload);
 
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
     setBusy(true);
     const started = performance.now();
     try {
@@ -1297,10 +1304,12 @@ export function OmniStudioLab() {
         method: "POST",
         headers,
         body: form,
+        signal: controller.signal,
       });
       const data = (await resp.json().catch(() => ({}))) as OmniResponse & {
         error?: string;
       };
+      if (controller.signal.aborted) return;
       const elapsed = Math.round(performance.now() - started);
       setLatencyMs(elapsed);
 
@@ -1327,9 +1336,12 @@ export function OmniStudioLab() {
       }
       setResult(data);
     } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") return;
       setError(err instanceof Error ? err.message : "Herb Omni request failed.");
     } finally {
-      setBusy(false);
+      if (abortRef.current === controller) {
+        setBusy(false);
+      }
     }
   }
 
@@ -1366,7 +1378,7 @@ export function OmniStudioLab() {
 
   return (
     <div className="workspace omni-studio">
-      <header className="workspace-header omni-hero-header">
+      <header className="page-heading omni-hero-header">
         <div>
           <p className="eyebrow">HERB OMNI 340M · VISION, AUDIO &amp; BOX GROUNDING</p>
           <h1>
@@ -1381,6 +1393,56 @@ export function OmniStudioLab() {
         </div>
         <WorkspaceGuide />
       </header>
+
+      <div className="omni-mode-bar">
+        <div className="omni-mode-switch" role="tablist" aria-label="Studio mode">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "single"}
+            className={mode === "single" ? "is-active" : ""}
+            onClick={() => switchMode("single")}
+          >
+            Single Image
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "dual"}
+            className={mode === "dual" ? "is-active" : ""}
+            onClick={() => switchMode("dual")}
+          >
+            <Layers size={12} aria-hidden="true" /> Find Exemplar (2-Image)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "span"}
+            className={mode === "span" ? "is-active" : ""}
+            onClick={() => switchMode("span")}
+          >
+            <Tag size={12} aria-hidden="true" /> Span Extraction
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "router"}
+            className={mode === "router" ? "is-active" : ""}
+            onClick={() => switchMode("router")}
+          >
+            <Route size={12} aria-hidden="true" /> 10-Signal Router
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "race"}
+            className={mode === "race" ? "is-active" : ""}
+            onClick={() => switchMode("race")}
+          >
+            <Gauge size={12} aria-hidden="true" /> Speed Race
+          </button>
+        </div>
+      </div>
 
       {(mode === "span" || mode === "router" || mode === "race") ? (
         <section
@@ -1404,41 +1466,6 @@ export function OmniStudioLab() {
                     ? "System One vs. 9B LLM Speed Race"
                     : "10-Signal Router"}
               </strong>
-              <div className="omni-mode-switch" role="group" aria-label="Studio mode">
-                <button
-                  type="button"
-                  onClick={() => switchMode("single")}
-                >
-                  Single Image
-                </button>
-                <button
-                  type="button"
-                  onClick={() => switchMode("dual")}
-                >
-                  <Layers size={12} aria-hidden="true" /> Find Exemplar (2-Image)
-                </button>
-                <button
-                  type="button"
-                  className={mode === "span" ? "is-active" : ""}
-                  onClick={() => switchMode("span")}
-                >
-                  <Tag size={12} aria-hidden="true" /> Span Extraction
-                </button>
-                <button
-                  type="button"
-                  className={mode === "router" ? "is-active" : ""}
-                  onClick={() => switchMode("router")}
-                >
-                  <Route size={12} aria-hidden="true" /> 10-Signal Router
-                </button>
-                <button
-                  type="button"
-                  className={mode === "race" ? "is-active" : ""}
-                  onClick={() => switchMode("race")}
-                >
-                  <Gauge size={12} aria-hidden="true" /> Speed Race
-                </button>
-              </div>
             </div>
           </div>
           {mode === "span" ? (
@@ -1456,40 +1483,6 @@ export function OmniStudioLab() {
             <div className="omni-step-heading">
               <span className="omni-step-num">01</span>
               <strong>Scene &amp; Media</strong>
-              <div className="omni-mode-switch" role="group" aria-label="Studio mode">
-                <button
-                  type="button"
-                  className={mode === "single" ? "is-active" : ""}
-                  onClick={() => switchMode("single")}
-                >
-                  Single Image
-                </button>
-                <button
-                  type="button"
-                  className={mode === "dual" ? "is-active" : ""}
-                  onClick={() => switchMode("dual")}
-                >
-                  <Layers size={12} aria-hidden="true" /> Find Exemplar (2-Image)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => switchMode("span")}
-                >
-                  <Tag size={12} aria-hidden="true" /> Span Extraction
-                </button>
-                <button
-                  type="button"
-                  onClick={() => switchMode("router")}
-                >
-                  <Route size={12} aria-hidden="true" /> 10-Signal Router
-                </button>
-                <button
-                  type="button"
-                  onClick={() => switchMode("race")}
-                >
-                  <Gauge size={12} aria-hidden="true" /> Speed Race
-                </button>
-              </div>
             </div>
             <div className="omni-btn-row">
               {mode === "single"
@@ -1734,6 +1727,7 @@ export function OmniStudioLab() {
                   setActivePresetId("custom");
                   setPreviewImage(f);
                 }
+                e.target.value = "";
               }}
             />
             <button
@@ -1767,6 +1761,7 @@ export function OmniStudioLab() {
               onChange={(e) => {
                 const f = e.target.files?.[0] ?? null;
                 if (f) setPreviewAudio(f);
+                e.target.value = "";
               }}
             />
             <button
