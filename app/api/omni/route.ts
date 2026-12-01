@@ -12,6 +12,7 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+const MAX_ASSETS = 8;
 const ALLOWED_OMNI_MODELS = new Set([
   "herb-omni",
   "herb-omni-340m",
@@ -72,13 +73,25 @@ function validateOmniRequest(raw: unknown) {
       : "herb-omni";
   const model = ALLOWED_OMNI_MODELS.has(rawModel) ? rawModel : "herb-omni";
 
+  if (raw.box_zoom !== undefined && typeof raw.box_zoom !== "boolean") {
+    throw Error("Optional 'box_zoom' must be a boolean.");
+  }
+
   let hasImage = false;
   let hasAudio = false;
+  const requiredParts = new Set<string>();
   if (raw.assets !== undefined) {
     if (!isPlainObject(raw.assets)) throw Error("Assets must be an object.");
-    for (const [assetName, spec] of Object.entries(raw.assets)) {
+    const assetEntries = Object.entries(raw.assets);
+    if (assetEntries.length > MAX_ASSETS) {
+      throw Error(`Attach at most ${MAX_ASSETS} media assets per request.`);
+    }
+    for (const [assetName, spec] of assetEntries) {
       if (!isPlainObject(spec)) {
         throw Error(`Asset "${assetName}" must be an object.`);
+      }
+      if (typeof spec.part === "string" && spec.part.trim()) {
+        requiredParts.add(spec.part.trim());
       }
       if (spec.type === "image") {
         hasImage = true;
@@ -102,6 +115,7 @@ function validateOmniRequest(raw: unknown) {
     hasImage,
     hasAudio,
     hasBox,
+    requiredParts,
   };
 }
 
@@ -183,6 +197,7 @@ export async function POST(request: Request) {
   outboundForm.append("request", JSON.stringify(validated.payload));
 
   let totalMediaBytes = 0;
+  const attachedParts = new Set<string>();
   for (const [key, value] of incomingForm.entries()) {
     if (key === "request") continue;
     if (value instanceof Blob) {
@@ -198,6 +213,16 @@ export async function POST(request: Request) {
           ? (value as File).name
           : key;
       outboundForm.append(key, value, fileName);
+      attachedParts.add(key);
+    }
+  }
+
+  for (const reqPart of validated.requiredParts) {
+    if (!attachedParts.has(reqPart)) {
+      return Response.json(
+        { error: `Missing multipart attachment for declared asset part "${reqPart}".` },
+        { status: 400 },
+      );
     }
   }
 
