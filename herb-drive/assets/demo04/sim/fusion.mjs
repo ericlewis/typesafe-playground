@@ -99,7 +99,30 @@ export function fuseSituation({ ego, sensed, signs, crossings, passTargetId, tim
   // Right-lane return zone: anything beside or just behind the car in the right lane.
   const rightZone = cars.filter(o => o.lane === 'right' && o.forward_m > -12 && o.forward_m < 8);
   const nextRightAhead = cars.filter(o => o.lane === 'right' && o.forward_m >= 8).sort((a, b) => a.forward_m - b.forward_m)[0] || null;
-  const right_lane_return = ego.laneTarget === 'left' || ego.x < 0.5 ? { zone_clear: rightZone.length === 0 && !sensed.blind_spots.right.occupied, bodies_in_zone: rightZone.map(o => o.id), blind_spot_right_occupied: sensed.blind_spots.right.occupied, seconds_to_complete_return_at_current_speed: egoForward > 0.5 ? round(clamp(egoForward * 2.8, 22, 45) / egoForward) : null, next_car_ahead_in_right_lane: nextRightAhead ? { id: nextRightAhead.id, gap_m: round(nextRightAhead.forward_m - half - 2.25), speed_kmh: nextRightAhead.speed_kmh } : null } : null;
+  const returningFromLeft = ego.laneTarget === 'left' || ego.x < 0.5;
+  const mergeSeconds = egoForward > 0.5 ? clamp(egoForward * 2.8, 22, 45) / egoForward : null;
+  const blindSpot = sensed.blind_spots.right;
+  const zoneClear = rightZone.length === 0 && !blindSpot.occupied;
+  const passedCar = passTargetId ? objects.get(passTargetId) : null;
+  const bumperGap = o => Math.abs(o.forward_m) - half - (o.length_m ?? 4.5) / 2;
+  // Merge readiness is a fact for the model, not a steering command. Positive
+  // clearance must persist through the simulated lane change at current speeds.
+  const gapsStayClear = mergeSeconds !== null && cars.filter(o => o.lane === 'right').every(o => {
+    const v = o.speed_kmh / 3.6 * (o.direction === 'oncoming' ? -1 : 1);
+    const closing = o.forward_m >= 0 ? egoForward - v : v - egoForward;
+    return bumperGap(o) - Math.max(0, closing) * mergeSeconds >= 7;
+  });
+  const returnReady = laneStatus(ego) === 'centred in left lane' && zoneClear && blindSpot.covers_lane === 'right' &&
+    passedCar?.kind === 'car' && passedCar.direction === 'same' && passedCar.lane === 'right' &&
+    passedCar.forward_m < 0 && bumperGap(passedCar) >= 7 && gapsStayClear;
+  const right_lane_return = returningFromLeft ? {
+    return_ready: returnReady, zone_clear: zoneClear, bodies_in_zone: rightZone.map(o => o.id),
+    blind_spot_right_occupied: blindSpot.occupied,
+    seconds_to_complete_return_at_current_speed: mergeSeconds === null ? null : round(mergeSeconds),
+    next_car_ahead_in_right_lane: nextRightAhead ? {
+      id: nextRightAhead.id, gap_m: round(nextRightAhead.forward_m - half - 2.25), speed_kmh: nextRightAhead.speed_kmh
+    } : null
+  } : null;
   // Rear.
   const rearObj = sensed.radar.rear.right;
   const rear = rearObj && rearObj.kind === 'car' ? { id: rearObj.id, distance_m: rearObj.gap_m, speed_kmh: rearObj.speed_kmh, closing_speed_kmh: rearObj.closing_speed_kmh } : null;

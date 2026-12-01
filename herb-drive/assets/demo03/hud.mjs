@@ -73,7 +73,9 @@ export const hud = {
     $('maneuverConf').textContent = `${Math.round(a.maneuver.confidence * 100)}% confidence${applied.applied ? '' : ` · not applied (${applied.reason})`}`;
     for (const li of document.querySelectorAll('#maneuverProbs li')) {
       const p = a.maneuver.probabilities[li.dataset.m] || 0;
-      li.querySelector('i').style.width = `${Math.round(p * 100)}%`; li.querySelector('.pct').textContent = `${Math.round(p * 100)}%`;
+      const offered = !a.maneuver.eligible_choices || a.maneuver.eligible_choices.includes(li.dataset.m);
+      li.title = offered ? '' : 'Not offered in this driving phase';
+      li.querySelector('i').style.width = `${Math.round(p * 100)}%`; li.querySelector('.pct').textContent = offered ? `${Math.round(p * 100)}%` : '—';
       li.classList.toggle('chosen', li.dataset.m === decision.maneuver);
     }
     for (const el of document.querySelectorAll('.pace-vals span')) el.classList.toggle('on', Number(el.dataset.pace) === decision.pace);

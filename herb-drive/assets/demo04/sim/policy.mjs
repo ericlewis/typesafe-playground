@@ -7,3 +7,13 @@ export const MANEUVER_LABELS = {
 export function decisionFromAnswers(answers) {
   return { maneuver: answers.maneuver.choice, pace: Number(answers.pace.choice) };
 }
+
+export function passEntryAllowed(state) {
+  const {lead, overtake_estimate: pass} = state;
+  return state.ego.lane_status === 'centred in right lane' &&
+    lead?.status === 'moving' && lead.gap_class !== 'far' &&
+    !state.blind_spots.left.occupied && pass?.possible === true &&
+    ['moderate surplus', 'large surplus'].includes(pass.margin_class) &&
+    pass.centre_line_conflict === 'none' && pass.crossing_conflict === 'none' &&
+    pass.speed_sign_conflict === 'none';
+}

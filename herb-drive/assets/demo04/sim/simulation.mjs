@@ -6,6 +6,7 @@ import { createEgo, maneuverTargets, stepEgo, bodiesOverlap, MANEUVERS } from '.
 import { updateCars, updatePedestrians, onRoad } from './traffic.mjs';
 import { senseAll } from './sensors.mjs';
 import { SignMemory, CrossingMemory } from './memory.mjs';
+import { passEntryAllowed } from './policy.mjs';
 import { fuseSituation } from './fusion.mjs';
 
 export const SUBSTEP = 1 / 120;
@@ -36,9 +37,9 @@ export class Simulation {
     this._sensedTick = this.tick;
     return this._sensed;
   }
-  situation() {
+  situation(pace = this.ego.pace) {
     const sensed = this.refreshPerception();
-    return fuseSituation({ ego: this.ego, sensed, signs: this.signs, crossings: this.crossings, passTargetId: this.passTargetId, time: this.time, timing: this.timing, pace: this.ego.pace, peopleMemory: this.peopleMemory });
+    return fuseSituation({ ego: this.ego, sensed, signs: this.signs, crossings: this.crossings, passTargetId: this.passTargetId, time: this.time, timing: this.timing, pace, peopleMemory: this.peopleMemory });
   }
   snapshot() { const situation = this.situation(); return { tick: this.tick, time: this.time, situation, sensed: this._sensed }; }
   applyDecision({ maneuver, pace }, ageSeconds = 0) {
@@ -47,6 +48,14 @@ export class Simulation {
     if (!MANEUVERS.includes(maneuver)) return { applied: false, reason: 'unknown manoeuvre' };
     const paceNum = Number(pace);
     if (paceNum !== 30 && paceNum !== 50) return { applied: false, reason: 'unknown pace' };
+    if (this.ego.laneTarget === 'right' && maneuver === 'abort_overtake') {
+      return { applied: false, reason: 'no active pass to abort' };
+    }
+    if (maneuver === 'overtake' && this.ego.laneTarget === 'right' &&
+        !passEntryAllowed(this.situation(Math.min(paceNum, postedLimitAt(this.world, this.ego.z))))) {
+      // Re-check at execution; a delayed model answer can outlive the window.
+      return { applied: false, reason: 'no passing window' };
+    }
     this.metrics.decisions++;
     this.metrics.maneuverCounts[maneuver] = (this.metrics.maneuverCounts[maneuver] || 0) + 1;
     if (this.ego.maneuver !== maneuver) { this.metrics.maneuverChanges++; this.ego.maneuverSince = this.time; }
