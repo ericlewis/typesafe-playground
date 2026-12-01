@@ -338,12 +338,14 @@ export function SystemOneSpeedRace({
     rafRef.current = requestAnimationFrame(tick);
 
     const requestBody = preset.herbPayload;
-    const ctx = usageContext(readApiKey());
+    const ctx = usageContext();
     try {
+      const apiKey = readApiKey();
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
+        "Cache-Control": "no-store",
       };
-      if (ctx.apiKey) headers["x-typesafe-api-key"] = ctx.apiKey;
+      if (apiKey) headers["x-typesafe-api-key"] = apiKey;
       const res = await fetch(endpoint, {
         method: "POST",
         headers,
