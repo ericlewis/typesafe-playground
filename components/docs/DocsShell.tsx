@@ -10,7 +10,7 @@ const NAV_SECTIONS = [
   { id: "overview", label: "Overview & Quickstart", keywords: "quickstart system one zero output tokens curl python typescript" },
   { id: "api-reference", label: "API Reference", keywords: "v1/systemone explorer headers server-timing openapi status errors" },
   { id: "question-types", label: "Question Types", keywords: "noul choice score box span pii ner hallucination evidence utf16 unicode" },
-  { id: "adapters", label: "Adapters (router, span_*)", keywords: "adapter lora router pre-merged zero regression span_pii span_ner" },
+  { id: "adapters", label: "Adapters (router, span_*, guardrail_tool)", keywords: "adapter lora router guardrail_tool pre-merged zero regression span_pii span_ner" },
   { id: "multimodal", label: "Multimodal & Backticks", keywords: "assets image audio backticks multipart box_zoom danger-zone siglip2" },
   { id: "models-benchmarks", label: "Models & Benchmarks", keywords: "herb-150m herb-omni herb-240m-vl decision index di 0.3 router-signal-suite latency" },
   { id: "system-one-vs-extractors", label: "System One vs. 9B Extractors", keywords: "clairic-flash 9b 27b generative autoregressive latency vram cogs output tokens comparison foil" },
@@ -672,7 +672,7 @@ export function DocsShell() {
           {/* 4. Adapters */}
           <section id="adapters" className="docs-section">
             <div className="docs-section-header">
-              <h2>Adapters (<code>router</code>, <code>span_*</code>)</h2>
+              <h2>Adapters (<code>router</code>, <code>guardrail_tool</code>, <code>span_*</code>)</h2>
               <span className="docs-section-tag">Zero Regression · 0.000000</span>
             </div>
 
@@ -704,6 +704,17 @@ export function DocsShell() {
                   (<code>0.05..0.99</code>) and greedy NMS (<code>allow_overlap</code>).
                 </p>
               </div>
+            </div>
+
+            <div className="docs-card">
+              <h3><code>adapter: &quot;guardrail_tool&quot;</code> (3.96 ms Live L4 · Opt-In)</h3>
+              <p className="docs-prose">
+                Live opt-in 16.9 MB LoRA adapter (<code>capabilities.guardrail_tool: true</code>)
+                specialized for direct/indirect prompt-injection &amp; jailbreak defense and
+                <code>When2Call</code> / BFCL tool-selection precision at <strong>3.96 ms</strong>{" "}
+                live L4 latency (<code>4.48 ms</code> total), with exact <code>0.000000</code>{" "}
+                off-adapter diff on default <code>base</code> and <code>&quot;router&quot;</code> calls.
+              </p>
             </div>
           </section>
 
@@ -1110,8 +1121,8 @@ export function DocsShell() {
                 </thead>
                 <tbody>
                   <tr>
-                    <td><code>rust-sha-f28e9f0</code> (Wave 7 · Live)</td>
-                    <td>BF16 CUDA Graph enabled on L4 (<code>cuda_graph: true, native_fp8: false</code>): <code>router_1q</code> <strong>2.32 ms</strong> p50 (2.33 ms p95), <code>choice</code>/<code>score</code>/<code>noul</code> <strong>2.49–2.51 ms</strong>, <code>span_evidence</code> <strong>3.37 ms</strong>, <code>span_hallucination</code> <strong>3.59 ms</strong>, <code>span_ner</code> <strong>3.65 ms</strong>, <code>span_pii</code> <strong>3.72 ms</strong> (<code>0</code> NaNs, <code>0</code> output tokens).</td>
+                    <td><code>rust-sha-fc4b598</code> (Wave 7 + <code>guardrail_tool</code> · Live)</td>
+                    <td>BF16 CUDA Graph enabled on L4 (<code>cuda_graph: true, native_fp8: false</code>) + live opt-in <code>adapter: &quot;guardrail_tool&quot;</code> (<strong>3.96 ms</strong> L4, <code>0.000000</code> off-adapter diff on <code>base</code>/<code>router</code>): <code>router_1q</code> <strong>2.32 ms</strong> p50 (2.33 ms p95), <code>choice</code>/<code>score</code>/<code>noul</code> <strong>2.49–2.51 ms</strong>, <code>span_evidence</code> <strong>3.37 ms</strong>, <code>span_hallucination</code> <strong>3.59 ms</strong>, <code>span_ner</code> <strong>3.65 ms</strong>, <code>span_pii</code> <strong>3.72 ms</strong> (<code>0</code> NaNs, <code>0</code> output tokens).</td>
                   </tr>
                   <tr>
                     <td><code>ericlewis/herb-150m@2a4b4ee</code> (<code>span_evidence_v5</code> · Live)</td>

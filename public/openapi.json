@@ -44,7 +44,7 @@
           "Metadata"
         ],
         "summary": "Server health and capability discovery",
-        "description": "Returns runtime status, device/backend info, active model name, and loaded capabilities (`vision`, `audio`, `box`, `span`, `router`).",
+        "description": "Returns runtime status, device/backend info, active model name, acceleration flags (`cuda_graph`, `native_fp8`), and loaded capabilities (`vision`, `audio`, `box`, `span`, `router`, `guardrail_tool`).",
         "security": [],
         "responses": {
           "200": {
@@ -56,18 +56,21 @@
                 },
                 "examples": {
                   "herb150m": {
-                    "summary": "herb-150m with span and router adapters loaded",
+                    "summary": "herb-150m with Wave 7 CUDA Graph, span, router, and guardrail_tool adapters loaded",
                     "value": {
                       "status": "ok",
                       "device": "cuda:0",
                       "backend": "rust-candle",
                       "model": "herb-150m",
+                      "cuda_graph": true,
+                      "native_fp8": false,
                       "capabilities": {
                         "vision": false,
                         "audio": false,
                         "box": false,
                         "span": true,
-                        "router": true
+                        "router": true,
+                        "guardrail_tool": true
                       }
                     }
                   },
@@ -797,6 +800,10 @@
           "router": {
             "type": "boolean",
             "description": "Supports `\"adapter\": \"router\"` 10-signal routing LoRA (`router_lora`)."
+          },
+          "guardrail_tool": {
+            "type": "boolean",
+            "description": "Supports `\"adapter\": \"guardrail_tool\"` prompt-injection & tool-calling LoRA (`guardrail_tool_lora`)."
           }
         }
       },
@@ -835,6 +842,14 @@
           },
           "capabilities": {
             "$ref": "#/components/schemas/ModelCapabilities"
+          },
+          "cuda_graph": {
+            "type": "boolean",
+            "description": "Whether CUDA Graph capture (`HERB_CUDA_GRAPH=true`) is enabled on this server."
+          },
+          "native_fp8": {
+            "type": "boolean",
+            "description": "Whether native cuBLASLt FP8 E4M3FN GEMM (`HERB_NATIVE_FP8_GEMM=true`) is enabled on this server."
           }
         }
       },
@@ -1359,7 +1374,7 @@
               "null"
             ],
             "minLength": 1,
-            "description": "Optional top-level gated TaskLoRA adapter (e.g. `\"router\"`). Overridden by per-question `adapter`."
+            "description": "Optional top-level gated TaskLoRA adapter (e.g. `\"router\"`, `\"guardrail_tool\"`). Overridden by per-question `adapter`."
           },
           "state": {
             "$ref": "#/components/schemas/ContentValue"
