@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState, type CSSProperties } from "react";
+import { useCallback, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { Play, RotateCcw, Sparkles } from "lucide-react";
 import { readApiKey } from "../../lib/api-key";
 import {
@@ -357,7 +357,7 @@ function renderSpanDocument(
     .filter((s) => Number.isFinite(s.start) && Number.isFinite(s.end) && s.start >= 0 && s.end <= text.length && s.start < s.end)
     .sort((a, b) => a.start - b.start);
 
-  const nodes: React.ReactNode[] = [];
+  const nodes: ReactNode[] = [];
   let cursor = 0;
   sorted.forEach((s, idx) => {
     if (s.start < cursor) return;
@@ -636,7 +636,7 @@ export function LiveExplorer() {
             </span>
             <span className="docs-telemetry-chip is-lime">
               <Sparkles size={11} aria-hidden="true" />
-              input_tokens: {inputTokens ?? "—"} · 0 output_tokens
+              input_tokens: {inputTokens ?? "—"}
             </span>
           </div>
 
