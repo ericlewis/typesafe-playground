@@ -8,6 +8,7 @@ import {
   recordUsage,
   usageContext,
 } from "../../lib/logUsageEntry";
+import { useLiveModels } from "./useLiveModels";
 
 type ExplorerEndpoint = "/api/span" | "/api/omni";
 
@@ -418,6 +419,12 @@ export function LiveExplorer() {
     [presetId],
   );
   const [model, setModel] = useState<string>(preset.defaultModel);
+  const { models: liveModels } = useLiveModels();
+  const modelOptions = useMemo(() => {
+    const names = liveModels.map((m) => m.name);
+    return names.includes(model) ? names : [model, ...names];
+  }, [liveModels, model]);
+
   const [jsonText, setJsonText] = useState<string>(() =>
     JSON.stringify(PRESETS[0].payload, null, 2),
   );
@@ -596,10 +603,11 @@ export function LiveExplorer() {
             value={model}
             onChange={(e) => handleModelChange(e.target.value)}
           >
-            <option value="herb-150m">herb-150m</option>
-            <option value="herb-latest">herb-latest</option>
-            <option value="herb-omni">herb-omni</option>
-            <option value="herb-omni-340m">herb-omni-340m</option>
+            {modelOptions.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
           </select>
           <button
             type="button"

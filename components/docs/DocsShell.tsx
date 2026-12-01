@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowDownToLine, ArrowUpRight, Play, Search, Terminal, X } from "lucide-react";
 import { CodeBlock } from "./CodeBlock";
 import { LiveExplorer } from "./LiveExplorer";
+import { useLiveModels } from "./useLiveModels";
 
 const NAV_SECTIONS = [
   { id: "overview", label: "Overview & Quickstart", keywords: "quickstart system one zero output tokens curl python typescript" },
@@ -266,6 +267,7 @@ const data = await res.json(); // answers.damage_box -> { type: "box", box: { to
 export function DocsShell() {
   const [activeId, setActiveId] = useState<string>("overview");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const { models: liveModels, isLive: modelsLive } = useLiveModels();
 
   const filteredSections = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -712,7 +714,30 @@ export function DocsShell() {
           <section id="models-benchmarks" className="docs-section">
             <div className="docs-section-header">
               <h2>Models &amp; Benchmarks</h2>
-              <span className="docs-section-tag">Verified Receipts</span>
+              <span className="docs-section-tag">
+                {modelsLive ? "Live /v1/models · Verified" : "Verified Receipts"}
+              </span>
+            </div>
+
+            <div className="docs-table-wrap">
+              <table className="docs-table">
+                <thead>
+                  <tr>
+                    <th>Live Model ID (<code>GET /v1/models</code>)</th>
+                    <th>Release</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {liveModels.map((m) => (
+                    <tr key={m.name}>
+                      <td><code>{m.name}</code></td>
+                      <td><code>{m.release_date ?? "—"}</code></td>
+                      <td>{m.description ?? "Active System One deployment"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
 
             <div className="docs-table-wrap">
