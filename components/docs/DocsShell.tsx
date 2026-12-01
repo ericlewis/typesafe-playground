@@ -15,7 +15,7 @@ const NAV_SECTIONS = [
   { id: "models-benchmarks", label: "Models & Benchmarks", keywords: "herb-150m herb-omni herb-240m-vl decision index di 0.3 router-signal-suite latency" },
   { id: "system-one-vs-extractors", label: "System One vs. 9B Extractors", keywords: "clairic-flash 9b 27b generative autoregressive latency vram cogs output tokens comparison foil" },
   { id: "cookbooks", label: "Cookbooks", keywords: "recipes examples router guard pii hallucination bounding box clients herb_client" },
-  { id: "changelog", label: "Changelog", keywords: "releases track 1 track 2 wave 5 wave 6 rust-sha-cc2b598 rust-sha-19a35e6 rust-sha-ee42e21 v2.1.1 v1.1.4" },
+  { id: "changelog", label: "Changelog", keywords: "releases track 1 track 2 wave 5 wave 6 2a4b4ee span_evidence_v5 rust-sha-cc2b598 rust-sha-19a35e6 rust-sha-ee42e21 v2.1.1 v1.1.4" },
 ] as const;
 
 const QUICKSTART_TABS = [
@@ -621,11 +621,14 @@ export function DocsShell() {
             <div className="docs-card">
               <h3><code>span</code> Sub-Modes &amp; Unicode Offset Invariant</h3>
               <p className="docs-prose">
-                <code>span</code> supports four gated modes: <code>pii</code> (sensitive data redaction),{" "}
-                <code>ner</code> (named entities), <code>evidence</code> (grounded citations), and{" "}
-                <code>hallucination</code> (unsupported claims). Returned <code>[start, end)</code> indices
-                are 0-based half-open Unicode scalar offsets against raw unescaped <code>state[target]</code>,
-                satisfying <code>target_text[start:end] === span.text</code> verbatim.
+                <code>span</code> supports four live-certified sub-4 ms modes (<code>3.51–3.92 ms</code> L4):{" "}
+                <code>pii</code> (<code>1.000</code> F1, sensitive data redaction),{" "}
+                <code>evidence</code> (<code>0.912</code> Exact F1 / <code>1.000</code> AUROC, grounded citations),{" "}
+                <code>ner</code> (<code>0.867</code> F1, named entities), and{" "}
+                <code>hallucination</code> (<code>0.784</code> F1, unsupported claims). Returned{" "}
+                <code>[start, end)</code> indices are 0-based half-open Unicode scalar offsets against
+                raw unescaped <code>state[target]</code>, satisfying{" "}
+                <code>target_text[start:end] === span.text</code> verbatim.
               </p>
             </div>
           </section>
@@ -658,9 +661,11 @@ export function DocsShell() {
                 <h3><code>span_ner</code> · <code>span_pii</code> · <code>span_evidence</code> · <code>span_hallucination</code></h3>
                 <p className="docs-prose">
                   Automatically activated when you set <code>mode</code> on a <code>type: &quot;span&quot;</code>{" "}
-                  question (or explicitly via <code>adapter</code>). Combines calibrated{" "}
-                  <code>present_prob</code> abstention with <code>threshold</code> (`0.05..0.99`) and
-                  greedy NMS (<code>allow_overlap</code>).
+                  question (or explicitly via <code>adapter</code>) with <code>4/4</code> live-certified
+                  sub-4 ms L4 latency (<code>3.51–3.92 ms</code>: <code>pii 1.000</code>,{" "}
+                  <code>evidence 0.912</code>, <code>ner 0.867</code>, <code>hallucination 0.784</code>).
+                  Combines calibrated <code>present_prob</code> abstention with <code>threshold</code>{" "}
+                  (<code>0.05..0.99</code>) and greedy NMS (<code>allow_overlap</code>).
                 </p>
               </div>
             </div>
@@ -1037,6 +1042,10 @@ export function DocsShell() {
                   </tr>
                 </thead>
                 <tbody>
+                  <tr>
+                    <td><code>ericlewis/herb-150m@2a4b4ee</code> (<code>span_evidence_v5</code> · Live)</td>
+                    <td>All 4 <code>span</code> modes now certified &amp; live sub-4 ms on L4: <code>pii</code> <strong>1.0000</strong> F1, <strong><code>evidence</code> 0.9123 Exact F1</strong> (<strong>1.0000</strong> AUROC, <strong>0.00%</strong> absent FP, <strong>3.51 ms</strong> L4), <code>ner</code> <strong>0.8667</strong> F1, <code>hallucination</code> <strong>0.7838</strong> F1; <code>0.00000000</code> base diff.</td>
+                  </tr>
                   <tr>
                     <td><code>rust-sha-cc2b598</code> (Wave 6a+6b · Live)</td>
                     <td>Vectorized 9-tap <code>SepConv2dBlock</code> + fused SigLIP2 QKV/KV + GPU-thread <code>MediaContextCache</code> LRU + <code>rank_gate []|[1]</code>: live L4 <code>herb-omni</code> 1-Q <code>box</code> <strong>5.98 ms</strong> p50 (<strong>3.64×</strong> faster), 4-Q <code>box</code> <strong>11.97 ms</strong> (<strong>7.02×</strong> vs Wave 2), <code>img_qa</code> <strong>7.22 ms</strong> (<strong>49.9×</strong> vs 9B), cold miss <strong>15.11 ms</strong>.</td>

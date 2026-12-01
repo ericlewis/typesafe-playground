@@ -179,7 +179,7 @@ const PRESETS: ExplorerPreset[] = [
   },
   {
     id: "span-hallucination",
-    label: "Hallucination & Evidence",
+    label: "Hallucination & Evidence (<4ms)",
     endpoint: "/api/span",
     defaultModel: "herb-150m",
     payload: {
@@ -240,7 +240,7 @@ const PRESETS: ExplorerPreset[] = [
         },
       },
       usage: { input_tokens: 126 },
-      _serverTiming: "parse;dur=0.02, queue;dur=0.06, infer;dur=3.79, total;dur=4.12",
+      _serverTiming: "parse;dur=0.02, queue;dur=0.06, infer;dur=3.51, total;dur=3.69",
     },
   },
   {
