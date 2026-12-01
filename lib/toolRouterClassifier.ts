@@ -20,7 +20,7 @@ export async function classifyWorkflowWithJev(
   );
   const raw: any = await transport(
     {
-      model: "jev-latest",
+      model: "herb-latest",
       state: {
         request,
         currentNode: { id: currentNode.id, label: currentNode.label },
@@ -44,7 +44,7 @@ export async function classifyWorkflowWithJev(
   );
   const a = raw?.answers?.next_node;
   if (a?.type !== "choice" || !candidates.some((n) => n.id === a.choice))
-    throw Error("Jev selected a node outside the provided candidate set.");
+    throw Error("Herb selected a node outside the provided candidate set.");
   const score = (v: unknown) =>
     typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1 ? v : null;
   return {

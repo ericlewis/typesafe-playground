@@ -87,7 +87,7 @@ for (const [puzzle, scramble, move] of [
     );
     await expect.poll(colors).toEqual(solvedColors);
     expect(requests).toHaveLength(1);
-    expect(requests[0].model).toBe("jev-latest");
+    expect(requests[0].model).toBe("herb-latest");
     expect(requests[0].state.outcomes[move].solved).toBe(true);
     expect(requests[0].state.piece_state).toBeTruthy();
     expect(requests[0].state.solution).toBeUndefined();

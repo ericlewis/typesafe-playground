@@ -134,12 +134,12 @@ export function readChoice(
       ? (answers as Record<string, unknown>)[head]
       : undefined;
   if (!answer || typeof answer !== "object" || Array.isArray(answer))
-    throw Error(`Jev returned no answer for question "${head}".`);
+    throw Error(`Herb returned no answer for question "${head}".`);
   const a = answer as Record<string, unknown>;
   if (a.type !== "choice")
-    throw Error(`Jev answer for "${head}" is not a choice.`);
+    throw Error(`Herb answer for "${head}" is not a choice.`);
   if (typeof a.choice !== "string" || !ids.includes(a.choice))
-    throw Error(`Jev chose an option outside the closed set for "${head}".`);
+    throw Error(`Herb chose an option outside the closed set for "${head}".`);
   const probabilities: Record<string, number> = {};
   if (a.probabilities && typeof a.probabilities === "object")
     for (const [id, p] of Object.entries(
@@ -177,8 +177,8 @@ function abortMessage(signal: AbortSignal, timeoutMs: number) {
     typeof reason === "object" &&
     "name" in reason &&
     reason.name === "TimeoutError"
-    ? `Jev request timed out after ${timeoutMs} ms.`
-    : "Jev request was cancelled.";
+    ? `Herb request timed out after ${timeoutMs} ms.`
+    : "Herb request was cancelled.";
 }
 
 /** Calls the transport under a cancel/timeout signal; a transport that ignores the signal still rejects on time. */
@@ -194,7 +194,7 @@ export async function callTransport(
     () =>
       timeout.abort(
         new DOMException(
-          `Jev request timed out after ${timeoutMs} ms.`,
+          `Herb request timed out after ${timeoutMs} ms.`,
           "TimeoutError",
         ),
       ),
@@ -336,7 +336,7 @@ export async function routeTask(
     return failure(
       error instanceof Error && error.message
         ? error.message
-        : "Jev request failed.",
+        : "Herb request failed.",
       path,
       stageCategory,
       requests,

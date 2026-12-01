@@ -69,7 +69,7 @@ export async function classifyActionWithJev(
   const started = performance.now();
   const raw: any = await (options.transport ?? runJev)(
     {
-      model: "jev-latest",
+      model: "herb-latest",
       state: { task: "choose_one_reactive_game_action", frames },
       questions,
     },

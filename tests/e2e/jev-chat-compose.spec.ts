@@ -75,9 +75,9 @@ test("built-in help and repetition recovery work in live mode despite uncertain 
     await page.getByLabel("Message Herb").fill(text);
     await page.getByLabel("Message Herb").press("Enter");
   };
-  await send("Explain how Jev works");
+  await send("Explain how Herb works");
   const latest = () => page.locator(".jc-assistant").last();
-  await expect(latest()).toContainText("Jev evaluates typed questions");
+  await expect(latest()).toContainText("Herb evaluates typed questions");
   await expect(latest().locator(".jc-message-author")).toContainText(
     "Scripted help · live mode",
   );
@@ -89,11 +89,11 @@ test("built-in help and repetition recovery work in live mode despite uncertain 
   await expect(latest()).not.toContainText("I’m not sure which task you mean");
   await page
     .locator(".jc-followups")
-    .getByRole("button", { name: "Explain how Jev works", exact: true })
+    .getByRole("button", { name: "Explain how Herb works", exact: true })
     .click();
   await page.getByLabel("Message Herb").press("Enter");
   await expect(page.locator(".jc-assistant")).toHaveCount(4);
-  await expect(latest()).toContainText("Jev evaluates typed questions");
+  await expect(latest()).toContainText("Herb evaluates typed questions");
   expect(calls).toBe(1);
   await page.reload();
   await expect(page.locator(".jc-assistant")).toHaveCount(4);

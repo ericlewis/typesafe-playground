@@ -134,7 +134,7 @@ export function MicroDuckStage({
       <header className="microduck-stage-header">
         <div>
           <span className="microduck-kicker">
-            JEV ROBOTICS / LIVE SIMULATION
+            HERB ROBOTICS / LIVE SIMULATION
           </span>
           <h2>
             MicroDuck<span> / arena</span>

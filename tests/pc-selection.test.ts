@@ -96,6 +96,6 @@ test("billing refusal retains evidence and produces a local observed-price basel
   assert.equal(build.totalCents, 160000);
   assert.equal(exchanges[0].providerUsage?.status, 402);
   assert.equal(exchanges[0].response, null);
-  assert.match(build.warnings.join(" "), /Jev.*402/);
+  assert.match(build.warnings.join(" "), /Herb.*402/);
   assert.ok(build.parts.every((p) => candidates.some((c) => c.id === p.id)));
 });

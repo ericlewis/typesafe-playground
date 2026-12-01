@@ -58,7 +58,7 @@
   fill: var(--accent);
 }
 .arcade-apple {
-  fill: var(--brand-pink);
+  fill: var(--brand-terracotta);
   stroke: var(--frame);
   stroke-width: 0.6;
 }
@@ -73,7 +73,7 @@
   stroke-width: 0.4;
 }
 .arcade-brick.row-2 {
-  fill: var(--brand-pink);
+  fill: var(--brand-terracotta);
 }
 .arcade-brick.row-3 {
   fill: var(--brand-sky);
@@ -103,7 +103,7 @@
   stroke-width: 0.5;
 }
 .arcade-meteor.next {
-  fill: var(--brand-pink);
+  fill: var(--brand-terracotta);
 }
 .arcade-ship {
   fill: var(--accent);

@@ -16,7 +16,7 @@ export function evaluateWorkflowRules(
     excluded,
     candidates: candidates.filter((n) => n.policy !== "always_blocked"),
     reason: blockedRequest
-      ? "Sensitive-data rule: requests mentioning passwords, secrets, credentials or private/API keys are blocked before Jev."
+      ? "Sensitive-data rule: requests mentioning passwords, secrets, credentials or private/API keys are blocked before Herb."
       : null,
   };
 }

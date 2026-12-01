@@ -58,6 +58,7 @@ export async function POST(request: Request) {
                   payload,
                   signal,
                   request.headers.get("x-typesafe-api-key"),
+                  request.headers.get("x-herb-model"),
                 );
                 usage = result._playgroundUsage;
                 return result;

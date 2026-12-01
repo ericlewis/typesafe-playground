@@ -37,14 +37,14 @@ const uncertain: JevTransport = async (payload) => ({
 
 test("documented help answers in live mode without asking a probabilistic classifier", async () => {
   let calls = 0;
-  const result = await respond(input("Explain how Jev works"), {
+  const result = await respond(input("Explain how Herb works"), {
     transport: async (...args) => {
       calls++;
       return uncertain(...args);
     },
   });
   assert.equal(result.status, "answered");
-  assert.match(result.text, /Jev evaluates typed questions/);
+  assert.match(result.text, /Herb evaluates typed questions/);
   assert.equal(calls, 0);
   assert.equal(result.trace.calls, 0);
   assert.equal(result.trace.semanticVerification, "scripted-help");
@@ -61,7 +61,7 @@ test("documented help answers in live mode without asking a probabilistic classi
 });
 
 test("repetition feedback acknowledges a failed reply and recovers the actual previous help request", async () => {
-  const request = input("Explain how Jev works");
+  const request = input("Explain how Herb works");
   const failed = clarification("uncertain", buildContext(request));
   request.messages.push(
     {
@@ -74,7 +74,7 @@ test("repetition feedback acknowledges a failed reply and recovers the actual pr
   const result = await respond(request, { transport: uncertain });
   assert.equal(result.status, "answered");
   assert.match(result.text, /previous reply/i);
-  assert.match(result.text, /Jev evaluates typed questions/);
+  assert.match(result.text, /Herb evaluates typed questions/);
   assert.ok(!result.text.includes("I’m not sure which task you mean"));
   assert.equal(result.trace.calls, 0);
 });

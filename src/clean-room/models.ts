@@ -52,7 +52,7 @@ export class AuditModels {
     // UTF-8 bytes are a conservative upper bound, not a characters/4 estimate.
     if (Buffer.byteLength(JSON.stringify(input)) > 30000)
       throw Error(
-        "Jev context exceeds conservative 30K-byte budget for the 32K-token context.",
+        "Herb context exceeds conservative 30K-byte budget for the 32K-token context.",
       );
     this.limit();
     const entry: Entry = {
@@ -85,7 +85,7 @@ export class AuditModels {
           answer?.type !== "choice" ||
           !Object.hasOwn(q.criteria, answer.choice)
         )
-          throw Error(`Invalid Jev choice for ${id}.`);
+          throw Error(`Invalid Herb choice for ${id}.`);
         const confidence =
           answer.probabilities?.[answer.choice] ?? answer.confidence;
         if (
@@ -95,7 +95,7 @@ export class AuditModels {
           confidence > 1
         )
           throw Error(
-            `Uncertain Jev choice for ${id}; manual review required.`,
+            `Uncertain Herb choice for ${id}; manual review required.`,
           );
         choices[id] = answer.choice;
       }

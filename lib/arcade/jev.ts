@@ -37,11 +37,11 @@ export function forcedAction(
 export function buildArcadePayload(
   game: AnyArcadeGame,
   state: unknown,
-  model = "jev-latest",
+  model = "herb-latest",
 ) {
   const legal = game.legal(state);
   if (legal.length < 2)
-    throw Error("A Jev decision needs at least two legal actions.");
+    throw Error("A Herb decision needs at least two legal actions.");
   const criteria: Record<string, string> = {};
   for (const action of legal) criteria[action] = game.criteria[action];
   const outcomes = game.outcomes(state);

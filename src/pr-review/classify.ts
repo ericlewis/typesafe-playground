@@ -35,7 +35,7 @@ function decision(raw: unknown, candidates: Record<string, string>): Decision {
     !Object.hasOwn(candidates, raw.choice)
   )
     throw Error(
-      "Jev returned an invalid closed-set answer. Human review required.",
+      "Herb returned an invalid closed-set answer. Human review required.",
     );
   const confidence = probability(raw.confidence);
   const p = object(raw.probabilities)
@@ -107,7 +107,7 @@ export async function classifyHunkWithJev(
   };
   const response = await transport(payload, signal);
   if (!object(response) || !object(response.answers))
-    throw Error("Jev returned no classification answers.");
+    throw Error("Herb returned no classification answers.");
   const answers = response.answers;
   return {
     hunk,

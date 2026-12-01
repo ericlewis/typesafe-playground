@@ -130,7 +130,7 @@ test("asks only for a closed outcome and one piece of evidence", () => {
     evidence.slice(1),
     candidates.map((c) => c.id),
   );
-  assert.equal(payload.model, "jev-latest");
+  assert.equal(payload.model, "herb-latest");
 });
 test("refuses to build a request with nothing to check against", () => {
   assert.throws(

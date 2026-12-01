@@ -51,7 +51,7 @@ export function buildMovePayload(
   };
   return {
     payload: {
-      model: model.trim() || "jev-latest",
+      model: model.trim() || "herb-latest",
       state: summary,
       questions: { move },
     },

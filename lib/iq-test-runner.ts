@@ -72,7 +72,7 @@ export async function runIqTest({
           signal.aborted ? "cancelled" : "failed",
           signal.aborted
             ? "Request cancelled; no answer was scored."
-            : "Jev request failed. Check the API key and Usage panel, then start a new run.",
+            : "Herb request failed. Check the API key and Usage panel, then start a new run.",
         );
       }
       result.latencyMs = Math.round(performance.now() - started);

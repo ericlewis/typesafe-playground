@@ -2833,7 +2833,7 @@ select {
   background: color-mix(in srgb, #36a578 13%, transparent);
 }
 .diff-removed {
-  background: color-mix(in srgb, #d75d70 13%, transparent);
+  background: color-mix(in srgb, var(--error) 13%, transparent);
 }
 .diff-header {
   color: var(--accent);

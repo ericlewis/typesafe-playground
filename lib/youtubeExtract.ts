@@ -142,7 +142,7 @@ export function scoringPayload(
   chunks: Chunk[],
 ): RunPayload {
   return {
-    model: "jev-latest",
+    model: "herb-latest",
     state: {
       video_title: title,
       transcript: chunks.map((c) => c.text).join(" "),

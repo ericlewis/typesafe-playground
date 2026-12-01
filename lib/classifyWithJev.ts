@@ -46,7 +46,7 @@ export async function classifyWithJev(
   transport: JevTransport = runJev,
   signal?: AbortSignal,
 ): Promise<GovernanceDecision> {
-  if (a.checks.blocked) throw Error("Hard-blocked input is not sent to Jev.");
+  if (a.checks.blocked) throw Error("Hard-blocked input is not sent to Herb.");
   const hunk = a.pr.files
     .flatMap((f) => f.hunks)
     .find((h) => h.id === unit.hunkId);
@@ -68,7 +68,7 @@ export async function classifyWithJev(
   };
   const raw = (await transport(
     {
-      model: "jev-latest",
+      model: "herb-latest",
       state: {
         pr: { title: a.pr.title, description: a.pr.description },
         target: unit,
@@ -115,7 +115,7 @@ export async function classifyWithJev(
     answer.type !== "choice" ||
     !REVIEW_OUTCOMES.includes(answer.choice as any)
   )
-    throw Error("Jev returned an invalid governance outcome.");
+    throw Error("Herb returned an invalid governance outcome.");
   const score = (x: unknown): number | null =>
     typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= 1 ? x : null;
   return {

@@ -418,7 +418,7 @@ const measurement = z.number().finite().nonnegative().nullable();
 const requestSchema = z.strictObject({
   index: z.number().int().min(1).max(20),
   status: z.enum(["pending", "completed", "failed", "interrupted"]),
-  requestedModel: z.literal("jev-latest"),
+  requestedModel: z.enum(["herb-latest", "jev-latest"]),
   returnedModel: name.nullable(),
   payloadHash: hash,
   inputTokens: z

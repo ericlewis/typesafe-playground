@@ -264,7 +264,7 @@ export function buildNativeRequest(
   });
   return {
     payload: {
-      model: model.trim() || "jev-latest",
+      model: model.trim() || "herb-latest",
       state: { goal, update: delta, last_results: lastResults.slice(-4) },
       questions,
     },

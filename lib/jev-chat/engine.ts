@@ -184,7 +184,7 @@ export function analysisPayload(context: Context): RunPayload {
         };
   }
   const payload: RunPayload = {
-    model: "jev-latest",
+    model: "herb-latest",
     state: context.state,
     questions,
   };
@@ -210,7 +210,7 @@ export function analysisPayload(context: Context): RunPayload {
 }
 function answers(raw: unknown): Record<string, unknown> {
   if (!record(raw) || !record(raw.answers))
-    throw Error("Jev returned incomplete answers. No response was composed.");
+    throw Error("Herb returned incomplete answers. No response was composed.");
   return raw.answers;
 }
 function readChoice(
@@ -224,17 +224,17 @@ function readChoice(
     !allowed.includes(raw.choice)
   )
     throw Error(
-      "Jev returned an invalid or incomplete choice. No response was composed.",
+      "Herb returned an invalid or incomplete choice. No response was composed.",
     );
   if (raw.confidence != null && !unit(raw.confidence))
-    throw Error("Jev returned invalid confidence.");
+    throw Error("Herb returned invalid confidence.");
   let probability: number | null = null;
   if (raw.probabilities !== undefined) {
     if (!record(raw.probabilities) || !unit(raw.probabilities[raw.choice]))
-      throw Error("Jev returned incomplete probabilities.");
+      throw Error("Herb returned incomplete probabilities.");
     const entries = Object.entries(raw.probabilities);
     if (entries.some(([id, p]) => !allowed.includes(id) || !unit(p)))
-      throw Error("Jev returned invalid probabilities.");
+      throw Error("Herb returned invalid probabilities.");
     probability = raw.probabilities[raw.choice] as number;
   }
   return {
@@ -247,7 +247,7 @@ function readChoice(
 }
 function readNoul(raw: unknown): number {
   if (!record(raw) || raw.type !== "noul" || !unit(raw.noul))
-    throw Error("Jev returned an incomplete evidence judgment.");
+    throw Error("Herb returned an incomplete evidence judgment.");
   return raw.noul;
 }
 const usable = (s: Signal) =>
@@ -494,7 +494,7 @@ export function evaluationPayload(context: Context, plans: Plan[]): RunPayload {
         };
   }
   return {
-    model: "jev-latest",
+    model: "herb-latest",
     state: {
       ...state,
       candidates: plans.map((p) => ({
@@ -571,11 +571,11 @@ export async function respond(
   const request = async (payload: RunPayload) => {
     check();
     validatePayload(payload);
-    if (!dependencies.transport) throw Error("Live Jev transport is required.");
-    if (calls >= 2) throw Error("Jev call budget exhausted.");
+    if (!dependencies.transport) throw Error("Live Herb transport is required.");
+    if (calls >= 2) throw Error("Herb call budget exhausted.");
     if (JSON.stringify(payload).length > 100000)
       throw Error(
-        "Jev context exceeds the response engine budget. No source was silently truncated.",
+        "Herb context exceeds the response engine budget. No source was silently truncated.",
       );
     calls++;
     const raw = await requestBeforeDeadline(
@@ -625,7 +625,7 @@ export async function respond(
           : "Matching documented chat help"
       : input.mode === "demo"
         ? "Applying local demo rules"
-        : "Jev is interpreting the question",
+        : "Herb is interpreting the question",
   );
   const payload = analysisPayload(context);
   const analysis: Analysis = localPlan
@@ -647,10 +647,10 @@ export async function respond(
   if (localPlan) {
     plans = [localPlan];
     reason = hometown
-      ? "A direct Houston–Dallas rivalry question matched the authored hometown preference. No Jev inference, factual ranking, or model confidence was used."
+      ? "A direct Houston–Dallas rivalry question matched the authored hometown preference. No Herb inference, factual ranking, or model confidence was used."
       : knowledge
-        ? "A complete state-capital question matched the built-in reference table. No Jev inference or model confidence was used."
-        : "A complete documented help or conversation-recovery command matched a scripted route. No Jev inference or model confidence was used.";
+        ? "A complete state-capital question matched the built-in reference table. No Herb inference or model confidence was used."
+        : "A complete documented help or conversation-recovery command matched a scripted route. No Herb inference or model confidence was used.";
   } else if (input.mode === "live" && !usable(analysis.signal)) {
     plans = [clarification("uncertain", context)];
     reason =
@@ -683,7 +683,7 @@ export async function respond(
     if (plans.length < count)
       reason +=
         " Fewer alternative renderings were offered to fit the request budget.";
-    emit("evaluate", "Jev is checking complete responses");
+    emit("evaluate", "Herb is checking complete responses");
     const a = answers(await request(evaluationPayload(context, plans)));
     if (isFiction(plans)) {
       const acceptable = selectFictionPlan(plans, a);

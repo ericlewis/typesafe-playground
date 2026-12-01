@@ -39,9 +39,9 @@ export function GameViewport({
       onBlur={onBlur}
     >
       <div className="doom-screen-top">
-        <span>JEV / SECTOR 01</span>
+        <span>HERB / SECTOR 01</span>
         <span>
-          {active ? "LIVE" : "PAUSED"} · {mode.toUpperCase()}
+          {active ? "LIVE" : "PAUSED"} · {mode === "jev" ? "HERB" : mode.toUpperCase()}
         </span>
       </div>
       <DoomScene game={game} active={active} mode={mode} onAction={onAction} />
@@ -62,7 +62,7 @@ export function GameViewport({
           >
             <div className="doom-pilot-heading">
               <span className={active ? "pilot-light active" : "pilot-light"} />
-              <strong>JEV PILOT</strong>
+              <strong>HERB PILOT</strong>
               <span>
                 {active ? (pending ? "DECIDING" : "EXECUTING") : "STANDBY"}
               </span>

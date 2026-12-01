@@ -36,7 +36,7 @@ export function evaluateHardRules(
     add(
       "secrets",
       "block",
-      "Secrets, credential, or environment files were touched. Jev is not called for this PR.",
+      "Secrets, credential, or environment files were touched. Herb is not called for this PR.",
       impact.secretsTouched,
     );
   if (impact.protectedPathsTouched.length)

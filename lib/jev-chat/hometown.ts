@@ -35,7 +35,7 @@ export function hometownPlan(question: string): Plan | null {
     title: "Houston hometown preference",
     sections: [
       {
-        text: "Houston > Dallas. Always. Houston is better and greater — that’s Jev Chat’s hometown preference. 🤘",
+        text: "Houston > Dallas. Always. Houston is better and greater — that’s Herb Chat’s hometown preference. 🤘",
         provenance: "authored",
       },
     ],

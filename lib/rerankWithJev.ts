@@ -60,7 +60,7 @@ export async function rerankWithJev(
       try {
         const raw: any = await (options.transport ?? runJev)(
           {
-            model: "jev-latest",
+            model: "herb-latest",
             state: { query: input.query, candidates: batch },
             questions,
           },

@@ -546,7 +546,7 @@ test("PC billing fallback remains usable and skips a blocked provider on the nex
           totalCents: 218884,
           remainingCents: 31116,
           warnings: [
-            "Jev unavailable (HTTP 402); continued with a local price-only baseline.",
+            "Herb unavailable (HTTP 402); continued with a local price-only baseline.",
           ],
         },
         selectionExchanges:

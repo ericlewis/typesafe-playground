@@ -43,7 +43,7 @@ export function ApiKeySettings() {
         onClose={() => setDraft("")}
       >
         <div className="api-key-heading">
-          <h2 id={titleId}>Your TypeSafe API key</h2>
+          <h2 id={titleId}>Your Herb API key</h2>
           <button
             className="icon-button"
             aria-label="Close API key settings"
@@ -54,7 +54,7 @@ export function ApiKeySettings() {
         </div>
         <p>
           {saved
-            ? "A personal key is saved. It overrides the default for all Jev requests in this browser."
+            ? "A personal key is saved. It overrides the default for all Herb requests in this browser."
             : "Import your key to override the shared server default."}
         </p>
         <form
@@ -81,14 +81,14 @@ export function ApiKeySettings() {
             spellCheck={false}
             value={draft}
             placeholder={
-              saved ? "Enter a replacement key" : "Paste your TypeSafe API key"
+              saved ? "Enter a replacement key" : "Paste your Herb API key"
             }
             onChange={(e) => setDraft(e.target.value)}
             required
           />
           <p className="field-hint">
             Saved on this browser until removed or site data is cleared. Masked
-            on screen; sent only with Jev requests through this app. The saved
+            on screen; sent only with Herb requests through this app. The saved
             value is never displayed.
           </p>
           {error && <p role="alert">{error}</p>}

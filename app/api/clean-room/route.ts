@@ -1,12 +1,6 @@
 import { z } from "zod";
 import { readBoundedBody } from "../../../lib/api";
 import { requireRebuildOrigin } from "../../../src/clean-room/same-origin";
-import {
-  artifact,
-  getDemoJob,
-  publicJob,
-  startDemoJob,
-} from "../../../src/clean-room/jobs";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const startSchema = z.object({
@@ -22,6 +16,7 @@ const startSchema = z.object({
 export async function POST(request: Request) {
   try {
     requireRebuildOrigin(request);
+    const { startDemoJob } = await import("../../../src/clean-room/jobs");
     const input = startSchema.parse(
       JSON.parse(await readBoundedBody(request.body, 2048)),
     );
@@ -41,6 +36,9 @@ export async function POST(request: Request) {
 export async function GET(request: Request) {
   try {
     requireRebuildOrigin(request);
+    const { artifact, getDemoJob, publicJob } = await import(
+      "../../../src/clean-room/jobs"
+    );
     const params = new URL(request.url).searchParams;
     const id = params.get("id") || "";
     if (params.has("artifact")) {
@@ -66,6 +64,9 @@ export async function GET(request: Request) {
 export async function DELETE(request: Request) {
   try {
     requireRebuildOrigin(request);
+    const { getDemoJob, publicJob } = await import(
+      "../../../src/clean-room/jobs"
+    );
     const job = getDemoJob(new URL(request.url).searchParams.get("id") || "");
     if (job.status === "running")
       throw Error("Wait for verification to finish before closing this run.");

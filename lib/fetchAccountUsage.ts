@@ -7,6 +7,6 @@ export async function fetchAccountUsage(): Promise<AccountUsage> {
     available: false,
     plan: null,
     reason:
-      "Account quota unavailable: TypeSafe does not document a public usage endpoint. Session usage only, not account-wide.",
+      "Account quota unavailable: Herb does not document a public usage endpoint. Session usage only, not account-wide.",
   };
 }

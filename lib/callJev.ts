@@ -98,7 +98,7 @@ export function buildDecisionPayload(
   }
   return {
     payload: {
-      model: model.trim() || "jev-latest",
+      model: model.trim() || "herb-latest",
       state: {
         page: { url: page.url, title: page.title, text: page.text },
         element_table: formatElementTable(page.elements),
@@ -165,7 +165,7 @@ export function resolveDecision(
   const op = pick(response, "operation", operationIds);
   if (!op.choice || !isOperation(op.choice))
     throw Error(
-      "Invalid TypeSafe response: no operation chosen; nothing executed.",
+      "Invalid Herb response: no operation chosen; nothing executed.",
     );
   const operation: Operation = op.choice;
   const base = {
@@ -195,7 +195,7 @@ export function resolveDecision(
     const head = pick(response, targetHeads[targetOp], Object.keys(targets));
     if (!head.choice)
       throw Error(
-        `Invalid TypeSafe response: ${operation} chosen without a valid target; nothing executed.`,
+        `Invalid Herb response: ${operation} chosen without a valid target; nothing executed.`,
       );
     return {
       ...base,

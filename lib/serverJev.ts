@@ -62,6 +62,8 @@ const ALLOWED_HERB_HEADER_MODELS = new Set([
   "herb-omni",
   "herb-omni-340m",
   "herb-omni-latest",
+  "herb-240m-vl",
+  "herb-380m",
 ]);
 
 /** Maps default `jev-*` / `herb-latest` identifiers using `X-Herb-Model` or `TYPESAFE_MODEL`. */
@@ -73,7 +75,9 @@ export function resolveUpstreamModel(
   if (
     cleanHeader &&
     ALLOWED_HERB_HEADER_MODELS.has(cleanHeader) &&
-    (/^(?:jev|herb)-latest$/i.test(requestedModel) || !requestedModel.trim())
+    (/^(?:jev|herb)-latest$/i.test(requestedModel) ||
+      /^jev-/i.test(requestedModel) ||
+      !requestedModel.trim())
   )
     return cleanHeader;
   const configured = process.env.TYPESAFE_MODEL?.trim();

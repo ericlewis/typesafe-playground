@@ -255,7 +255,7 @@ test("one tick asks one closed question over all seven actions", () => {
     "",
   );
   const clean = validatePayload(payload);
-  assert.equal(clean.model, "jev-latest");
+  assert.equal(clean.model, "herb-latest");
   assert.deepEqual(Object.keys(clean.questions), ["action"]);
   assert.equal(clean.questions.action.type, "choice");
   assert.deepEqual(

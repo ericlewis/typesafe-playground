@@ -38,7 +38,20 @@ export function CleanRoomLab() {
   const [selected, setSelected] = useState<DemoId>("catalog"),
     [job, setJob] = useState<DemoJob | null>(null),
     [error, setError] = useState(""),
-    [starting, setStarting] = useState(false);
+    [starting, setStarting] = useState(false),
+    [localBrowserDisabled, setLocalBrowserDisabled] = useState(false);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/health")
+      .then((r) => r.json())
+      .then((d) => {
+        if (active && d?.localBrowserDisabled) setLocalBrowserDisabled(true);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   const report = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!job?.report) return;
@@ -143,14 +156,18 @@ export function CleanRoomLab() {
             <summary>Inspect the target and interaction scenario</summary>
             <pre>{JSON.stringify(demoConfigs[selected], null, 2)}</pre>
           </details>
-          <button className="button primary" disabled={!!busy} onClick={run}>
+          <button
+            className="button primary"
+            disabled={!!busy || localBrowserDisabled}
+            onClick={run}
+          >
             <Play size={16} />
             {busy ? "Rebuilding…" : "Run local demo"}
           </button>
           <p className="cr-note">
-            Needs Chromium on the server running this app. For a custom target
-            or live Herb, use <code>pnpm clean-room</code>. Instructions are in{" "}
-            <code>docs/clean-room/README.md</code>.
+            {localBrowserDisabled
+              ? "Clean-room live Chromium capture is disabled in this hosted Herb container. Clone the repo and run `pnpm clean-room` locally to execute Playwright rebuild verification."
+              : <>Needs Chromium on the server running this app. For a custom target or live Herb, use <code>pnpm clean-room</code>. Instructions are in <code>docs/clean-room/README.md</code>.</>}
           </p>
         </div>
         <div className="cr-progress">
@@ -202,7 +219,7 @@ export function CleanRoomLab() {
             <div>
               <div className="eyebrow">
                 {job.demo.toUpperCase()} ·{" "}
-                {job.mode === "mock" ? "SIMULATED JEV" : "LIVE JEV"}
+                {job.mode === "mock" ? "SIMULATED HERB" : "LIVE HERB"}
               </div>
               <h2>
                 {job.report.checks.filter((c) => c.passed).length} /{" "}

@@ -56,10 +56,10 @@ export const spaces = {
     ],
   },
   guide: {
-    title: "Meet Jev",
+    title: "Meet Herb",
     description: "Explore a conversation built from decisions.",
     prompts: [
-      "How does Jev work?",
+      "How does Herb work?",
       "Can you remember our conversation?",
       "What can I build with this?",
     ],
@@ -106,7 +106,7 @@ const common = [
     "Welcome",
     "Hello. Choose a starting question, or ask about the current topic. I select from available replies and source passages; I do not write new prose.",
     "hello hi hey greetings",
-    ["How does Jev work?"],
+    ["How does Herb work?"],
   ),
   candidate(
     "thanks",
@@ -126,22 +126,22 @@ const common = [
 const guide = [
   candidate(
     "about",
-    "How Jev works",
-    "Jev selects typed answers from options supplied by the application. In this chat, it chooses a reply ID; the application displays the associated approved text. No generative language model writes the response.",
-    "jev work works how model typed decisions",
+    "How Herb works",
+    "Herb selects typed answers from options supplied by the application. In this chat, it chooses a reply ID; the application displays the associated approved text. No generative language model writes the response.",
+    "herb jev work works how model typed decisions",
     ["Can you remember our conversation?", "Can you get an answer wrong?"],
   ),
   candidate(
     "memory",
     "Conversation context",
-    "The current conversation is supplied with each live request, so Jev can use earlier messages to interpret a follow-up. This is application-managed context, not model learning. Chats and unsent drafts are saved in this browser; deleting a chat removes its local copy.",
+    "The current conversation is supplied with each live request, so Herb can use earlier messages to interpret a follow-up. This is application-managed context, not model learning. Chats and unsent drafts are saved in this browser; deleting a chat removes its local copy.",
     "remember memory history conversation context saved privacy",
     ["What happens to my data?", "What can I build with this?"],
   ),
   candidate(
     "privacy",
     "Your data",
-    "Local demo mode stays in this browser. Live Jev sends this thread and its available reply material, including notes, through the playground server to TypeSafe. Browser storage is not a secret vault. Keep secrets out of messages and notes. API key settings are separate from chat exports.",
+    "Local demo mode stays in this browser. Live Herb sends this thread and its available reply material, including notes, through the playground server to Herb. Browser storage is not a secret vault. Keep secrets out of messages and notes. API key settings are separate from chat exports.",
     "data private privacy credentials key storage export",
     ["Can I use this without an API key?"],
   ),
@@ -155,16 +155,16 @@ const guide = [
   candidate(
     "build",
     "Useful applications",
-    "This pattern can support FAQ assistants, guided onboarding, and bounded support conversations. Supply approved answers or source passages, use Jev to choose among them, and let ordinary code manage state and permissions. This playground does not execute downstream actions.",
+    "This pattern can support FAQ assistants, guided onboarding, and bounded support conversations. Supply approved answers or source passages, use Herb to choose among them, and let ordinary code manage state and permissions. This playground does not execute downstream actions.",
     "build use applications assistant support onboarding",
-    ["How does Jev work?", "Can you get an answer wrong?"],
+    ["How does Herb work?", "Can you get an answer wrong?"],
   ),
   candidate(
     "demo",
     "Demo and live",
-    "Local demo uses a simple keyword matcher with no model calls and no measured model confidence. Live Jev uses the configured TypeSafe API key. Switch the mode before starting a conversation; the mode stays visible on every answer.",
+    "Local demo uses a simple keyword matcher with no model calls and no measured model confidence. Live Herb uses the configured Herb API key. Switch the mode before starting a conversation; the mode stays visible on every answer.",
     "demo live api key without offline",
-    ["How does Jev work?"],
+    ["How does Herb work?"],
   ),
 ];
 const support = [
@@ -256,7 +256,7 @@ export function chatPayload(
   if (JSON.stringify(messages).length > 50000)
     throw Error("Conversation context is full. Start a new chat to continue.");
   return {
-    model: "jev-latest",
+    model: "herb-latest",
     state: {
       conversation: messages.map(({ role, text }) => ({ role, text })),
       available_replies: candidates.map(({ id, title, text }) => ({
@@ -317,15 +317,15 @@ export function readChatDecision(
     }
   )?.answers?.reply;
   if (!answer || answer.type !== "choice")
-    throw Error("Jev returned an incomplete decision. No reply was selected.");
+    throw Error("Herb returned an incomplete decision. No reply was selected.");
   const chosen = candidates.find((c) => c.id === answer.choice);
   if (!chosen)
-    throw Error("Jev returned an invalid reply ID. No reply was selected.");
+    throw Error("Herb returned an invalid reply ID. No reply was selected.");
   const valid = (v: unknown): v is number =>
     typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1;
   if (answer.confidence != null && !valid(answer.confidence))
     throw Error(
-      "Jev returned an invalid confidence signal. No reply was selected.",
+      "Herb returned an invalid confidence signal. No reply was selected.",
     );
   if (
     answer.probabilities !== undefined &&
@@ -335,7 +335,7 @@ export function readChatDecision(
       !valid(answer.probabilities[chosen.id]))
   )
     throw Error(
-      "Jev returned incomplete reply probabilities. No reply was selected.",
+      "Herb returned incomplete reply probabilities. No reply was selected.",
     );
   const values = [answer.confidence, answer.probabilities?.[chosen.id]].filter(
     valid,

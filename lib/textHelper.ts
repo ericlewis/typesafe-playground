@@ -98,7 +98,7 @@ export function buildSpanPayload(
     criteria[`s${i + 1}`] = span;
   });
   return {
-    model: model.trim() || "jev-latest",
+    model: model.trim() || "herb-latest",
     state: context,
     questions: {
       field_text: {
@@ -168,7 +168,7 @@ async function spanText(
     Object.hasOwn(criteria, answer.choice)
       ? answer.choice
       : null;
-  if (!choice) throw Error("Jev did not choose a goal span; nothing typed.");
+  if (!choice) throw Error("Herb did not choose a goal span; nothing typed.");
   const raw = JSON.stringify({
     text: choice === "none" ? null : criteria[choice],
   });

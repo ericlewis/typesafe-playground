@@ -27,6 +27,7 @@ type Mode = "mock" | "live";
 type Result = {
   receipt: Receipt;
   exchange: { payload: unknown; response: unknown } | null;
+  liveModel?: string | null;
 };
 
 const CATEGORY_LABELS: Record<FixtureCategory, string> = {
@@ -90,7 +91,14 @@ export function ProposalReview({ fixtures }: { fixtures: ClientFixture[] }) {
         abort.signal,
         { mock: mode === "mock", example: "proposal-review" },
       );
-      setResult({ receipt: data.receipt, exchange: data.exchange ?? null });
+      setResult({
+        receipt: data.receipt,
+        exchange: data.exchange ?? null,
+        liveModel:
+          typeof data?._playgroundUsage?.model === "string"
+            ? data._playgroundUsage.model
+            : null,
+      });
       revealResults("proposal-review-result");
     } catch (e) {
       setError(
@@ -403,7 +411,7 @@ export function ProposalReview({ fixtures }: { fixtures: ClientFixture[] }) {
                     {source === "mock"
                       ? "Mock · scripted probabilities, no request"
                       : source === "jev"
-                        ? `Live · ${receipt.jev?.model ?? JEV_MODEL}`
+                        ? `Live · ${result?.liveModel ?? receipt.jev?.model ?? JEV_MODEL}`
                         : source === "unavailable"
                           ? "Unavailable · no answers, never treated as safe"
                           : "Rejected before review · model not consulted"}
@@ -421,7 +429,7 @@ export function ProposalReview({ fixtures }: { fixtures: ClientFixture[] }) {
                   <dt>Reviewer</dt>
                   <dd>
                     {receipt.jev
-                      ? `${receipt.jev.source === "mock" ? "Mock" : "Live"} · ${receipt.jev.model}`
+                      ? `${receipt.jev.source === "mock" ? "Mock" : "Live"} · ${receipt.jev.source === "mock" ? receipt.jev.model : (result?.liveModel ?? receipt.jev.model)}`
                       : "Not consulted"}
                   </dd>
                 </div>

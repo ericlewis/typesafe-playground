@@ -192,7 +192,7 @@ export function TwistyPuzzleLab() {
   return (
     <div className="workspace twisty-workspace">
       <Heading
-        eyebrow="JEV PUZZLE LAB"
+        eyebrow="HERB PUZZLE LAB"
         title="Twisty puzzle solver"
         description="Scramble it. Understand each turn. Watch the solution come together."
       >

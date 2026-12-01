@@ -20,7 +20,7 @@ for (const puzzle of Object.keys(PUZZLES) as PuzzleId[]) {
     assert.equal(new Set(legal).size, legal.length);
     assert.deepEqual(parseMoves(puzzle, legal.join(" ")), legal);
     const payload = validatePayload(buildTwistyPayload(puzzle, pattern, []));
-    assert.equal(payload.model, "jev-latest");
+    assert.equal(payload.model, "herb-latest");
     assert.equal(payload.questions.move.type, "choice");
     assert.deepEqual(Object.keys(payload.questions.move.criteria!), legal);
     const state = payload.state as any;

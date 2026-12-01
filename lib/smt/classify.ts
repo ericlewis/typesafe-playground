@@ -24,7 +24,7 @@ export async function classifyProblem(
   const start = performance.now();
   const raw: any = await transport(
     {
-      model: "jev-latest",
+      model: "herb-latest",
       state: {
         problem: {
           variables: problem.variables,
@@ -54,7 +54,7 @@ export async function classifyProblem(
   );
   const a = raw?.answers?.outcome;
   if (a?.type !== "choice" || !PREDICTIONS.includes(a.choice))
-    throw Error("Jev returned an invalid solver outcome.");
+    throw Error("Herb returned an invalid solver outcome.");
   const score = (x: unknown) =>
     typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= 1 ? x : null;
   const c = score(a.confidence),
@@ -117,12 +117,12 @@ export function routeComparison(
           ? "Exact-verified agreement"
           : "Use exact solver result",
     detail: !definite
-      ? "Z3 did not establish a result. Jev cannot settle this check."
+      ? "Z3 did not establish a result. Herb cannot settle this check."
       : agreement === false
         ? "The methods disagree. Z3 is authoritative."
         : agreement === true
-          ? "Both methods agree and Jev passed the 0.85 confidence gate."
-          : "Jev abstained or was uncertain; the full constraint set was checked by Z3.",
+          ? "Both methods agree and Herb passed the 0.85 confidence gate."
+          : "Herb abstained or was uncertain; the full constraint set was checked by Z3.",
     priority:
       jev.prediction === "unsatisfiable" && confident
         ? "Prioritize exact verification"

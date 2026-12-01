@@ -42,7 +42,7 @@ export async function runSolverCheck(
             prediction: "unknown",
             confidence: null,
             latencyMs: 0,
-            error: e instanceof Error ? e.message : "Jev unavailable",
+            error: e instanceof Error ? e.message : "Herb unavailable",
           };
         }
         onProgress?.(

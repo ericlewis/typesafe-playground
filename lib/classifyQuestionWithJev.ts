@@ -57,7 +57,7 @@ export function buildTriagePayload(
       },
     };
   const payload: RunPayload = {
-    model: model.trim() || "jev-latest",
+    model: model.trim() || "herb-latest",
     state: { question: asked, history, documentation: snippets },
     questions,
   };
@@ -126,7 +126,7 @@ export function resolveTriage(
   });
   if (!proposed)
     return handOff(
-      "Jev did not return one of the four outcomes, so a person takes this one.",
+      "Herb did not return one of the four outcomes, so a person takes this one.",
     );
   if (proposed !== "needs_human") {
     if (confidence === null)
@@ -140,7 +140,7 @@ export function resolveTriage(
   }
   if (citesEvidence(proposed) && !evidence)
     return handOff(
-      "Jev cited no prior message or documentation line, so there is nothing to audit.",
+      "Herb cited no prior message or documentation line, so there is nothing to audit.",
     );
   // The citation decides the label. Jev often picks the crisper doc line for a
   // question the channel also answered; reporting the source it actually showed
@@ -158,7 +158,7 @@ export function resolveTriage(
     overridden: outcome !== proposed,
     reason:
       outcome !== proposed
-        ? `Jev chose ${outcome === "answerable_by_docs" ? "already answered" : "answered by the docs"} but cited ${evidence!.kind === "doc" ? `the docs under ${evidence!.label}` : `${evidence!.label}`}, so the gate reports the source it can show.`
+        ? `Herb chose ${outcome === "answerable_by_docs" ? "already answered" : "answered by the docs"} but cited ${evidence!.kind === "doc" ? `the docs under ${evidence!.label}` : `${evidence!.label}`}, so the gate reports the source it can show.`
         : outcome === "already_answered"
           ? `Matched an earlier message from ${evidence!.label}.`
           : outcome === "answerable_by_docs"
@@ -176,7 +176,7 @@ Same on Vercel: add TYPESAFE_API_KEY as a project environment variable and redep
 Priya — 09:11
 Rate limits are 60 requests a minute per key. Go over and you get HTTP 429 back; the playground shows it as a plain error and you retry.
 Val — 09:15
-And leave the model field empty if you want jev-latest, which is the default.`;
+And leave the model field empty if you want herb-latest, which is the default.`;
 /** Six incoming questions: three duplicates, one docs answer, one new, one vague. */
 export const sampleQuestions = `Tyler — 09:31
 where do I put my api key? do I need NEXT_PUBLIC_ for it?
@@ -189,7 +189,7 @@ does jev return token-level logprobs for score questions, or only the per-level 
 Dana — 09:44
 any idea why mine still isn't working?
 Alex — 09:47
-quick one — is jev-latest the default model or do I have to set it?`;
+quick one — is herb-latest the default model or do I have to set it?`;
 export const sampleTranscript = `${sampleContext}\n${sampleQuestions}`;
 export const sampleQuestion =
   "what happens if I send too many requests at once?";

@@ -24,7 +24,7 @@ const quote = (e: Evidence): Section => ({
   ...(e.provenance === "source" ? { source: e.source } : {}),
 });
 const choices = [
-  "Explain how Jev works",
+  "Explain how Herb works",
   "Write a short story",
   "What happens to my data?",
 ];
@@ -33,7 +33,7 @@ const uncertainText =
 const recoveryText =
   "My selection checks still couldn’t produce a reliable response. Repeating the same clarification won’t help. Choose a documented help topic below, or add the relevant facts in Your notes and ask about those facts.";
 const helpOptions = [
-  "Explain how Jev works",
+  "Explain how Herb works",
   "What happens to my data?",
   "Write a short story",
 ];
@@ -48,6 +48,8 @@ function guidePlan(
   personality: Personality = "default",
 ): Plan | null {
   const entries: Record<string, string[]> = {
+    "explain how herb works": ["mechanism", "hashes"],
+    "how does herb work": ["mechanism", "hashes"],
     "explain how jev works": ["mechanism", "hashes"],
     "how does jev work": ["mechanism", "hashes"],
     "what happens to my data": ["privacy"],

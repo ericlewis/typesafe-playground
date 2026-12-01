@@ -208,7 +208,7 @@ export function recordUsage(
           kind: "rate_limit",
           resetAt: report.retryAt,
           message:
-            "Playground server safety limit reached. No request was sent to TypeSafe. Limit: 60 requests per rolling minute and 2 concurrent per key, per server instance. Retry after the cooldown; availability is checked again then.",
+            "Playground server safety limit reached. No request was sent to Herb. Limit: 60 requests per rolling minute and 2 concurrent per key, per server instance. Retry after the cooldown; availability is checked again then.",
         },
       };
     }
@@ -244,8 +244,8 @@ export function recordUsage(
         kind: rate ? "rate_limit" : "billing",
         resetAt: report.retryAt,
         message: rate
-          ? "TypeSafe rate limit reached. Live Jev calls are paused. Wait for the reset or use your personal API key."
-          : "TypeSafe rejected this key for billing or quota (HTTP 402). Live Jev calls are paused; check the key’s budget or use another key.",
+          ? "Herb rate limit reached. Live Herb calls are paused. Wait for the reset or use your personal API key."
+          : "Herb rejected this key for billing or quota (HTTP 402). Live Herb calls are paused; check the key’s budget or use another key.",
       },
     };
     publish();

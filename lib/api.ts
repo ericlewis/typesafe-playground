@@ -73,7 +73,7 @@ export function validatePayload(value: unknown): RunPayload {
   }
   return {
     state: value.state,
-    model: nonempty(value.model) ? value.model.trim() : "jev-latest",
+    model: nonempty(value.model) ? value.model.trim() : "herb-latest",
     questions,
   };
 }

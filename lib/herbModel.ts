@@ -30,11 +30,21 @@ const modelListeners = new Set<() => void>();
 const availableModelsListeners = new Set<() => void>();
 const telemetryListeners = new Set<() => void>();
 
+const DROPDOWN_ALIAS_SKIP = new Set(["jev", "jev-latest", "herb-omni-latest", "herb-380m-latest", "herb-vl-latest"]);
+
+function isDropdownModelId(id: string): boolean {
+  const norm = id.trim().toLowerCase();
+  if (!norm || norm.includes("/")) return false;
+  if (DROPDOWN_ALIAS_SKIP.has(norm)) return false;
+  return true;
+}
+
 function formatModelLabel(id: string): string {
   const known = HERB_MODELS.find((m) => m.id === id);
   if (known) return known.label;
-  if (id === "herb-omni-340m") return "herb-omni-340m";
-  if (id === "herb-omni-latest") return "herb-omni-latest";
+  if (id === "herb-omni-340m") return "herb-omni-340m (Omni)";
+  if (id === "herb-380m") return "herb-380m (UltraBERT)";
+  if (id === "herb-240m-vl") return "herb-240m-vl (Vision)";
   return id;
 }
 
@@ -73,16 +83,9 @@ export async function hydrateHerbModels(): Promise<void> {
     const next: HerbModelOption[] = [];
     for (const item of rawList) {
       const id = typeof item?.id === "string" ? item.id.trim() : "";
-      if (!id || !MODEL_ID_RE.test(id) || seen.has(id)) continue;
+      if (!id || !MODEL_ID_RE.test(id) || seen.has(id) || !isDropdownModelId(id)) continue;
       seen.add(id);
-      const rawLabel =
-        (item as { label?: unknown })?.label ??
-        (item as { name?: unknown })?.name;
-      const label =
-        typeof rawLabel === "string" && rawLabel.trim()
-          ? rawLabel.trim()
-          : formatModelLabel(id);
-      next.push({ id, label });
+      next.push({ id, label: formatModelLabel(id) });
     }
     if (!next.length) return;
     availableModels = next;

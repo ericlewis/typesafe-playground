@@ -103,7 +103,7 @@ function plateTexture(ego, variant) {
   ctx.fillStyle = '#2b4564'; ctx.fillRect(0, 0, 22, 64);
   ctx.fillStyle = '#eeeada'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('D', 6, 51);
   ctx.fillStyle = '#192329'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = '600 42px monospace'; ctx.fillText(ego ? 'JEV 01' : ['B 427', 'AB 912', 'K 308', 'M 561'][variant % 4], 143, 34);
+  ctx.font = '600 42px monospace'; ctx.fillText(ego ? 'HERB 01' : ['B 427', 'AB 912', 'K 308', 'M 561'][variant % 4], 143, 34);
   ctx.fillStyle = '#909795'; ctx.beginPath(); ctx.arc(32, 31, 3, 0, TAU); ctx.arc(244, 31, 3, 0, TAU); ctx.fill();
   const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;

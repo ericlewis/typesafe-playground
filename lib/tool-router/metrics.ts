@@ -189,7 +189,7 @@ export function metricsTable(
     "None precision",
     "None recall",
     "Unavailable",
-    ...(latency ? ["Mean Jev ms"] : []),
+    ...(latency ? ["Mean Herb ms"] : []),
   ];
   const rows = Object.entries(grouped.byCategory).map(([category, m]) =>
     metricsRow(category, m, latency),
@@ -226,12 +226,12 @@ export function contextTable(
       pct(baseline.meanSnippetsPlusTop1),
     ],
     [
-      "Snippets + Jev top-3 schemas",
+      "Snippets + Herb top-3 schemas",
       String(jev.meanSnippetsPlusTop3),
       pct(jev.meanSnippetsPlusTop3),
     ],
     [
-      "Snippets + Jev top-1 schema",
+      "Snippets + Herb top-1 schema",
       String(jev.meanSnippetsPlusTop1),
       pct(jev.meanSnippetsPlusTop1),
     ],

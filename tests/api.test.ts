@@ -9,7 +9,7 @@ const payload = {
   questions: { reply: { type: "noul", instructions: "Should we reply?" } },
 };
 test("API validates supported types and rejects invalid closed sets", () => {
-  assert.equal(validatePayload(payload).model, "jev-latest");
+  assert.equal(validatePayload(payload).model, "herb-latest");
   for (const value of [
     {},
     {

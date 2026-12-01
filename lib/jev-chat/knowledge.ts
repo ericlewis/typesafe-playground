@@ -14,7 +14,7 @@ export const intents: Record<Intent, string> = {
     "A social greeting without a substantive question, such as hello or good morning. Never choose this for questions about capabilities.",
   acknowledge: "Thanks or acknowledgement without a new substantive request.",
   explain:
-    "Explain Jev, this chat architecture, privacy, memory, confidence, or a supplied concept using available evidence.",
+    "Explain Herb, this chat architecture, privacy, memory, confidence, or a supplied concept using available evidence.",
   answer:
     "Answer a specific factual question using available source material. Sources may be incomplete or irrelevant; select evidence independently.",
   compare:
@@ -46,9 +46,10 @@ const entry = (
 export const guideEvidence: Evidence[] = [
   entry(
     "mechanism",
-    "How Jev works",
-    "Jev evaluates typed questions against supplied context. This chat composes responses from selected meanings, source passages, and scripted language rules. No generative language model writes the response.",
+    "How Herb works",
+    "Herb evaluates typed questions against supplied context. This chat composes responses from selected meanings, source passages, and scripted language rules. No generative language model writes the response.",
     [
+      "herb",
       "jev",
       "work",
       "works",
@@ -70,7 +71,7 @@ export const guideEvidence: Evidence[] = [
   entry(
     "privacy",
     "Data and credentials",
-    "Local demo runs in this browser. Live Jev sends conversation text, notes, and candidate material through the playground server to TypeSafe. Browser storage is unencrypted. API key settings are separate from chat exports; keep secrets out of messages and notes.",
+    "Local demo runs in this browser. Live Herb sends conversation text, notes, and candidate material through the playground server to Herb. Browser storage is unencrypted. API key settings are separate from chat exports; keep secrets out of messages and notes.",
     ["privacy", "private", "data", "credentials", "key", "storage", "export"],
   ),
   entry(
@@ -110,7 +111,7 @@ export const guideEvidence: Evidence[] = [
   entry(
     "demo",
     "Local and live execution",
-    "Local demo uses scripted intent and relevance heuristics, not Jev inference. Live Jev uses the existing configured TypeSafe key. Automated tests mock decisions and do not measure live model quality.",
+    "Local demo uses scripted intent and relevance heuristics, not Herb inference. Live Herb uses the existing configured Herb key. Automated tests mock decisions and do not measure live model quality.",
     ["demo", "live", "offline", "without", "api", "key"],
   ),
 ];

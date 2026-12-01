@@ -12,13 +12,13 @@ export function resolveReviewStatus(
     return {
       status: "block_candidate" as const,
       reason:
-        "A deterministic secrets rule blocks this candidate. No Jev classification is requested.",
+        "A deterministic secrets rule blocks this candidate. No Herb classification is requested.",
     };
   if (a.checks.findings.some((f) => f.severity === "review"))
     return {
       status: "needs_review" as const,
       reason:
-        "Deterministic policy or context findings require review and cannot be downgraded by Jev.",
+        "Deterministic policy or context findings require review and cannot be downgraded by Herb.",
     };
   const units = buildGovernanceUnits(a);
   if (

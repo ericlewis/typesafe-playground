@@ -45,7 +45,7 @@ export function buildTwistyPayload(
 ): RunPayload {
   const legal = legalPuzzleMoves(puzzle);
   return {
-    model: "jev-latest",
+    model: "herb-latest",
     state: {
       task: "choose_one_twisty_puzzle_move",
       puzzle: PUZZLES[puzzle].label,
@@ -102,7 +102,7 @@ export function resolveTwistyChoice(puzzle: PuzzleId, response: unknown) {
     !probability(answer.confidence) ||
     !object(answer.probabilities)
   )
-    throw Error("Jev returned an invalid move choice. No move was applied.");
+    throw Error("Herb returned an invalid move choice. No move was applied.");
   const probabilities = answer.probabilities;
   if (
     Object.keys(probabilities).length !== legal.length ||
@@ -118,7 +118,7 @@ export function resolveTwistyChoice(puzzle: PuzzleId, response: unknown) {
     ) > 0.02
   )
     throw Error(
-      "Jev returned an incomplete move distribution. No move was applied.",
+      "Herb returned an incomplete move distribution. No move was applied.",
     );
   return {
     move: answer.choice,

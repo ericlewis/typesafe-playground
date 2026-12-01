@@ -126,7 +126,7 @@ export function createNativeSession(input: unknown, appOrigin: string) {
     model:
       typeof data.model === "string" && data.model.length <= 100
         ? data.model
-        : "jev-latest",
+        : "herb-latest",
     report: null,
     busy: false,
     used: false,

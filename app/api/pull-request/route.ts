@@ -40,12 +40,18 @@ export async function POST(request: Request) {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (error) {
-    return Response.json(
-      {
-        error:
-          error instanceof Error ? error.message : "Could not load this PR.",
-      },
-      { status: 502 },
-    );
+    const message =
+      error instanceof Error ? error.message : "Could not load this PR.";
+    // Avoid 502 because upstream edge proxies replace 502 bodies with plain-text error pages.
+    const status = /HTTP (?:403|429)\b/i.test(message)
+      ? 429
+      : /HTTP 404\b/i.test(message)
+        ? 404
+        : /1–100 changed files|incomplete|unsupported file|invalid PR|changed while loading/i.test(
+              message,
+            )
+          ? 422
+          : 503;
+    return Response.json({ error: message }, { status });
   }
 }

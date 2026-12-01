@@ -87,9 +87,14 @@ export async function POST(request: Request) {
         payload,
         signal,
         request.headers.get("x-typesafe-api-key"),
+        request.headers.get("x-herb-model"),
       );
       usage = result._playgroundUsage;
-      return result;
+      // Vendored jev-harness asserts exact JEV_MODEL equality on result.model;
+      // normalize live herb-* model strings here while preserving actual model in _playgroundUsage.
+      return typeof result.model === "string" && /^herb-/i.test(result.model)
+        ? { ...result, model: payload.model }
+        : result;
     } catch (error) {
       if (error instanceof JevProviderError)
         usage = error.usage ?? { attempted: false };

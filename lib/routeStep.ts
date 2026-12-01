@@ -162,7 +162,7 @@ export async function routeStep(
       policyOverride: null,
       explanation:
         selected.id === "end"
-          ? "The only next edge is Complete; no Jev request is needed."
+          ? "The only next edge is Complete; no Herb request is needed."
           : "The selected node passed the confidence gate and deterministic policy.",
       output: mockNodeOutput(selected.id),
     },

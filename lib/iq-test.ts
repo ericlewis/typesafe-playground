@@ -442,7 +442,7 @@ export interface IqResult {
 
 export function buildIqPayload(question: IqQuestion) {
   return {
-    model: "jev-latest",
+    model: "herb-latest",
     // Deliberate allowlist: never spread the question with its reference key.
     state: { prompt: question.prompt, assumption: question.assumption },
     questions: {

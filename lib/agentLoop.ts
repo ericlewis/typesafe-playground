@@ -227,7 +227,7 @@ export async function agentCycle(
       const retry = state.consecutiveBlocked < 2;
       const detail = retry
         ? `BLOCKED is not confirmed. ${verification.summary} Choose again from a fresh observation: check editable fields, dropdowns, dismissible overlays, scrolling, and loading before giving up.`
-        : `Jev still reports no supported operation after a fresh observation. ${verification.summary} Review the goal and page before retrying.`;
+        : `Herb still reports no supported operation after a fresh observation. ${verification.summary} Review the goal and page before retrying.`;
       finish("blocked", detail, { verification });
       remember({
         action: "BLOCKED",

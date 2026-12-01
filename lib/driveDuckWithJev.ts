@@ -55,7 +55,7 @@ export function buildDrivePayload(
   };
   return {
     payload: {
-      model: model.trim() || "jev-latest",
+      model: model.trim() || "herb-latest",
       state: sent,
       questions: { action },
     },

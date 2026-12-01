@@ -163,10 +163,10 @@ export async function rankWithJev(
   const answer = record(record(response.answers).extraction);
   const chosen = candidates.find((c) => c.id === answer.choice);
   if (answer.choice !== "null" && !chosen)
-    throw new Error("Jev returned a choice outside the candidate set.");
+    throw new Error("Herb returned a choice outside the candidate set.");
   const p = record(answer.probabilities)[String(answer.choice)];
   if (typeof p !== "number" || !Number.isFinite(p) || p < 0 || p > 1)
-    throw new Error("Jev did not return a valid selected-choice probability.");
+    throw new Error("Herb did not return a valid selected-choice probability.");
   const confidence = answer.confidence;
   return {
     ...base,

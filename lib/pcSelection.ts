@@ -84,7 +84,7 @@ export async function selectPcBuild(
       ]),
   );
   const request: RunPayload = {
-    model: "jev-latest",
+    model: "herb-latest",
     state: {
       goal,
       budgetCents: 250000,
@@ -120,7 +120,7 @@ export async function selectPcBuild(
       )
         return localBudgetBuild(
           candidates,
-          `Jev unavailable (HTTP ${error.status}); continued with a local price-only baseline. No model selection was made.`,
+          `Herb unavailable (HTTP ${error.status}); continued with a local price-only baseline. No model selection was made.`,
         );
       throw error;
     } finally {
@@ -143,7 +143,7 @@ export async function selectPcBuild(
     }
     const answer = answers?.[group[0].category];
     if (!group.some((p) => p.id === answer?.choice))
-      throw Error(`Invalid Jev choice for ${group[0].category}.`);
+      throw Error(`Invalid Herb choice for ${group[0].category}.`);
     for (const p of group) {
       const probability = answer?.probabilities?.[p.id];
       if (
@@ -152,7 +152,7 @@ export async function selectPcBuild(
         probability < 0 ||
         probability > 1
       )
-        throw Error(`Invalid Jev probability for ${p.id}.`);
+        throw Error(`Invalid Herb probability for ${p.id}.`);
       scores.set(p.id, Math.log(Math.max(probability, 1e-12)));
     }
   }
@@ -189,10 +189,10 @@ export async function selectPcBuild(
   return validateBuild(
     {
       summary:
-        "Jev ranked the observed candidates; a deterministic search selected the highest-scoring complete combination within budget. Scores express model preferences, not measured gaming performance. Compatibility still requires the checks below.",
+        "Herb ranked the observed candidates; a deterministic search selected the highest-scoring complete combination within budget. Scores express model preferences, not measured gaming performance. Compatibility still requires the checks below.",
       parts: best.map((p) => ({
         id: p.id,
-        reason: `Selected from observed ${p.category} candidates by the budget-constrained Jev preference score.`,
+        reason: `Selected from observed ${p.category} candidates by the budget-constrained Herb preference score.`,
       })),
     },
     candidates,
