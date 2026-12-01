@@ -14,11 +14,15 @@ import {
   Crosshair,
   Eye,
   Image as ImageIcon,
+  Layers,
   Mic,
   Play,
+  Plus,
+  ScanSearch,
   Sparkles,
   Trash2,
   Upload,
+  X,
 } from "lucide-react";
 import { readApiKey } from "../lib/api-key";
 import { recordLastTelemetry } from "../lib/herbModel";
@@ -29,6 +33,8 @@ import {
 } from "../lib/logUsageEntry";
 import { percent } from "../lib/client";
 import { WorkspaceGuide } from "./WorkspaceGuide";
+
+type StudioMode = "single" | "dual";
 
 type OmniAnswer =
   | { type: "noul"; noul: number }
@@ -77,7 +83,404 @@ type SamplePreset = {
   draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
 };
 
+type ExemplarItem = {
+  key: string;
+  label: string;
+  file: File;
+  url: string;
+};
+
+type DualPreset = {
+  id: string;
+  label: string;
+  stateText: string;
+  recommendedZoom?: boolean;
+  drawScene: (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
+  exemplars: Array<{
+    key: string;
+    label: string;
+    qid: string;
+    instructions: string;
+    draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
+  }>;
+};
+
 const BOX_COLORS = ["#D4522A", "#1A5C48", "#2F5C91", "#C47A27", "#7D4E9E"];
+
+function drawFlameDiamond(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  r: number,
+) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.beginPath();
+  ctx.moveTo(0, -r);
+  ctx.lineTo(r, 0);
+  ctx.lineTo(0, r);
+  ctx.lineTo(-r, 0);
+  ctx.closePath();
+  ctx.fillStyle = "#fcfbf7";
+  ctx.fill();
+  ctx.lineWidth = Math.max(3, r * 0.14);
+  ctx.strokeStyle = "#dc2626";
+  ctx.stroke();
+
+  // Stylized flame glyph inside diamond
+  ctx.fillStyle = "#1f2d27";
+  ctx.beginPath();
+  ctx.moveTo(0, -r * 0.54);
+  ctx.quadraticCurveTo(r * 0.36, -r * 0.08, r * 0.2, r * 0.38);
+  ctx.quadraticCurveTo(0, r * 0.22, -r * 0.22, r * 0.38);
+  ctx.quadraticCurveTo(-r * 0.34, -r * 0.08, 0, -r * 0.54);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawWaterMolecule(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  r: number,
+) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = "#1f2d27";
+  ctx.lineWidth = Math.max(2.5, r * 0.14);
+  ctx.beginPath();
+  ctx.moveTo(0, -r * 0.14);
+  ctx.lineTo(-r * 0.56, r * 0.38);
+  ctx.moveTo(0, -r * 0.14);
+  ctx.lineTo(r * 0.56, r * 0.38);
+  ctx.stroke();
+
+  // Oxygen atom
+  ctx.fillStyle = "#2563eb";
+  ctx.beginPath();
+  ctx.arc(0, -r * 0.16, r * 0.36, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Hydrogen atoms
+  ctx.fillStyle = "#60a5fa";
+  ctx.beginPath();
+  ctx.arc(-r * 0.56, r * 0.38, r * 0.22, 0, Math.PI * 2);
+  ctx.arc(r * 0.56, r * 0.38, r * 0.22, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawBiohazardBadge(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  r: number,
+) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.fillStyle = "#facc15";
+  ctx.strokeStyle = "#1f2d27";
+  ctx.lineWidth = Math.max(3, r * 0.12);
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.lineWidth = Math.max(2.5, r * 0.13);
+  for (let i = 0; i < 3; i++) {
+    const a = (i * Math.PI * 2) / 3 - Math.PI / 2;
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * r * 0.34, Math.sin(a) * r * 0.34, r * 0.34, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#1f2d27";
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawBellIcon(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  r: number,
+) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.fillStyle = "#f26a41";
+  ctx.beginPath();
+  ctx.arc(0, -r * 0.12, r * 0.56, Math.PI, 0);
+  ctx.lineTo(r * 0.72, r * 0.45);
+  ctx.lineTo(-r * 0.72, r * 0.45);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#cbeb86";
+  ctx.beginPath();
+  ctx.arc(0, r * 0.62, r * 0.18, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawGearIcon(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  r: number,
+) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.fillStyle = "#3cd08c";
+  for (let i = 0; i < 8; i++) {
+    ctx.save();
+    ctx.rotate((i * Math.PI) / 4);
+    ctx.fillRect(-r * 0.18, -r * 0.85, r * 0.36, r * 0.32);
+    ctx.restore();
+  }
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.58, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#121916";
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.25, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawLabShelfScene(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  // Architectural laboratory tiled wall
+  ctx.fillStyle = "#eef0e8";
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "rgba(31, 45, 39, 0.08)";
+  ctx.lineWidth = 1;
+  for (let x = 0; x < w; x += 48) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+  for (let y = 0; y < h; y += 48) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+
+  // Two oak shelves
+  ctx.fillStyle = "#8a7054";
+  ctx.fillRect(28, h * 0.44, w - 56, 14);
+  ctx.fillRect(28, h * 0.84, w - 56, 16);
+
+  // Top-left bottle (Acetone — carries GHS02 Flame Diamond!)
+  ctx.fillStyle = "#5c3d2e";
+  ctx.beginPath();
+  ctx.roundRect(78, h * 0.16, 86, h * 0.28, 12);
+  ctx.fill();
+  ctx.fillStyle = "#3b261c";
+  ctx.fillRect(104, h * 0.11, 34, 24);
+  ctx.fillStyle = "#fcfbf7";
+  ctx.fillRect(88, h * 0.22, 66, 62);
+  drawFlameDiamond(ctx, 121, h * 0.22 + 31, 24);
+
+  // Top-center bottle (Saline buffer)
+  ctx.fillStyle = "#d9e6df";
+  ctx.beginPath();
+  ctx.roundRect(240, h * 0.18, 92, h * 0.26, 12);
+  ctx.fill();
+  ctx.fillStyle = "#1a5c48";
+  ctx.fillRect(268, h * 0.13, 36, 22);
+  ctx.fillStyle = "#1f2d27";
+  ctx.font = "700 13px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("PBS 7.4", 286, h * 0.33);
+
+  // Top-right amber reagent jar
+  ctx.fillStyle = "#b46524";
+  ctx.beginPath();
+  ctx.roundRect(430, h * 0.17, 108, h * 0.27, 14);
+  ctx.fill();
+  ctx.fillStyle = "#1f2d27";
+  ctx.fillRect(462, h * 0.12, 44, 22);
+  ctx.fillStyle = "#f9e8e1";
+  ctx.fillRect(444, h * 0.24, 80, 48);
+  ctx.fillStyle = "#b46524";
+  ctx.font = "700 12px monospace";
+  ctx.fillText("ETHANOL", 484, h * 0.31);
+
+  // Bottom-left beaker
+  ctx.fillStyle = "#b8d9d2";
+  ctx.beginPath();
+  ctx.roundRect(96, h * 0.58, 94, h * 0.26, 8);
+  ctx.fill();
+
+  // Bottom-center Distilled Water Jug (carries Water Molecule badge!)
+  ctx.fillStyle = "#dcebf7";
+  ctx.strokeStyle = "#89b2d8";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(290, h * 0.54, 114, h * 0.3, 14);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#2563eb";
+  ctx.fillRect(326, h * 0.49, 42, 22);
+  ctx.fillStyle = "#fcfbf7";
+  ctx.fillRect(306, h * 0.61, 82, 66);
+  drawWaterMolecule(ctx, 347, h * 0.61 + 33, 25);
+
+  // Bottom-right bottle
+  ctx.fillStyle = "#3f5d4d";
+  ctx.beginPath();
+  ctx.roundRect(478, h * 0.57, 84, h * 0.27, 12);
+  ctx.fill();
+  ctx.fillStyle = "#cbeb86";
+  ctx.fillRect(492, h * 0.65, 56, 36);
+}
+
+const DUAL_PRESETS: DualPreset[] = [
+  {
+    id: "lab-shelf",
+    label: "Lab Shelf Symbols",
+    stateText:
+      "Laboratory supply shelf with labeled liquid bottles (<scene>). Locate each visual reference badge.",
+    drawScene: drawLabShelfScene,
+    exemplars: [
+      {
+        key: "ghs02",
+        label: "GHS02 Flammable",
+        qid: "locate_ghs02",
+        instructions: "Locate <ghs02> inside <scene>.",
+        draw: (ctx, w, h) => {
+          ctx.fillStyle = "#f5f4ee";
+          ctx.fillRect(0, 0, w, h);
+          drawFlameDiamond(ctx, w / 2, h / 2, w * 0.38);
+        },
+      },
+      {
+        key: "water_mol",
+        label: "Water Molecule",
+        qid: "locate_water",
+        instructions: "Where is <water_mol>?",
+        draw: (ctx, w, h) => {
+          ctx.fillStyle = "#f5f4ee";
+          ctx.fillRect(0, 0, w, h);
+          drawWaterMolecule(ctx, w / 2, h / 2, w * 0.38);
+        },
+      },
+    ],
+  },
+  {
+    id: "ui-hunter",
+    label: "High-DPI UI Hunter",
+    stateText:
+      "Dark observability instrument console (<scene>). Locate the tiny toolbar icons with optional 2-stage zoom.",
+    recommendedZoom: true,
+    drawScene: (ctx, w, h) => {
+      ctx.fillStyle = "#0b0f0d";
+      ctx.fillRect(0, 0, w, h);
+      // Top navigation bar
+      ctx.fillStyle = "#131c18";
+      ctx.fillRect(0, 0, w, 54);
+      ctx.strokeStyle = "#24352c";
+      ctx.strokeRect(0, 0, w, 54);
+      // Left brand pill
+      ctx.fillStyle = "#1a5c48";
+      ctx.beginPath();
+      ctx.roundRect(18, 12, 30, 30, 7);
+      ctx.fill();
+      ctx.fillStyle = "#eef4f0";
+      ctx.font = "700 14px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("Herb Console", 58, 32);
+
+      // Tiny alert bell & settings gear in top-right toolbar
+      drawBellIcon(ctx, w - 92, 27, 15);
+      drawGearIcon(ctx, w - 42, 27, 15);
+
+      // Main telemetry cards
+      for (let i = 0; i < 3; i++) {
+        ctx.fillStyle = "#121916";
+        ctx.strokeStyle = "#223029";
+        ctx.beginPath();
+        ctx.roundRect(22 + i * 204, 78, 188, 118, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#3cd08c";
+        ctx.fillRect(38 + i * 204, 152, 80 + i * 24, 10);
+      }
+      ctx.fillStyle = "#121916";
+      ctx.strokeStyle = "#223029";
+      ctx.beginPath();
+      ctx.roundRect(22, 214, w - 44, 164, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "#3cd08c";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(42, 336);
+      ctx.lineTo(140, 310);
+      ctx.lineTo(240, 324);
+      ctx.lineTo(360, 268);
+      ctx.lineTo(480, 282);
+      ctx.lineTo(590, 248);
+      ctx.stroke();
+    },
+    exemplars: [
+      {
+        key: "bell_icon",
+        label: "Alert Bell",
+        qid: "locate_bell",
+        instructions: "Locate <bell_icon> inside <scene>.",
+        draw: (ctx, w, h) => {
+          ctx.fillStyle = "#131c18";
+          ctx.fillRect(0, 0, w, h);
+          drawBellIcon(ctx, w / 2, h / 2, w * 0.36);
+        },
+      },
+      {
+        key: "gear_icon",
+        label: "Settings Gear",
+        qid: "locate_gear",
+        instructions: "Locate <gear_icon> inside <scene>.",
+        draw: (ctx, w, h) => {
+          ctx.fillStyle = "#131c18";
+          ctx.fillRect(0, 0, w, h);
+          drawGearIcon(ctx, w / 2, h / 2, w * 0.36);
+        },
+      },
+    ],
+  },
+  {
+    id: "absent-control",
+    label: "Absent-Target Control",
+    stateText:
+      "Laboratory shelf (<scene>) with one present symbol (<ghs02>) and one absent decoy (<biohazard>) to verify calibrated abstention.",
+    drawScene: drawLabShelfScene,
+    exemplars: [
+      {
+        key: "ghs02",
+        label: "GHS02 (Present)",
+        qid: "locate_ghs02",
+        instructions: "Locate <ghs02> inside <scene>.",
+        draw: (ctx, w, h) => {
+          ctx.fillStyle = "#f5f4ee";
+          ctx.fillRect(0, 0, w, h);
+          drawFlameDiamond(ctx, w / 2, h / 2, w * 0.38);
+        },
+      },
+      {
+        key: "biohazard",
+        label: "Biohazard (Absent)",
+        qid: "locate_biohazard",
+        instructions: "Locate <biohazard> inside <scene>.",
+        draw: (ctx, w, h) => {
+          ctx.fillStyle = "#f5f4ee";
+          ctx.fillRect(0, 0, w, h);
+          drawBiohazardBadge(ctx, w / 2, h / 2, w * 0.36);
+        },
+      },
+    ],
+  },
+];
 
 const SAMPLE_PRESETS: SamplePreset[] = [
   {
@@ -121,7 +524,6 @@ const SAMPLE_PRESETS: SamplePreset[] = [
       },
     },
     draw: (ctx, w, h) => {
-      // Warm late-afternoon sky gradient
       const sky = ctx.createLinearGradient(0, 0, 0, h * 0.48);
       sky.addColorStop(0, "#8eb9d9");
       sky.addColorStop(0.65, "#cde2ec");
@@ -129,8 +531,14 @@ const SAMPLE_PRESETS: SamplePreset[] = [
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h * 0.48);
 
-      // Soft sun glow & distant hills
-      const sun = ctx.createRadialGradient(w * 0.22, h * 0.18, 6, w * 0.22, h * 0.18, 90);
+      const sun = ctx.createRadialGradient(
+        w * 0.22,
+        h * 0.18,
+        6,
+        w * 0.22,
+        h * 0.18,
+        90,
+      );
       sun.addColorStop(0, "rgba(255, 248, 224, 0.92)");
       sun.addColorStop(1, "rgba(255, 248, 224, 0)");
       ctx.fillStyle = sun;
@@ -145,14 +553,12 @@ const SAMPLE_PRESETS: SamplePreset[] = [
       ctx.closePath();
       ctx.fill();
 
-      // Botanical green verges
       const grass = ctx.createLinearGradient(0, h * 0.46, 0, h);
       grass.addColorStop(0, "#76996c");
       grass.addColorStop(1, "#52734d");
       ctx.fillStyle = grass;
       ctx.fillRect(0, h * 0.46, w, h * 0.54);
 
-      // Sidewalks & curb
       ctx.fillStyle = "#d8d6c9";
       ctx.beginPath();
       ctx.moveTo(w * 0.26, h * 0.46);
@@ -162,7 +568,6 @@ const SAMPLE_PRESETS: SamplePreset[] = [
       ctx.closePath();
       ctx.fill();
 
-      // Asphalt roadway
       const road = ctx.createLinearGradient(0, h * 0.46, 0, h);
       road.addColorStop(0, "#4a5154");
       road.addColorStop(1, "#2f3538");
@@ -175,12 +580,10 @@ const SAMPLE_PRESETS: SamplePreset[] = [
       ctx.closePath();
       ctx.fill();
 
-      // Center dashed markings
       ctx.fillStyle = "rgba(244, 241, 228, 0.75)";
       ctx.fillRect(w * 0.496, h * 0.49, 4, h * 0.05);
       ctx.fillRect(w * 0.494, h * 0.57, 6, h * 0.07);
 
-      // Perspective zebra stripes
       ctx.fillStyle = "#f4f3ed";
       for (let i = 0; i < 6; i++) {
         const xTop = w * (0.22 + i * 0.096);
@@ -194,19 +597,17 @@ const SAMPLE_PRESETS: SamplePreset[] = [
         ctx.fill();
       }
 
-      // Pedestrian ground shadow
       ctx.fillStyle = "rgba(18, 25, 22, 0.32)";
       ctx.beginPath();
       ctx.ellipse(w * 0.42, h * 0.79, 20, 6, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Pedestrian figure (high-contrast jacket & walking stride)
       const px = w * 0.42;
       const py = h * 0.52;
       ctx.fillStyle = "#1f2d27";
       ctx.fillRect(px - 10, py + 52, 8, 30);
       ctx.fillRect(px + 2, py + 52, 8, 30);
-      ctx.fillStyle = "#e07a24"; // Warm amber coat
+      ctx.fillStyle = "#e07a24";
       ctx.beginPath();
       ctx.roundRect(px - 15, py + 15, 30, 40, 8);
       ctx.fill();
@@ -219,7 +620,6 @@ const SAMPLE_PRESETS: SamplePreset[] = [
       ctx.arc(px, py + 1, 11, Math.PI, Math.PI * 2);
       ctx.fill();
 
-      // Red octagonal STOP sign on right curb
       const sx = w * 0.79;
       const sy = h * 0.39;
       const sr = 27;
@@ -233,7 +633,7 @@ const SAMPLE_PRESETS: SamplePreset[] = [
       const drawOctagon = (radius: number) => {
         ctx.beginPath();
         for (let i = 0; i < 8; i++) {
-          const angle = (Math.PI / 8) + (i * Math.PI) / 4;
+          const angle = Math.PI / 8 + (i * Math.PI) / 4;
           const ox = sx + radius * Math.cos(angle);
           const oy = sy + radius * Math.sin(angle);
           if (i === 0) ctx.moveTo(ox, oy);
@@ -282,7 +682,6 @@ const SAMPLE_PRESETS: SamplePreset[] = [
     draw: (ctx, w, h) => {
       ctx.fillStyle = "#0e1411";
       ctx.fillRect(0, 0, w, h);
-      // Rack bezel
       ctx.fillStyle = "#17201b";
       ctx.strokeStyle = "#2b3b32";
       ctx.lineWidth = 2;
@@ -291,7 +690,6 @@ const SAMPLE_PRESETS: SamplePreset[] = [
       ctx.fill();
       ctx.stroke();
 
-      // Left nominal status column
       ctx.fillStyle = "#101714";
       ctx.beginPath();
       ctx.roundRect(42, 44, 156, h - 88, 8);
@@ -307,8 +705,14 @@ const SAMPLE_PRESETS: SamplePreset[] = [
         ctx.fillRect(56, 86 + i * 36, 92 + (i % 2) * 20, 18);
       }
 
-      // Right critical warning panel with red glow
-      const glow = ctx.createRadialGradient(w * 0.69, h * 0.52, 12, w * 0.69, h * 0.52, 110);
+      const glow = ctx.createRadialGradient(
+        w * 0.69,
+        h * 0.52,
+        12,
+        w * 0.69,
+        h * 0.52,
+        110,
+      );
       glow.addColorStop(0, "rgba(220, 38, 38, 0.34)");
       glow.addColorStop(1, "rgba(220, 38, 38, 0)");
       ctx.fillStyle = glow;
@@ -362,20 +766,17 @@ const SAMPLE_PRESETS: SamplePreset[] = [
       },
     },
     draw: (ctx, w, h) => {
-      // Warm architectural timber tabletop
       const wood = ctx.createLinearGradient(0, 0, w, h);
       wood.addColorStop(0, "#e8dec8");
       wood.addColorStop(1, "#d6c5a3");
       ctx.fillStyle = wood;
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle desk mat
       ctx.fillStyle = "#2b3831";
       ctx.beginPath();
       ctx.roundRect(w * 0.28, h * 0.16, w * 0.44, h * 0.68, 12);
       ctx.fill();
 
-      // Laptop center
       ctx.fillStyle = "#d9ddd8";
       ctx.beginPath();
       ctx.roundRect(w * 0.33, h * 0.24, w * 0.34, h * 0.46, 8);
@@ -391,7 +792,6 @@ const SAMPLE_PRESETS: SamplePreset[] = [
       ctx.fillStyle = "#95a39b";
       ctx.fillRect(w * 0.36, h * 0.56, w * 0.28, h * 0.1);
 
-      // Terracotta coffee mug on left
       ctx.fillStyle = "rgba(31, 45, 39, 0.18)";
       ctx.beginPath();
       ctx.arc(w * 0.16 + 5, h * 0.58 + 5, 32, 0, Math.PI * 2);
@@ -410,7 +810,6 @@ const SAMPLE_PRESETS: SamplePreset[] = [
       ctx.arc(w * 0.16, h * 0.58, 22, 0, Math.PI * 2);
       ctx.fill();
 
-      // Potted green herb plant on right
       const px = w * 0.84;
       const py = h * 0.46;
       ctx.fillStyle = "rgba(31, 45, 39, 0.18)";
@@ -485,35 +884,63 @@ function inferAudioFormat(fileName: string, mime: string): string {
   return "wav";
 }
 
-function renderPresetToFile(preset: SamplePreset): Promise<File | null> {
+function renderCanvasToFile(
+  draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void,
+  fileName: string,
+  w = 640,
+  h = 400,
+): Promise<File | null> {
   return new Promise((resolve) => {
     const canvas = document.createElement("canvas");
-    canvas.width = 640;
-    canvas.height = 400;
+    canvas.width = w;
+    canvas.height = h;
     const ctx = canvas.getContext("2d");
-    if (ctx) preset.draw(ctx, canvas.width, canvas.height);
+    if (ctx) draw(ctx, canvas.width, canvas.height);
     canvas.toBlob((blob) => {
       if (!blob) {
         resolve(null);
         return;
       }
-      resolve(new File([blob], `${preset.id}.png`, { type: "image/png" }));
+      resolve(new File([blob], fileName, { type: "image/png" }));
     }, "image/png");
   });
 }
 
+function sanitizeAssetKey(raw: string, fallback: string): string {
+  const cleaned = raw
+    .replace(/\.[^.]+$/, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9_]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 20);
+  if (!cleaned || cleaned === "scene" || cleaned === "img" || cleaned === "clip") {
+    return fallback;
+  }
+  return cleaned;
+}
+
 export function OmniStudioLab() {
-  const [activePresetId, setActivePresetId] = useState<string>(SAMPLE_PRESETS[0].id);
+  const [mode, setMode] = useState<StudioMode>("single");
+  const [activePresetId, setActivePresetId] = useState<string>(
+    SAMPLE_PRESETS[0].id,
+  );
+  const [activeDualPresetId, setActiveDualPresetId] = useState<string>(
+    DUAL_PRESETS[0].id,
+  );
   const [stateText, setStateText] = useState(SAMPLE_PRESETS[0].stateText);
   const [questionsJson, setQuestionsJson] = useState(
     JSON.stringify(SAMPLE_PRESETS[0].questions, null, 2),
   );
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [exemplars, setExemplars] = useState<ExemplarItem[]>([]);
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [boxZoom, setBoxZoom] = useState(false);
+  const [presenceThreshold, setPresenceThreshold] = useState(0.5);
   const [busy, setBusy] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const [exemplarDragOver, setExemplarDragOver] = useState(false);
   const [hoveredBox, setHoveredBox] = useState<string | null>(null);
   const [copiedJson, setCopiedJson] = useState(false);
   const [error, setError] = useState("");
@@ -521,7 +948,13 @@ export function OmniStudioLab() {
   const [lastRequestPreview, setLastRequestPreview] = useState<unknown>(null);
   const [latencyMs, setLatencyMs] = useState<number | null>(null);
   const imgInputRef = useRef<HTMLInputElement>(null);
+  const exemplarInputRef = useRef<HTMLInputElement>(null);
   const audioInputRef = useRef<HTMLInputElement>(null);
+  const exemplarsRef = useRef<ExemplarItem[]>([]);
+
+  useEffect(() => {
+    exemplarsRef.current = exemplars;
+  }, [exemplars]);
 
   const setPreviewImage = useCallback((file: File | null) => {
     setImageUrl((prev) => {
@@ -529,6 +962,15 @@ export function OmniStudioLab() {
       return file ? URL.createObjectURL(file) : null;
     });
     setImageFile(file);
+    setResult(null);
+    setHoveredBox(null);
+  }, []);
+
+  const replaceExemplars = useCallback((next: ExemplarItem[]) => {
+    setExemplars((prev) => {
+      for (const item of prev) URL.revokeObjectURL(item.url);
+      return next;
+    });
     setResult(null);
     setHoveredBox(null);
   }, []);
@@ -544,7 +986,7 @@ export function OmniStudioLab() {
 
   const loadSamplePreset = useCallback(
     async (preset: SamplePreset) => {
-      const file = await renderPresetToFile(preset);
+      const file = await renderCanvasToFile(preset.draw, `${preset.id}.png`);
       if (!file) return;
       setActivePresetId(preset.id);
       setPreviewImage(file);
@@ -555,18 +997,129 @@ export function OmniStudioLab() {
     [setPreviewImage],
   );
 
+  const loadDualPreset = useCallback(
+    async (preset: DualPreset) => {
+      const sceneFile = await renderCanvasToFile(
+        preset.drawScene,
+        `${preset.id}-scene.png`,
+        640,
+        400,
+      );
+      if (!sceneFile) return;
+      const items: ExemplarItem[] = [];
+      const questions: Record<string, unknown> = {};
+      for (const ex of preset.exemplars) {
+        const f = await renderCanvasToFile(ex.draw, `${ex.key}.png`, 160, 160);
+        if (!f) continue;
+        items.push({
+          key: ex.key,
+          label: ex.label,
+          file: f,
+          url: URL.createObjectURL(f),
+        });
+        questions[ex.qid] = {
+          type: "box",
+          instructions: ex.instructions,
+        };
+      }
+      setActiveDualPresetId(preset.id);
+      setBoxZoom(Boolean(preset.recommendedZoom));
+      setPreviewImage(sceneFile);
+      replaceExemplars(items);
+      setStateText(preset.stateText);
+      setQuestionsJson(JSON.stringify(questions, null, 2));
+      setError("");
+    },
+    [setPreviewImage, replaceExemplars],
+  );
+
+  const switchMode = useCallback(
+    (nextMode: StudioMode) => {
+      if (nextMode === mode) return;
+      setMode(nextMode);
+      setResult(null);
+      setHoveredBox(null);
+      setError("");
+      if (nextMode === "dual") {
+        void loadDualPreset(DUAL_PRESETS[0]);
+      } else {
+        replaceExemplars([]);
+        setBoxZoom(false);
+        void loadSamplePreset(SAMPLE_PRESETS[0]);
+      }
+    },
+    [mode, loadDualPreset, loadSamplePreset, replaceExemplars],
+  );
+
+  const addCustomExemplar = useCallback(
+    (file: File) => {
+      if (exemplarsRef.current.length >= 4) {
+        setError("Attach up to 4 visual exemplars per cross-reference query.");
+        return;
+      }
+      const existingKeys = new Set(exemplarsRef.current.map((e) => e.key));
+      let key = sanitizeAssetKey(file.name, `ref_${exemplarsRef.current.length + 1}`);
+      let suffix = 2;
+      while (existingKeys.has(key)) {
+        key = `${key.slice(0, 16)}_${suffix++}`;
+      }
+      const nextItem: ExemplarItem = {
+        key,
+        label: file.name.replace(/\.[^.]+$/, "").slice(0, 22) || key,
+        file,
+        url: URL.createObjectURL(file),
+      };
+      setExemplars((prev) => [...prev, nextItem]);
+      setQuestionsJson((prevJson) => {
+        try {
+          const parsed = JSON.parse(prevJson) as Record<string, unknown>;
+          parsed[`locate_${key}`] = {
+            type: "box",
+            instructions: `Locate <${key}> inside <scene>.`,
+          };
+          return JSON.stringify(parsed, null, 2);
+        } catch {
+          return prevJson;
+        }
+      });
+      setResult(null);
+      setError("");
+    },
+    [],
+  );
+
+  const removeExemplar = useCallback((key: string) => {
+    setExemplars((prev) => {
+      const target = prev.find((item) => item.key === key);
+      if (target) URL.revokeObjectURL(target.url);
+      return prev.filter((item) => item.key !== key);
+    });
+    setQuestionsJson((prevJson) => {
+      try {
+        const parsed = JSON.parse(prevJson) as Record<string, unknown>;
+        delete parsed[`locate_${key}`];
+        return JSON.stringify(parsed, null, 2);
+      } catch {
+        return prevJson;
+      }
+    });
+    setResult(null);
+  }, []);
+
   // Auto-load the flagship Road Crossing scene on first paint so visitors
   // can hit "Run with herb-omni" in one click without facing an empty dropzone.
   useEffect(() => {
     let cancelled = false;
-    renderPresetToFile(SAMPLE_PRESETS[0]).then((file) => {
-      if (cancelled || !file) return;
-      setImageUrl((prev) => {
-        if (prev) return prev;
-        return URL.createObjectURL(file);
-      });
-      setImageFile((prev) => prev ?? file);
-    });
+    renderCanvasToFile(SAMPLE_PRESETS[0].draw, `${SAMPLE_PRESETS[0].id}.png`).then(
+      (file) => {
+        if (cancelled || !file) return;
+        setImageUrl((prev) => {
+          if (prev) return prev;
+          return URL.createObjectURL(file);
+        });
+        setImageFile((prev) => prev ?? file);
+      },
+    );
     return () => {
       cancelled = true;
     };
@@ -581,9 +1134,13 @@ export function OmniStudioLab() {
         if (item.type.startsWith("image/")) {
           const file = item.getAsFile();
           if (file) {
-            setActivePresetId("custom");
-            setPreviewImage(file);
-            setError("");
+            if (mode === "dual" && imageFile) {
+              addCustomExemplar(file);
+            } else {
+              setActivePresetId("custom");
+              setPreviewImage(file);
+              setError("");
+            }
             break;
           }
         }
@@ -591,12 +1148,13 @@ export function OmniStudioLab() {
     };
     window.addEventListener("paste", onPaste);
     return () => window.removeEventListener("paste", onPaste);
-  }, [setPreviewImage]);
+  }, [mode, imageFile, setPreviewImage, addCustomExemplar]);
 
   useEffect(() => {
     return () => {
       if (imageUrl) URL.revokeObjectURL(imageUrl);
       if (audioUrl) URL.revokeObjectURL(audioUrl);
+      for (const item of exemplarsRef.current) URL.revokeObjectURL(item.url);
     };
   }, [imageUrl, audioUrl]);
 
@@ -624,6 +1182,18 @@ export function OmniStudioLab() {
     }
   }
 
+  function handleExemplarDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setExemplarDragOver(false);
+    const file = event.dataTransfer.files?.[0];
+    if (!file) return;
+    if (file.type.startsWith("image/")) {
+      addCustomExemplar(file);
+    } else {
+      setError("Drop an image file (PNG/JPG/WebP) to add a visual exemplar.");
+    }
+  }
+
   async function copyJsonPreview() {
     try {
       await navigator.clipboard.writeText(
@@ -648,14 +1218,25 @@ export function OmniStudioLab() {
     const stateObj: Record<string, unknown> = { text: stateText.trim() };
     const form = new FormData();
 
+    const primaryAssetKey = mode === "dual" ? "scene" : "img";
     if (imageFile) {
-      assets.img = {
+      assets[primaryAssetKey] = {
         type: "image",
         format: inferImageFormat(imageFile.name, imageFile.type),
-        part: "img",
+        part: primaryAssetKey,
       };
-      stateObj.image = { $asset: "img" };
-      form.append("img", imageFile, imageFile.name);
+      stateObj.image = { $asset: primaryAssetKey };
+      form.append(primaryAssetKey, imageFile, imageFile.name);
+    }
+    if (mode === "dual") {
+      for (const ex of exemplars) {
+        assets[ex.key] = {
+          type: "image",
+          format: inferImageFormat(ex.file.name, ex.file.type),
+          part: ex.key,
+        };
+        form.append(ex.key, ex.file, ex.file.name);
+      }
     }
     if (audioFile) {
       assets.clip = {
@@ -673,6 +1254,7 @@ export function OmniStudioLab() {
       questions: parsedQuestions,
     };
     if (Object.keys(assets).length) reqPayload.assets = assets;
+    if (mode === "dual" && boxZoom) reqPayload.box_zoom = true;
     form.append("request", JSON.stringify(reqPayload));
     setLastRequestPreview(reqPayload);
 
@@ -733,6 +1315,22 @@ export function OmniStudioLab() {
     boxEntries.map(([qid], idx) => [qid, BOX_COLORS[idx % BOX_COLORS.length]]),
   );
 
+  // Map exemplar asset keys -> matching box qid (by `locate_<key>` or instruction reference)
+  const exemplarToBoxQid = new Map<string, string>();
+  if (mode === "dual") {
+    for (const ex of exemplars) {
+      const direct = boxEntries.find(([qid]) => qid === `locate_${ex.key}`);
+      if (direct) {
+        exemplarToBoxQid.set(ex.key, direct[0]);
+      } else {
+        const fuzzy = boxEntries.find(([qid]) =>
+          qid.toLowerCase().includes(ex.key.toLowerCase().split("_")[0]),
+        );
+        if (fuzzy) exemplarToBoxQid.set(ex.key, fuzzy[0]);
+      }
+    }
+  }
+
   let questionCount = 0;
   try {
     questionCount = Object.keys(JSON.parse(questionsJson) ?? {}).length;
@@ -749,7 +1347,7 @@ export function OmniStudioLab() {
             <Eye size={22} aria-hidden="true" /> Herb Omni Studio
           </h1>
           <p className="muted">
-            Evaluate images and audio in ~5ms GPU via{" "}
+            Evaluate single scenes or cross-reference visual exemplars in ~5ms GPU via{" "}
             <code>herb.ericlewis.ai/v1/systemone</code> with calibrated{" "}
             <code>noul</code>, <code>choice</code>, <code>score</code>, and{" "}
             <code>box</code> localization.
@@ -764,25 +1362,54 @@ export function OmniStudioLab() {
             <div className="omni-step-heading">
               <span className="omni-step-num">01</span>
               <strong>Scene &amp; Media</strong>
+              <div className="omni-mode-switch" role="group" aria-label="Studio mode">
+                <button
+                  type="button"
+                  className={mode === "single" ? "is-active" : ""}
+                  onClick={() => switchMode("single")}
+                >
+                  Single Image
+                </button>
+                <button
+                  type="button"
+                  className={mode === "dual" ? "is-active" : ""}
+                  onClick={() => switchMode("dual")}
+                >
+                  <Layers size={12} aria-hidden="true" /> Find Exemplar (2-Image)
+                </button>
+              </div>
             </div>
             <div className="omni-btn-row">
-              {SAMPLE_PRESETS.map((preset) => (
+              {mode === "single"
+                ? SAMPLE_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className={`button quiet omni-preset-btn${activePresetId === preset.id ? " is-active" : ""}`}
+                      onClick={() => loadSamplePreset(preset)}
+                    >
+                      <ImageIcon size={13} aria-hidden="true" /> {preset.label}
+                    </button>
+                  ))
+                : DUAL_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className={`button quiet omni-preset-btn${activeDualPresetId === preset.id ? " is-active" : ""}`}
+                      onClick={() => loadDualPreset(preset)}
+                    >
+                      <ScanSearch size={13} aria-hidden="true" /> {preset.label}
+                    </button>
+                  ))}
+              {mode === "single" && (
                 <button
-                  key={preset.id}
                   type="button"
-                  className={`button quiet omni-preset-btn${activePresetId === preset.id ? " is-active" : ""}`}
-                  onClick={() => loadSamplePreset(preset)}
+                  className={`button quiet omni-preset-btn${audioFile ? " is-active" : ""}`}
+                  onClick={() => generateAudioSample(880, "chime-880hz")}
                 >
-                  <ImageIcon size={13} aria-hidden="true" /> {preset.label}
+                  <Mic size={13} aria-hidden="true" /> Chime WAV
                 </button>
-              ))}
-              <button
-                type="button"
-                className={`button quiet omni-preset-btn${audioFile ? " is-active" : ""}`}
-                onClick={() => generateAudioSample(880, "chime-880hz")}
-              >
-                <Mic size={13} aria-hidden="true" /> Chime WAV
-              </button>
+              )}
               <button
                 type="button"
                 className="button primary omni-run-btn"
@@ -795,81 +1422,191 @@ export function OmniStudioLab() {
             </div>
           </div>
 
-          <div
-            className={`omni-drop-surface${dragOver ? " is-drag-over" : ""}${busy ? " is-scanning" : ""}`}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDragOver(true);
-            }}
-            onDragLeave={() => setDragOver(false)}
-            onDrop={handleDrop}
-          >
-            {imageUrl ? (
-              <div className="omni-canvas-stage">
-                <img src={imageUrl} alt="Uploaded multimodal input" />
-                {busy && <div className="omni-scan-beam" aria-hidden="true" />}
-                {boxEntries.length > 0 && (
-                  <div
-                    className="omni-box-layer"
-                    aria-label="Bounding box predictions"
-                  >
-                    {boxEntries.map(([qid, ans], idx) => {
-                      const color = boxColorById.get(qid) ?? BOX_COLORS[0];
-                      const left = Math.max(0, Math.min(100, ans.box.left * 100));
-                      const top = Math.max(0, Math.min(100, ans.box.top * 100));
-                      const width = Math.max(
-                        2,
-                        Math.min(100 - left, (ans.box.right - ans.box.left) * 100),
-                      );
-                      const height = Math.max(
-                        2,
-                        Math.min(100 - top, (ans.box.bottom - ans.box.top) * 100),
-                      );
-                      const isHot = hoveredBox === qid;
-                      const isDim = hoveredBox !== null && !isHot;
-                      const labelInside = top < 11;
-                      return (
-                        <div
-                          key={qid}
-                          className={`omni-reticle${isHot ? " is-hot" : ""}${isDim ? " is-dim" : ""}`}
-                          style={
-                            {
-                              left: `${left}%`,
-                              top: `${top}%`,
-                              width: `${width}%`,
-                              height: `${height}%`,
-                              "--box-color": color,
-                              animationDelay: `${idx * 70}ms`,
-                            } as CSSProperties
-                          }
-                          onMouseEnter={() => setHoveredBox(qid)}
-                          onMouseLeave={() => setHoveredBox(null)}
-                        >
-                          <span
-                            className={`omni-reticle-tag${labelInside ? " is-inside" : ""}`}
+          <div className={mode === "dual" ? "omni-dual-stage" : ""}>
+            <div
+              className={`omni-drop-surface${dragOver ? " is-drag-over" : ""}${busy ? " is-scanning" : ""}`}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragOver(true);
+              }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={handleDrop}
+            >
+              {mode === "dual" && (
+                <div className="omni-stage-meta">
+                  <span>
+                    TARGET SCENE <code>&lt;scene&gt;</code>
+                  </span>
+                  <label className="omni-zoom-toggle">
+                    <input
+                      type="checkbox"
+                      checked={boxZoom}
+                      onChange={(e) => setBoxZoom(e.target.checked)}
+                    />
+                    <span>High-DPI 2x Zoom</span>
+                  </label>
+                </div>
+              )}
+              {imageUrl ? (
+                <div className="omni-canvas-stage">
+                  <img src={imageUrl} alt="Uploaded multimodal input" />
+                  {busy && <div className="omni-scan-beam" aria-hidden="true" />}
+                  {boxEntries.length > 0 && (
+                    <div
+                      className="omni-box-layer"
+                      aria-label="Bounding box predictions"
+                    >
+                      {boxEntries.map(([qid, ans], idx) => {
+                        const color = boxColorById.get(qid) ?? BOX_COLORS[0];
+                        const isPresent = ans.confidence >= presenceThreshold;
+                        const isHot = hoveredBox === qid;
+                        const isDim = hoveredBox !== null && !isHot;
+                        if (!isPresent && !isHot) return null;
+                        const left = Math.max(0, Math.min(100, ans.box.left * 100));
+                        const top = Math.max(0, Math.min(100, ans.box.top * 100));
+                        const width = Math.max(
+                          2,
+                          Math.min(100 - left, (ans.box.right - ans.box.left) * 100),
+                        );
+                        const height = Math.max(
+                          2,
+                          Math.min(100 - top, (ans.box.bottom - ans.box.top) * 100),
+                        );
+                        const labelInside = top < 11;
+                        return (
+                          <div
+                            key={qid}
+                            className={`omni-reticle${isHot ? " is-hot" : ""}${isDim ? " is-dim" : ""}${!isPresent ? " is-ghost" : ""}`}
+                            style={
+                              {
+                                left: `${left}%`,
+                                top: `${top}%`,
+                                width: `${width}%`,
+                                height: `${height}%`,
+                                "--box-color": color,
+                                animationDelay: `${idx * 70}ms`,
+                              } as CSSProperties
+                            }
+                            onMouseEnter={() => setHoveredBox(qid)}
+                            onMouseLeave={() => setHoveredBox(null)}
                           >
-                            <Crosshair size={10} aria-hidden="true" />
-                            <span>{qid}</span>
-                            <b>{Math.round(ans.confidence * 100)}%</b>
-                          </span>
-                          <i className="corner tl" aria-hidden="true" />
-                          <i className="corner tr" aria-hidden="true" />
-                          <i className="corner bl" aria-hidden="true" />
-                          <i className="corner br" aria-hidden="true" />
+                            <span
+                              className={`omni-reticle-tag${labelInside ? " is-inside" : ""}`}
+                            >
+                              <Crosshair size={10} aria-hidden="true" />
+                              <span>{isPresent ? qid : `${qid} (suppressed)`}</span>
+                              <b>{Math.round(ans.confidence * 100)}%</b>
+                            </span>
+                            <i className="corner tl" aria-hidden="true" />
+                            <i className="corner tr" aria-hidden="true" />
+                            <i className="corner bl" aria-hidden="true" />
+                            <i className="corner br" aria-hidden="true" />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="omni-empty-stage">
+                  <ImageIcon size={28} aria-hidden="true" />
+                  <p>
+                    Drop or paste an image (<code>⌘V</code>), or pick a sample scene
+                    above to localize objects.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {mode === "dual" && (
+              <aside
+                className={`omni-exemplar-dock${exemplarDragOver ? " is-drag-over" : ""}`}
+                aria-label="Visual query exemplars"
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setExemplarDragOver(true);
+                }}
+                onDragLeave={() => setExemplarDragOver(false)}
+                onDrop={handleExemplarDrop}
+              >
+                <div className="omni-stage-meta">
+                  <span>VISUAL EXEMPLARS</span>
+                  <span className="omni-q-count">{exemplars.length}/4</span>
+                </div>
+                <div className="omni-exemplar-list">
+                  {exemplars.map((ex, idx) => {
+                    const qid = exemplarToBoxQid.get(ex.key);
+                    const boxAns = qid ? result?.answers?.[qid] : undefined;
+                    const color =
+                      (qid && boxColorById.get(qid)) ||
+                      BOX_COLORS[idx % BOX_COLORS.length];
+                    const isHot = Boolean(qid && hoveredBox === qid);
+                    const conf =
+                      boxAns && boxAns.type === "box" ? boxAns.confidence : null;
+                    const isPresent = conf != null && conf >= presenceThreshold;
+                    return (
+                      <div
+                        key={ex.key}
+                        className={`omni-exemplar-card${isHot ? " is-hot" : ""}`}
+                        style={{ "--box-color": color } as CSSProperties}
+                        onMouseEnter={() => {
+                          if (qid) setHoveredBox(qid);
+                        }}
+                        onMouseLeave={() => {
+                          if (qid) setHoveredBox(null);
+                        }}
+                      >
+                        <img src={ex.url} alt={ex.label} />
+                        <div className="omni-exemplar-info">
+                          <div className="omni-exemplar-top">
+                            <span className="omni-box-swatch" aria-hidden="true" />
+                            <code>&lt;{ex.key}&gt;</code>
+                            <button
+                              type="button"
+                              className="omni-exemplar-rm"
+                              aria-label={`Remove ${ex.key}`}
+                              onClick={() => removeExemplar(ex.key)}
+                            >
+                              <X size={12} />
+                            </button>
+                          </div>
+                          <span className="omni-exemplar-lbl">{ex.label}</span>
+                          {conf != null && (
+                            <span
+                              className={`omni-presence-badge${isPresent ? " is-present" : " is-absent"}`}
+                            >
+                              {isPresent
+                                ? `Located · ${Math.round(conf * 100)}%`
+                                : `Not in scene · ${Math.round(conf * 100)}%`}
+                            </span>
+                          )}
                         </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="omni-empty-stage">
-                <ImageIcon size={28} aria-hidden="true" />
-                <p>
-                  Drop or paste an image (<code>⌘V</code>), or pick a sample scene
-                  above to localize objects.
-                </p>
-              </div>
+                      </div>
+                    );
+                  })}
+                  {exemplars.length < 4 && (
+                    <button
+                      type="button"
+                      className="omni-exemplar-add"
+                      onClick={() => exemplarInputRef.current?.click()}
+                    >
+                      <Plus size={15} aria-hidden="true" />
+                      <span>Add exemplar crop</span>
+                    </button>
+                  )}
+                </div>
+                <input
+                  ref={exemplarInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  hidden
+                  onChange={(e) => {
+                    const f = e.target.files?.[0] ?? null;
+                    if (f) addCustomExemplar(f);
+                    e.target.value = "";
+                  }}
+                />
+              </aside>
             )}
           </div>
 
@@ -893,7 +1630,11 @@ export function OmniStudioLab() {
               onClick={() => imgInputRef.current?.click()}
             >
               <Upload size={14} aria-hidden="true" />{" "}
-              {imageFile ? `Image: ${imageFile.name}` : "Upload image"}
+              {imageFile
+                ? `${mode === "dual" ? "Scene" : "Image"}: ${imageFile.name}`
+                : mode === "dual"
+                  ? "Upload scene"
+                  : "Upload image"}
             </button>
             {imageFile && (
               <button
@@ -934,7 +1675,11 @@ export function OmniStudioLab() {
                 <Trash2 size={14} />
               </button>
             )}
-            <span className="omni-drop-hint">Tip: Drag &amp; drop or paste (⌘V) any photo</span>
+            <span className="omni-drop-hint">
+              {mode === "dual"
+                ? "Drop scene left · drop exemplar right (or ⌘V)"
+                : "Tip: Drag & drop or paste (⌘V) any photo"}
+            </span>
           </div>
 
           {audioUrl && (
@@ -964,7 +1709,9 @@ export function OmniStudioLab() {
               <span className="omni-q-types">noul · choice · score · box</span>
             </summary>
             <label className="omni-field">
-              <span className="sr-only">Typed questions JSON (noul, choice, score, box)</span>
+              <span className="sr-only">
+                Typed questions JSON (noul, choice, score, box)
+              </span>
               <textarea
                 rows={9}
                 className="mono"
@@ -1013,15 +1760,37 @@ export function OmniStudioLab() {
             </div>
           )}
 
+          {boxEntries.length > 0 && (
+            <div className="omni-threshold-bar">
+              <label htmlFor="omni-presence-threshold">
+                <span>Box presence threshold (zero API calls)</span>
+                <strong>{Math.round(presenceThreshold * 100)}%</strong>
+              </label>
+              <input
+                id="omni-presence-threshold"
+                type="range"
+                min={0.1}
+                max={0.95}
+                step={0.05}
+                value={presenceThreshold}
+                onChange={(e) => setPresenceThreshold(Number(e.target.value))}
+              />
+            </div>
+          )}
+
           {!result ? (
             <div className="omni-ready-card">
               <Sparkles size={20} aria-hidden="true" />
               <div>
-                <strong>Ready for live multimodal inference</strong>
+                <strong>
+                  {mode === "dual"
+                    ? "Ready for dual-image exemplar grounding"
+                    : "Ready for live multimodal inference"}
+                </strong>
                 <p className="muted">
-                  Scene loaded with {questionCount} parallel typed questions. Click{" "}
-                  <strong>Run with herb-omni</strong> to watch calibrated probabilities
-                  and bounding reticles snap into place.
+                  {mode === "dual"
+                    ? `Target <scene> + ${exemplars.length} visual exemplar${exemplars.length === 1 ? "" : "s"} loaded. Click Run with herb-omni to localize each reference inside the scene.`
+                    : `Scene loaded with ${questionCount} parallel typed questions. Click Run with herb-omni to watch calibrated probabilities and bounding reticles snap into place.`}
                 </p>
               </div>
             </div>
@@ -1030,10 +1799,12 @@ export function OmniStudioLab() {
               {Object.entries(result.answers).map(([qid, ans]) => {
                 const boxColor = boxColorById.get(qid);
                 const isHot = hoveredBox === qid;
+                const isAbsentBox =
+                  ans.type === "box" && ans.confidence < presenceThreshold;
                 return (
                   <article
                     key={qid}
-                    className={`omni-answer-card omni-type-${ans.type}${isHot ? " is-hot" : ""}`}
+                    className={`omni-answer-card omni-type-${ans.type}${isHot ? " is-hot" : ""}${isAbsentBox ? " is-absent" : ""}`}
                     style={
                       boxColor
                         ? ({ "--box-color": boxColor } as CSSProperties)
@@ -1118,18 +1889,28 @@ export function OmniStudioLab() {
                       </div>
                     )}
 
-                    {ans.type === "box" && (
-                      <div className="omni-box-readout">
-                        <span className="omni-box-swatch" aria-hidden="true" />
-                        <code>
-                          [{ans.box.left.toFixed(2)}, {ans.box.top.toFixed(2)} →{" "}
-                          {ans.box.right.toFixed(2)}, {ans.box.bottom.toFixed(2)}]
-                        </code>
-                        <span className="omni-conf-chip">
-                          {percent(ans.confidence)} conf
-                        </span>
-                      </div>
-                    )}
+                    {ans.type === "box" &&
+                      (isAbsentBox ? (
+                        <div className="omni-box-readout">
+                          <span className="omni-presence-badge is-absent">
+                            NOT FOUND IN SCENE · {percent(ans.confidence)} conf
+                          </span>
+                          <span className="omni-conf-chip">
+                            hover to preview ghost box
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="omni-box-readout">
+                          <span className="omni-box-swatch" aria-hidden="true" />
+                          <code>
+                            [{ans.box.left.toFixed(2)}, {ans.box.top.toFixed(2)} →{" "}
+                            {ans.box.right.toFixed(2)}, {ans.box.bottom.toFixed(2)}]
+                          </code>
+                          <span className="omni-conf-chip">
+                            {percent(ans.confidence)} conf
+                          </span>
+                        </div>
+                      ))}
                   </article>
                 );
               })}

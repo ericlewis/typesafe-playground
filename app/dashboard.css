@@ -2038,3 +2038,207 @@ body {
     transition: none;
   }
 }
+
+/* Dual-Image Cross-Reference Box Stage (SpatialBoxHead v2.5) */
+.omni-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  margin-left: 4px;
+}
+.omni-mode-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 9px;
+  transition: background 0.14s, color 0.14s;
+}
+.omni-mode-switch button.is-active {
+  background: var(--panel);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.omni-dual-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(175px, 0.9fr);
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 780px) {
+  .omni-dual-stage {
+    grid-template-columns: 1fr;
+  }
+}
+.omni-stage-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font: 600 10px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.omni-zoom-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font: 500 11px/1 inherit;
+  letter-spacing: 0;
+  color: var(--ink);
+  cursor: pointer;
+}
+.omni-exemplar-dock {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.omni-exemplar-dock.is-drag-over {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.omni-exemplar-list {
+  display: grid;
+  gap: 8px;
+}
+.omni-exemplar-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  transition: border-color 0.15s, transform 0.15s;
+}
+.omni-exemplar-card.is-hot {
+  border-color: var(--box-color, var(--accent));
+  transform: translateX(-2px);
+}
+.omni-exemplar-card img {
+  width: 48px;
+  height: 48px;
+  border-radius: 7px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.omni-exemplar-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.omni-exemplar-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+}
+.omni-exemplar-top code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-right: auto;
+}
+.omni-exemplar-rm {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 2px;
+  border-radius: 4px;
+}
+.omni-exemplar-rm:hover {
+  color: var(--error);
+  background: var(--soft);
+}
+.omni-exemplar-lbl {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.omni-exemplar-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: 9px;
+  border: 1.5px dashed var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.omni-exemplar-add:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--panel);
+}
+.omni-presence-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font: 600 10px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.omni-presence-badge.is-present {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.omni-presence-badge.is-absent {
+  background: color-mix(in srgb, var(--muted) 14%, transparent);
+  color: var(--muted);
+}
+.omni-reticle.is-ghost {
+  border-style: dashed;
+  background: transparent;
+  opacity: 0.72;
+}
+.omni-answer-card.is-absent {
+  border-style: dashed;
+  opacity: 0.85;
+}
+.omni-threshold-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+}
+.omni-threshold-bar label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+.omni-threshold-bar strong {
+  font: 600 11.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
