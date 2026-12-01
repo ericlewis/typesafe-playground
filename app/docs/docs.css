@@ -121,6 +121,63 @@
   color: #1f2d27;
 }
 
+.docs-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.docs-search-icon {
+  position: absolute;
+  left: 9px;
+  color: var(--docs-muted);
+  pointer-events: none;
+}
+
+.docs-search-input {
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 26px 5px 28px;
+  border-radius: 8px;
+  border: 1px solid var(--docs-line);
+  background: var(--docs-well);
+  color: var(--docs-ink);
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.docs-search-input:focus {
+  border-color: var(--docs-forest);
+  background: var(--docs-card);
+}
+
+.docs-search-clear {
+  position: absolute;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--docs-muted);
+  cursor: pointer;
+}
+
+.docs-search-clear:hover {
+  color: var(--docs-ink);
+}
+
+.docs-nav-empty {
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--docs-muted);
+}
+
 .docs-nav-list {
   list-style: none;
   margin: 0;

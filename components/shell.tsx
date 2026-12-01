@@ -26,7 +26,10 @@ import {
   Sparkles,
 } from "lucide-react";
 import { groupForPath, playgroundPages as pages } from "../lib/playground";
-const NARROW_RAIL_ROUTES = new Set(["/language/jev-chat"]);
+const NARROW_RAIL_ROUTES = new Set(["/language/jev-chat", "/docs"]);
+function isNarrowRailRoute(path: string): boolean {
+  return NARROW_RAIL_ROUTES.has(path) || path.startsWith("/docs/");
+}
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const sidebarRef = useRef<HTMLElement>(null);
@@ -37,9 +40,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const workspace = section?.examples.find(
     (example) => path === example.href || path.startsWith(`${example.href}/`),
   );
-  const [collapsed, setCollapsed] = useState(() =>
-    NARROW_RAIL_ROUTES.has(path),
-  );
+  const [collapsed, setCollapsed] = useState(() => isNarrowRailRoute(path));
   const [mobileOpen, setMobileOpen] = useState(false);
   /**
    * The chat studio is a reading surface, so it collapses the rail to its icon
@@ -50,13 +51,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
    */
   useEffect(() => {
     try {
-      if (NARROW_RAIL_ROUTES.has(path)) {
+      if (isNarrowRailRoute(path)) {
         setCollapsed(true);
         localStorage.setItem("typesafe-nav-collapsed", "true");
       } else
         setCollapsed(localStorage.getItem("typesafe-nav-collapsed") === "true");
     } catch {
-      setCollapsed(NARROW_RAIL_ROUTES.has(path));
+      setCollapsed(isNarrowRailRoute(path));
     }
   }, [path]);
   useEffect(() => {
@@ -357,6 +358,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <footer className="app-footer">
           <span>
             Herb Playground <span className="footer-dot">·</span>{" "}
+            <Link href="/docs" prefetch={false}>
+              API Docs
+            </Link>{" "}
+            <span className="footer-dot">·</span>{" "}
             <a
               href="https://drive.ericlewis.ai/"
               target="_blank"

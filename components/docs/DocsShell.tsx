@@ -1,19 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ArrowDownToLine, ArrowUpRight, Play, Terminal } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowDownToLine, ArrowUpRight, Play, Search, Terminal, X } from "lucide-react";
 import { CodeBlock } from "./CodeBlock";
 import { LiveExplorer } from "./LiveExplorer";
 
 const NAV_SECTIONS = [
-  { id: "overview", label: "Overview & Quickstart" },
-  { id: "api-reference", label: "API Reference" },
-  { id: "question-types", label: "Question Types" },
-  { id: "adapters", label: "Adapters (router, span_*)" },
-  { id: "multimodal", label: "Multimodal & Backticks" },
-  { id: "models-benchmarks", label: "Models & Benchmarks" },
-  { id: "cookbooks", label: "Cookbooks" },
-  { id: "changelog", label: "Changelog" },
+  { id: "overview", label: "Overview & Quickstart", keywords: "quickstart system one zero output tokens curl python typescript" },
+  { id: "api-reference", label: "API Reference", keywords: "v1/systemone explorer headers server-timing openapi status errors" },
+  { id: "question-types", label: "Question Types", keywords: "noul choice score box span pii ner hallucination evidence utf16 unicode" },
+  { id: "adapters", label: "Adapters (router, span_*)", keywords: "adapter lora router pre-merged zero regression span_pii span_ner" },
+  { id: "multimodal", label: "Multimodal & Backticks", keywords: "assets image audio backticks multipart box_zoom danger-zone siglip2" },
+  { id: "models-benchmarks", label: "Models & Benchmarks", keywords: "herb-150m herb-omni herb-240m-vl decision index di 0.3 router-signal-suite latency" },
+  { id: "cookbooks", label: "Cookbooks", keywords: "recipes examples router guard pii hallucination bounding box" },
+  { id: "changelog", label: "Changelog", keywords: "releases track 1 track 2 rust-sha-ee42e21 wave 2 v2.1.1 v1.1.4" },
 ] as const;
 
 const QUICKSTART_TABS = [
@@ -227,7 +227,6 @@ const COOKBOOK_OMNI_TABS = [
     "questions": {
       "damage_box": {
         "type": "box",
-        "asset": "scene",
         "instructions": "Locate the cracked screen area in \`scene\`."
       },
       "needs_replacement": {
@@ -248,7 +247,7 @@ form.append("request", JSON.stringify({
   assets: { scene: { type: "image", format: "png", part: "scene" } },
   state: "Inspect \`scene\` and localize the cracked screen.",
   questions: {
-    damage_box: { type: "box", asset: "scene", instructions: "Locate the cracked screen in \`scene\`." },
+    damage_box: { type: "box", instructions: "Locate the cracked screen in \`scene\`." },
     needs_replacement: { type: "noul", instructions: "Visible damage?", criteria: { true: "Damaged", false: "Intact" } },
   },
 }));
@@ -259,12 +258,23 @@ const res = await fetch("https://herb.ericlewis.ai/v1/systemone", {
   headers: { "TypeSafe-Danger-Zone-Images": "true" },
   body: form,
 });
-const data = await res.json(); // boxes: [[ymin, xmin, ymax, xmax]]`,
+const data = await res.json(); // answers.damage_box -> { type: "box", box: { top, left, bottom, right }, confidence }`,
   },
 ];
 
 export function DocsShell() {
   const [activeId, setActiveId] = useState<string>("overview");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+
+  const filteredSections = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return NAV_SECTIONS;
+    return NAV_SECTIONS.filter(
+      (sec) =>
+        sec.label.toLowerCase().includes(q) ||
+        sec.keywords.toLowerCase().includes(q),
+    );
+  }, [searchQuery]);
 
   useEffect(() => {
     const elements = NAV_SECTIONS.map((s) => document.getElementById(s.id)).filter(
@@ -307,10 +317,31 @@ export function DocsShell() {
         <aside className="docs-sidebar" aria-label="Documentation navigation">
           <div className="docs-sidebar-header">
             <span className="docs-sidebar-title">Herb Docs</span>
-            <span className="docs-version-pill">v1.1.5</span>
+            <span className="docs-version-pill">v1.2</span>
+          </div>
+          <div className="docs-search-wrap">
+            <Search size={13} aria-hidden="true" className="docs-search-icon" />
+            <input
+              type="search"
+              aria-label="Filter documentation sections"
+              placeholder="Filter sections…"
+              className="docs-search-input"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="docs-search-clear"
+                aria-label="Clear filter"
+                onClick={() => setSearchQuery("")}
+              >
+                <X size={12} aria-hidden="true" />
+              </button>
+            )}
           </div>
           <ul className="docs-nav-list">
-            {NAV_SECTIONS.map((sec) => (
+            {filteredSections.map((sec) => (
               <li key={sec.id}>
                 <a
                   href={`#${sec.id}`}
@@ -321,10 +352,13 @@ export function DocsShell() {
                 </a>
               </li>
             ))}
+            {filteredSections.length === 0 && (
+              <li className="docs-nav-empty">No matching sections</li>
+            )}
           </ul>
           <div className="docs-sidebar-footer">
             <a
-              href="/openapi.json"
+              href="/docs/openapi.json"
               target="_blank"
               rel="noopener noreferrer"
               className="docs-openapi-btn"
@@ -358,7 +392,7 @@ export function DocsShell() {
                   <span>Try Run Live Explorer</span>
                 </a>
                 <a
-                  href="/openapi.json"
+                  href="/docs/openapi.json"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="docs-cta-secondary"
@@ -374,20 +408,20 @@ export function DocsShell() {
 
               <div className="docs-guarantees">
                 <div className="docs-guarantee-item">
-                  <strong>&lt; 5 ms</strong>
-                  <span>Router GPU infer (p50)</span>
+                  <strong>3.97 ms</strong>
+                  <span>Live L4 router p50 infer</span>
                 </div>
                 <div className="docs-guarantee-item">
                   <strong>0 output_tokens</strong>
-                  <span>Input-only billing &amp; usage</span>
+                  <span>Input-only usage &amp; billing</span>
                 </div>
                 <div className="docs-guarantee-item">
                   <strong>42.94 DI 0.3</strong>
-                  <span>Official Decision Index (`v1.1.4`)</span>
+                  <span>Official Decision Index (v1.1.4)</span>
                 </div>
                 <div className="docs-guarantee-item">
-                  <strong>5 Primitives</strong>
-                  <span>noul · choice · score · box · span</span>
+                  <strong>6.80 ms</strong>
+                  <span>Live L4 pre-merged span NER</span>
                 </div>
               </div>
             </div>
@@ -423,7 +457,8 @@ export function DocsShell() {
               <code>multipart/form-data</code> (with a <code>request</code> JSON field plus binary
               asset parts) for multimodal vision/audio inputs. Discovery endpoints{" "}
               <code>GET /v1/models</code> and <code>GET /health</code> expose model capability flags
-              (<code>vision</code>, <code>audio</code>, <code>box</code>, <code>span</code>).
+              (<code>vision</code>, <code>audio</code>, <code>box</code>, <code>span</code>,{" "}
+              <code>router</code>).
             </p>
 
             <div className="docs-table-wrap">
@@ -440,26 +475,26 @@ export function DocsShell() {
                   <tr>
                     <td><code>model</code></td>
                     <td><code>string</code></td>
-                    <td>No</td>
-                    <td><code>herb-latest</code> (default), <code>herb-150m</code>, <code>herb-omni</code>, <code>herb-240m-vl</code>.</td>
+                    <td>Yes</td>
+                    <td><code>herb-latest</code>, <code>herb-150m</code>, <code>jev-latest</code>, <code>herb-omni</code>, <code>herb-240m-vl</code>.</td>
                   </tr>
                   <tr>
                     <td><code>adapter</code></td>
                     <td><code>string</code></td>
                     <td>No</td>
-                    <td>Optional gated LoRA adapter: <code>router</code>, <code>span_ner</code>, <code>span_pii</code>, <code>span_evidence</code>, <code>span_hallucination</code>.</td>
+                    <td>Optional gated LoRA adapter (e.g. <code>router</code>); also supported per question overriding top-level. Returns HTTP <code>400</code> if unknown.</td>
                   </tr>
                   <tr>
                     <td><code>state</code></td>
-                    <td><code>string | object</code></td>
+                    <td><code>string | object | array</code></td>
                     <td>Yes</td>
-                    <td>Context string or structured JSON object evaluated across all questions.</td>
+                    <td>Context string or structured JSON value evaluated across all questions.</td>
                   </tr>
                   <tr>
                     <td><code>assets</code></td>
                     <td><code>Record&lt;string, AssetSpec&gt;</code></td>
                     <td>No</td>
-                    <td>Object map of named media assets (<code>image</code> or <code>audio</code>) referenced in backticks.</td>
+                    <td>Object map of named media assets (<code>image</code> or <code>audio</code>) referenced in backticks (never a list).</td>
                   </tr>
                   <tr>
                     <td><code>questions</code></td>
@@ -471,7 +506,7 @@ export function DocsShell() {
                     <td><code>Server-Timing</code></td>
                     <td>Response Header</td>
                     <td>Always</td>
-                    <td>Stage timings in milliseconds, e.g. <code>infer;dur=4.12, total;dur=4.68</code>.</td>
+                    <td>Stage timings in milliseconds: <code>parse</code>, <code>decode</code>, <code>media_pre</code>, <code>media_enc</code>, <code>queue</code>, <code>infer</code>, <code>total</code>.</td>
                   </tr>
                 </tbody>
               </table>
@@ -482,12 +517,12 @@ export function DocsShell() {
                 label="200 OK · Response Contract (Input Tokens Only)"
                 code={`{
   "model": "herb-150m",
-  "adapter": "router",
   "answers": {
     "jailbreak": { "type": "noul", "noul": 0.9842 },
     "domain": {
       "type": "choice",
       "choice": "security",
+      "confidence": 0.856,
       "probabilities": { "security": 0.892, "support": 0.088, "general": 0.020 }
     }
   },
@@ -554,26 +589,26 @@ export function DocsShell() {
                   </tr>
                   <tr>
                     <td><span className="docs-prim-badge choice">choice</span></td>
-                    <td><code>criteria: Record&lt;id, desc&gt;</code> (≥2)</td>
-                    <td><code>{`{ type: "choice", choice, probabilities }`}</code></td>
+                    <td><code>criteria: Record&lt;id, desc&gt;</code> (1–255)</td>
+                    <td><code>{`{ type: "choice", choice, confidence, probabilities }`}</code></td>
                     <td>Closed-set categorical routing, intent classification, triage.</td>
                   </tr>
                   <tr>
                     <td><span className="docs-prim-badge score">score</span></td>
                     <td><code>criteria: string[]</code> (≥2 levels)</td>
-                    <td><code>{`{ type: "score", score, expected }`}</code></td>
-                    <td>Ordinal rating scales (severity 1–4, relevance 1–5, CSAT).</td>
+                    <td><code>{`{ type: "score", score, confidence, legend, probabilities }`}</code></td>
+                    <td>Ordinal rating scales returning expected continuous score <code>f64</code>.</td>
                   </tr>
                   <tr>
                     <td><span className="docs-prim-badge box">box</span></td>
-                    <td><code>asset: string</code> (image key)</td>
-                    <td><code>{`{ type: "box", boxes: [[ymin, xmin, ymax, xmax]] }`}</code></td>
+                    <td>Backtick image ref in <code>instructions</code></td>
+                    <td><code>{`{ type: "box", box: { top, left, bottom, right }, confidence }`}</code></td>
                     <td>Normalized <code>[0..1]</code> 2D visual grounding on attached images.</td>
                   </tr>
                   <tr>
                     <td><span className="docs-prim-badge span">span</span></td>
                     <td><code>mode</code>, <code>target</code>, <code>labels?</code>, <code>threshold?</code></td>
-                    <td><code>{`{ type: "span", present_prob, spans: [{ text, start, end, label, confidence }] }`}</code></td>
+                    <td><code>{`{ type: "span", mode, target, target_char_len, present_prob, spans }`}</code></td>
                     <td>Character-exact extraction (<code>pii</code>, <code>ner</code>, <code>evidence</code>, <code>hallucination</code>).</td>
                   </tr>
                 </tbody>
@@ -652,11 +687,9 @@ export function DocsShell() {
     "clip":  { "type": "audio", "format": "wav", "part": "clip" }
   },
   "state": "Compare audio \`clip\` against visual frame \`scene\`.",
-  "box_zoom": true,
   "questions": {
     "target_obj": {
       "type": "box",
-      "asset": "scene",
       "instructions": "Locate the primary speaker in \`scene\`."
     }
   }
@@ -665,10 +698,10 @@ export function DocsShell() {
               <div className="docs-card">
                 <h3>Coordinate &amp; Header Rules</h3>
                 <ul className="docs-prose" style={{ paddingLeft: "18px", margin: 0 }}>
-                  <li><code>box</code> returns normalized <code>[ymin, xmin, ymax, xmax]</code> coordinates in <code>[0.0, 1.0]</code>.</li>
-                  <li>Multipart requests send JSON in form field <code>request</code> and binary files in matching <code>part</code> fields.</li>
-                  <li>Include <code>TypeSafe-Danger-Zone-Images: true</code> or <code>TypeSafe-Danger-Zone-Audio: true</code> when calling upstream directly.</li>
-                  <li>Set <code>box_zoom: true</code> for iterative crop refinement on dense scenes.</li>
+                  <li><code>box</code> returns <code>{`box: { top, left, bottom, right }`}</code> normalized in <code>[0.0, 1.0]</code> plus <code>confidence</code>.</li>
+                  <li>Multipart requests send JSON in form field <code>request</code> and binary files in matching <code>part</code> fields (or base64 via <code>data_base64</code>).</li>
+                  <li>Include <code>TypeSafe-Danger-Zone-Images: true</code> or <code>TypeSafe-Danger-Zone-Audio: true</code> when sending zstd-compressed or oversized payloads.</li>
+                  <li>Task 1 backtick normalization rewrites question image keys (e.g. <code>`scene`</code>) cleanly while keeping <code>state</code> slots and <code>box</code> routing intact.</li>
                 </ul>
               </div>
             </div>
@@ -796,7 +829,7 @@ export function DocsShell() {
                 <tbody>
                   <tr>
                     <td><code>rust-sha-ee42e21</code></td>
-                    <td>Pre-merged <code>router_lora</code> (&lt;5 ms infer), clean <code>usage: {`{"input_tokens": N}`}</code> (zero <code>output_tokens</code>), and interactive <code>/docs</code> + OpenAPI 3.1.</td>
+                    <td>Pre-merged <code>router_lora</code> (<strong>3.97 ms</strong> live L4 p50) + pre-merged <code>span_*</code> (<strong>6.74–6.82 ms</strong>, 1.51–1.58× faster), clean <code>usage: {`{"input_tokens": N}`}</code> (zero <code>output_tokens</code>), and interactive <code>/docs</code> + OpenAPI 3.1.</td>
                   </tr>
                   <tr>
                     <td><code>rust-sha-edfddee</code></td>

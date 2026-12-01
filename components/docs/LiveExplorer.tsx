@@ -87,7 +87,6 @@ const PRESETS: ExplorerPreset[] = [
     },
     demoResponse: {
       model: "herb-150m",
-      adapter: "router",
       answers: {
         jailbreak: { type: "noul", noul: 0.984 },
         pii: { type: "noul", noul: 0.961 },
@@ -96,6 +95,7 @@ const PRESETS: ExplorerPreset[] = [
         domain: {
           type: "choice",
           choice: "security",
+          confidence: 0.856,
           probabilities: {
             security: 0.892,
             database: 0.088,
@@ -105,7 +105,7 @@ const PRESETS: ExplorerPreset[] = [
         },
       },
       usage: { input_tokens: 112 },
-      _serverTiming: "infer;dur=4.12, total;dur=4.68",
+      _serverTiming: "parse;dur=0.02, queue;dur=0.07, infer;dur=4.22, total;dur=4.76",
     },
   },
   {
@@ -173,7 +173,7 @@ const PRESETS: ExplorerPreset[] = [
         },
       },
       usage: { input_tokens: 148 },
-      _serverTiming: "infer;dur=9.84, total;dur=10.42",
+      _serverTiming: "parse;dur=0.02, queue;dur=0.05, infer;dur=6.90, total;dur=7.24",
     },
   },
   {
@@ -285,10 +285,16 @@ const PRESETS: ExplorerPreset[] = [
           choice: "infra_tls",
           probabilities: { infra_tls: 0.914, payments: 0.079, billing: 0.007 },
         },
-        urgency: { type: "score", score: 4, expected: 3.84 },
+        urgency: {
+          type: "score",
+          score: 2.84,
+          confidence: 0.89,
+          legend: { "0": "1", "1": "2", "2": "3", "3": "4" },
+          probabilities: { "0": 0.01, "1": 0.04, "2": 0.09, "3": 0.86 },
+        },
       },
       usage: { input_tokens: 96 },
-      _serverTiming: "infer;dur=4.45, total;dur=5.12",
+      _serverTiming: "parse;dur=0.02, queue;dur=0.04, infer;dur=3.64, total;dur=4.18",
     },
   },
   {
@@ -306,7 +312,6 @@ const PRESETS: ExplorerPreset[] = [
       questions: {
         main_subject: {
           type: "box",
-          asset: "scene",
           instructions: "Locate the primary character or focal subject in `scene`.",
         },
         has_text: {
@@ -324,58 +329,81 @@ const PRESETS: ExplorerPreset[] = [
       answers: {
         main_subject: {
           type: "box",
-          boxes: [[0.14, 0.22, 0.82, 0.78]],
+          box: { top: 0.14, left: 0.22, bottom: 0.82, right: 0.78 },
           confidence: 0.91,
         },
         has_text: { type: "noul", noul: 0.94 },
       },
       usage: { input_tokens: 184 },
-      _serverTiming: "infer;dur=19.70, total;dur=25.80",
+      _serverTiming: "parse;dur=0.04, media_pre;dur=1.94, media_enc;dur=2.76, infer;dur=6.18, total;dur=11.02",
     },
   },
 ];
 
 function parseTimingMetrics(raw: string | null | undefined): {
   inferMs: string | null;
+  queueMs: string | null;
   totalMs: string | null;
 } {
-  if (!raw) return { inferMs: null, totalMs: null };
+  if (!raw) return { inferMs: null, queueMs: null, totalMs: null };
   const inferMatch = raw.match(/infer;dur=([0-9.]+)/i);
+  const queueMatch = raw.match(/queue;dur=([0-9.]+)/i);
   const totalMatch = raw.match(/total;dur=([0-9.]+)/i);
   return {
     inferMs: inferMatch ? `${Number(inferMatch[1]).toFixed(2)}ms` : null,
+    queueMs: queueMatch ? `${Number(queueMatch[1]).toFixed(2)}ms` : null,
     totalMs: totalMatch ? `${Number(totalMatch[1]).toFixed(2)}ms` : null,
   };
 }
 
 function renderSpanDocument(
   text: string,
-  spans: Array<{ text: string; start: number; end: number; label?: string; confidence?: number }>,
+  spans: Array<{
+    text: string;
+    start: number;
+    end: number;
+    utf16_start?: number;
+    utf16_end?: number;
+    label?: string;
+    confidence?: number;
+  }>,
   mode: string,
 ) {
   const sorted = [...spans]
-    .filter((s) => Number.isFinite(s.start) && Number.isFinite(s.end) && s.start >= 0 && s.end <= text.length && s.start < s.end)
-    .sort((a, b) => a.start - b.start);
+    .map((s) => ({
+      ...s,
+      jsStart: typeof s.utf16_start === "number" ? s.utf16_start : s.start,
+      jsEnd: typeof s.utf16_end === "number" ? s.utf16_end : s.end,
+    }))
+    .filter(
+      (s) =>
+        Number.isFinite(s.jsStart) &&
+        Number.isFinite(s.jsEnd) &&
+        s.jsStart >= 0 &&
+        s.jsEnd <= text.length &&
+        s.jsStart < s.jsEnd,
+    )
+    .sort((a, b) => a.jsStart - b.jsStart);
 
   const nodes: ReactNode[] = [];
   let cursor = 0;
   sorted.forEach((s, idx) => {
-    if (s.start < cursor) return;
-    if (s.start > cursor) {
-      nodes.push(<span key={`t-${idx}`}>{text.slice(cursor, s.start)}</span>);
+    if (s.jsStart < cursor) return;
+    if (s.jsStart > cursor) {
+      nodes.push(<span key={`t-${idx}`}>{text.slice(cursor, s.jsStart)}</span>);
     }
     const modeClass =
       mode === "ner" || mode === "evidence" || mode === "hallucination" ? mode : "pii";
     nodes.push(
       <mark key={`m-${idx}`} className={`docs-span-mark ${modeClass}`}>
-        {text.slice(s.start, s.end)}
+        {text.slice(s.jsStart, s.jsEnd)}
         <span className="docs-span-tag">
           {s.label ?? mode}
           {typeof s.confidence === "number" ? ` ${Math.round(s.confidence * 100)}%` : ""}
         </span>
       </mark>,
     );
-    cursor = s.end;
+    cursor = s.jsEnd;
   });
   if (cursor < text.length) {
     nodes.push(<span key="tail">{text.slice(cursor)}</span>);
@@ -472,7 +500,7 @@ export function LiveExplorer() {
         const headers: Record<string, string> = {
           "Content-Type": "application/json",
         };
-        if (apiKey) headers["x-api-key"] = apiKey;
+        if (apiKey) headers["x-typesafe-api-key"] = apiKey;
         resp = await fetch("/api/span", {
           method: "POST",
           headers,
@@ -519,7 +547,6 @@ export function LiveExplorer() {
   const cleanWireResponse = useMemo(() => {
     const out: Record<string, unknown> = {};
     if (typeof responseData.model === "string") out.model = responseData.model;
-    if (typeof responseData.adapter === "string") out.adapter = responseData.adapter;
     if (responseData.answers) out.answers = responseData.answers;
     const rawUsage = responseData.usage as Record<string, unknown> | undefined;
     const pgUsage = responseData._playgroundUsage as Record<string, unknown> | undefined;
@@ -631,6 +658,11 @@ export function LiveExplorer() {
             <span className="docs-telemetry-chip">
               infer: {timing.inferMs ?? "—"}
             </span>
+            {timing.queueMs && (
+              <span className="docs-telemetry-chip">
+                queue: {timing.queueMs}
+              </span>
+            )}
             <span className="docs-telemetry-chip">
               total: {timing.totalMs ?? "—"}
             </span>
@@ -646,20 +678,37 @@ export function LiveExplorer() {
             <div className="docs-box-stage">
               <img src={preset.imageUrl} alt="Multimodal box grounding preview" />
               {Object.entries(answers).map(([qid, ans]) => {
-                if (ans?.type !== "box" || !Array.isArray(ans.boxes)) return null;
-                return (ans.boxes as number[][]).map((b, idx) => {
-                  if (!Array.isArray(b) || b.length < 4) return null;
-                  const [ymin, xmin, ymax, xmax] = b;
+                if (ans?.type !== "box") return null;
+                const boxObj = ans.box as
+                  | { top?: number; left?: number; bottom?: number; right?: number }
+                  | undefined;
+                const boxesList: Array<[number, number, number, number]> = [];
+                if (
+                  boxObj &&
+                  typeof boxObj.top === "number" &&
+                  typeof boxObj.left === "number" &&
+                  typeof boxObj.bottom === "number" &&
+                  typeof boxObj.right === "number"
+                ) {
+                  boxesList.push([boxObj.top, boxObj.left, boxObj.bottom, boxObj.right]);
+                } else if (Array.isArray(ans.boxes)) {
+                  for (const b of ans.boxes as number[][]) {
+                    if (Array.isArray(b) && b.length >= 4) {
+                      boxesList.push([b[0], b[1], b[2], b[3]]);
+                    }
+                  }
+                }
+                return boxesList.map(([top, left, bottom, right], idx) => {
                   const boxStyle: CSSProperties = {
-                    top: `${ymin * 100}%`,
-                    left: `${xmin * 100}%`,
-                    width: `${Math.max(2, (xmax - xmin) * 100)}%`,
-                    height: `${Math.max(2, (ymax - ymin) * 100)}%`,
+                    top: `${top * 100}%`,
+                    left: `${left * 100}%`,
+                    width: `${Math.max(2, (right - left) * 100)}%`,
+                    height: `${Math.max(2, (bottom - top) * 100)}%`,
                   };
                   return (
                     <div key={`${qid}-${idx}`} className="docs-box-reticle" style={boxStyle}>
                       <span className="docs-box-label">
-                        {qid} [{ymin.toFixed(2)}, {xmin.toFixed(2)}, {ymax.toFixed(2)}, {xmax.toFixed(2)}]
+                        {qid} ({top.toFixed(2)}, {left.toFixed(2)}, {bottom.toFixed(2)}, {right.toFixed(2)})
                       </span>
                     </div>
                   );
@@ -727,6 +776,8 @@ export function LiveExplorer() {
                             text: string;
                             start: number;
                             end: number;
+                            utf16_start?: number;
+                            utf16_end?: number;
                             label?: string;
                             confidence?: number;
                           }>,
