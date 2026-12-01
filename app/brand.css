@@ -1,56 +1,62 @@
-/* TypeSafe's supplied brand references: dithered skies and compact desktop windows. */
+/* Herb Botanical Precision: warm architectural paper & calm editorial precision. */
 :root {
-  --bg: #f7f1f5;
-  --panel: #fff;
-  --soft: #f5f1f4;
-  --ink: #201d20;
-  --muted: #675d66;
-  --line: #d4c9d0;
-  --frame: #312a30;
-  --accent: #ad167c;
-  --accent-soft: #fbe3f3;
-  --brand-pink: #e74cbc;
-  --brand-sky: #d8eefd;
-  --sidebar: #fff;
-  --titlebar: #211e21;
-  --titlebar-ink: #fff;
-  --success: #17634d;
-  --error: #a62b3b;
-  --radius: 3px;
-  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --bg: #f5f4ee;
+  --panel: #fcfbf7;
+  --soft: #ecece3;
+  --ink: #1f2d27;
+  --muted: #5e6d64;
+  --line: #dce0d5;
+  --frame: #c8cfc0;
+  --accent: #1a5c48;
+  --accent-soft: #e5f1ec;
+  --brand-pink: #1a5c48;
+  --brand-terracotta: #d4522a;
+  --brand-lime: #cbeb86;
+  --brand-sky: #e4f0ea;
+  --sidebar: #efefe7;
+  --titlebar: #1f2d27;
+  --titlebar-ink: #fcfbf7;
+  --success: #1d6b52;
+  --error: #b83b32;
+  --radius: 8px;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --shadow: none;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 :root[data-theme="dark"] {
-  --bg: #181518;
-  --panel: #211d21;
-  --soft: #2c252b;
-  --ink: #f9f3f8;
-  --muted: #c2b4bf;
-  --line: #4b3e47;
-  --frame: #77636f;
-  --accent: #fb99d6;
-  --accent-soft: #3b2536;
-  --brand-pink: #ef7bcd;
-  --brand-sky: #b9dcf4;
-  --sidebar: #1c181c;
-  --titlebar: #100d10;
-  --titlebar-ink: #fcf5fa;
-  --success: #9bdcc6;
-  --error: #ffadb6;
+  --bg: #0b0f0d;
+  --panel: #121916;
+  --soft: #1a231f;
+  --ink: #eef4f0;
+  --muted: #8ea398;
+  --line: #233029;
+  --frame: #2c3d34;
+  --accent: #3cd08c;
+  --accent-soft: #142d22;
+  --brand-pink: #3cd08c;
+  --brand-terracotta: #f26a41;
+  --brand-lime: #cbeb86;
+  --brand-sky: #162922;
+  --sidebar: #0e1411;
+  --titlebar: #0c120f;
+  --titlebar-ink: #eef4f0;
+  --success: #3cd08c;
+  --error: #ff7a72;
 }
 body {
   background: var(--bg);
 }
 .app-body {
   background:
-    linear-gradient(to bottom, transparent, var(--bg) 260px),
-    url("/brand/banner.jpg") center top / 100% 260px no-repeat;
+    radial-gradient(920px 320px at 82% -8%, rgba(26, 92, 72, 0.08), transparent 68%),
+    radial-gradient(640px 260px at 14% 0%, rgba(212, 82, 42, 0.045), transparent 64%),
+    var(--bg);
 }
 :root[data-theme="dark"] .app-body {
   background:
-    linear-gradient(to bottom, #181518b8, var(--bg) 260px),
-    url("/brand/banner.jpg") center top / 100% 260px no-repeat;
+    radial-gradient(920px 320px at 82% -8%, rgba(60, 208, 140, 0.09), transparent 68%),
+    radial-gradient(640px 260px at 14% 0%, rgba(242, 106, 65, 0.05), transparent 64%),
+    var(--bg);
 }
 .sidebar {
   height: 54px;
@@ -112,9 +118,7 @@ body {
   padding: 14px 18px;
   border: 1px solid var(--frame);
   background:
-    linear-gradient(90deg, var(--panel) 48%, transparent 100%),
-    url("/brand/banner.jpg") right center / auto 100% no-repeat,
-    var(--brand-sky);
+    linear-gradient(125deg, var(--panel) 54%, var(--accent-soft) 100%);
   align-items: center;
   flex-shrink: 0;
 }
@@ -149,9 +153,7 @@ h1,
 }
 :root[data-theme="dark"] .page-heading {
   background:
-    linear-gradient(90deg, var(--panel) 48%, #211d21b0 100%),
-    url("/brand/banner.jpg") right center / auto 100% no-repeat,
-    var(--panel);
+    linear-gradient(125deg, var(--panel) 54%, var(--accent-soft) 100%);
 }
 .page-heading > .badge {
   position: relative;
@@ -354,13 +356,7 @@ h1,
 }
 @media (max-width: 900px) {
   .page-heading {
-    background:
-      linear-gradient(
-        90deg,
-        var(--panel) 65%,
-        color-mix(in srgb, var(--panel) 75%, transparent)
-      ),
-      url("/brand/banner.jpg") right center / auto 100% no-repeat;
+    background: linear-gradient(125deg, var(--panel) 62%, var(--accent-soft) 100%);
   }
   .sidebar .brand-sub {
     display: none;

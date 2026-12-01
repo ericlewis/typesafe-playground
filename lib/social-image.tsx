@@ -2,11 +2,6 @@ import { ImageResponse } from "next/og";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SOCIAL_PAGES, type SocialPage } from "./social";
-const banner =
-  "data:image/jpeg;base64," +
-  readFileSync(join(process.cwd(), "public/brand/banner.jpg")).toString(
-    "base64",
-  );
 const mark =
   "data:image/jpeg;base64," +
   readFileSync(join(process.cwd(), "public/brand/mark.jpg")).toString("base64");
@@ -22,8 +17,8 @@ export function socialImage(key: SocialPage) {
         display: "flex",
         width: "100%",
         height: "100%",
-        background: "#faf7f9",
-        color: "#201d20",
+        background: "linear-gradient(135deg, #f5f4ee 0%, #eef2ea 58%, #e4efe8 100%)",
+        color: "#1f2d27",
         fontFamily: "BrandSans",
         padding: "40px 48px",
         flexDirection: "column",
@@ -31,25 +26,6 @@ export function socialImage(key: SocialPage) {
         position: "relative",
       }}
     >
-      <img
-        src={banner}
-        width={1200}
-        height={630}
-        alt=""
-        style={{ position: "absolute", top: 0, left: 0, objectFit: "cover" }}
-      />
-      <div
-        style={{
-          display: "flex",
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: 1200,
-          height: 630,
-          background:
-            "linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0.93) 55%,#ffffff 100%)",
-        }}
-      />
       <div
         style={{
           display: "flex",
@@ -63,18 +39,25 @@ export function socialImage(key: SocialPage) {
             display: "flex",
             alignItems: "center",
             gap: 12,
-            background: "#fff",
-            border: "1px solid #201d20",
-            padding: "8px 14px 8px 8px",
-            boxShadow: "4px 4px 0 #201d20",
+            background: "#fcfbf7",
+            border: "1px solid #1f2d27",
+            borderRadius: 12,
+            padding: "8px 16px 8px 8px",
+            boxShadow: "4px 4px 0 #1a5c48",
           }}
         >
-          <img src={mark} width={44} height={44} alt="" />
+          <img
+            src={mark}
+            width={44}
+            height={44}
+            alt=""
+            style={{ borderRadius: 8 }}
+          />
           <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
             <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: -1 }}>
               Herb
             </div>
-            <div style={{ fontSize: 10, letterSpacing: 2 }}>
+            <div style={{ fontSize: 10, letterSpacing: 2, color: "#5e6d64" }}>
               DECISION PLAYGROUND
             </div>
           </div>
@@ -83,9 +66,10 @@ export function socialImage(key: SocialPage) {
           style={{
             fontSize: 13,
             letterSpacing: 1,
-            background: "#201d20",
-            color: "#fff",
-            padding: "9px 12px",
+            background: "#1a5c48",
+            color: "#fcfbf7",
+            borderRadius: 8,
+            padding: "9px 14px",
           }}
         >
           {p.category}
@@ -105,10 +89,11 @@ export function socialImage(key: SocialPage) {
               display: "flex",
               fontSize: 12,
               letterSpacing: 2,
+              color: "#1a5c48",
               marginBottom: 18,
             }}
           >
-            INTELLIGENCE BEYOND CHAT
+            SYSTEM ONE · INTELLIGENCE BEYOND CHAT
           </div>
           <div
             style={{
@@ -123,7 +108,7 @@ export function socialImage(key: SocialPage) {
           <div
             style={{
               fontSize: 25,
-              color: "#574a53",
+              color: "#4d5e55",
               lineHeight: 1.35,
               marginTop: 20,
               maxWidth: 610,
@@ -137,18 +122,20 @@ export function socialImage(key: SocialPage) {
             display: "flex",
             flexDirection: "column",
             width: 375,
-            border: "2px solid #201d20",
-            background: "#fff",
-            boxShadow: "6px 6px 0 #201d20",
+            border: "2px solid #1f2d27",
+            borderRadius: 12,
+            overflow: "hidden",
+            background: "#fcfbf7",
+            boxShadow: "6px 6px 0 #1a5c48",
           }}
         >
           <div
             style={{
               display: "flex",
-              background: "#201d20",
-              color: "#fff",
+              background: "#1f2d27",
+              color: "#fcfbf7",
               fontSize: 13,
-              padding: "8px 12px",
+              padding: "9px 14px",
             }}
           >
             Herb / decision workspace
@@ -171,11 +158,14 @@ export function socialImage(key: SocialPage) {
                     display: "flex",
                     width: 27,
                     height: 27,
-                    background: "#fbe3f3",
-                    border: "1px solid #201d20",
+                    background: "#e5f1ec",
+                    color: "#1a5c48",
+                    border: "1px solid #1a5c48",
+                    borderRadius: 6,
                     alignItems: "center",
                     justifyContent: "center",
                     fontSize: 14,
+                    fontWeight: 700,
                   }}
                 >
                   {i + 1}
@@ -187,8 +177,9 @@ export function socialImage(key: SocialPage) {
           <div
             style={{
               display: "flex",
-              background: "#e74cbc",
-              borderTop: "1px solid #201d20",
+              background: "#cbeb86",
+              color: "#1f2d27",
+              borderTop: "1px solid #1f2d27",
               padding: "15px 14px",
               fontSize: 16,
               fontWeight: 700,
@@ -202,10 +193,11 @@ export function socialImage(key: SocialPage) {
       <div
         style={{
           display: "flex",
-          borderTop: "1px solid #201d20",
+          borderTop: "1px solid #c8cfc0",
           paddingTop: 17,
           justifyContent: "space-between",
           fontSize: 13,
+          color: "#4d5e55",
           position: "relative",
         }}
       >

@@ -42,13 +42,29 @@ export function PlaygroundHome() {
           <div className="home-guide">
             <WorkspaceGuide />
             <div className="home-drive-links">
+              <Link
+                href="/language/omni-studio"
+                prefetch={false}
+                className="home-drive-link is-featured"
+              >
+                <span className="home-drive-dot" aria-hidden="true" />
+                <span>
+                  <strong>Herb Omni Studio</strong>
+                  <small>Vision, audio &amp; box localization</small>
+                </span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
               <a
                 href="https://drive.ericlewis.ai/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="home-drive-link"
               >
-                Herb Drives · 3D Self-Driving Car{" "}
+                <span className="home-drive-dot is-terracotta" aria-hidden="true" />
+                <span>
+                  <strong>Herb Drives 3D</strong>
+                  <small>Live self-driving simulator</small>
+                </span>
                 <ArrowUpRight size={14} aria-hidden="true" />
               </a>
               <a
@@ -57,7 +73,11 @@ export function PlaygroundHome() {
                 rel="noopener noreferrer"
                 className="home-drive-link"
               >
-                Decision Lab · Support Routing{" "}
+                <span className="home-drive-dot is-lime" aria-hidden="true" />
+                <span>
+                  <strong>Decision Lab</strong>
+                  <small>Interactive ticket routing</small>
+                </span>
                 <ArrowUpRight size={14} aria-hidden="true" />
               </a>
             </div>
