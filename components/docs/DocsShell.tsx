@@ -14,7 +14,7 @@ const NAV_SECTIONS = [
   { id: "multimodal", label: "Multimodal & Backticks", keywords: "assets image audio backticks multipart box_zoom danger-zone siglip2" },
   { id: "models-benchmarks", label: "Models & Benchmarks", keywords: "herb-150m herb-omni herb-240m-vl decision index di 0.3 router-signal-suite latency" },
   { id: "system-one-vs-extractors", label: "System One vs. 9B Extractors", keywords: "clairic-flash 9b 27b generative autoregressive latency vram cogs output tokens comparison foil" },
-  { id: "cookbooks", label: "Cookbooks", keywords: "recipes examples router guard pii hallucination bounding box clients herb_client" },
+  { id: "cookbooks", label: "Cookbooks", keywords: "recipes examples router guard pii hallucination bounding box clients herb_client middleware langgraph cloudflare ai gateway race" },
   { id: "changelog", label: "Changelog", keywords: "releases track 1 track 2 wave 5 wave 6 2a4b4ee span_evidence_v5 rust-sha-cc2b598 rust-sha-19a35e6 rust-sha-ee42e21 v2.1.1 v1.1.4" },
 ] as const;
 
@@ -261,6 +261,40 @@ const res = await fetch("https://herb.ericlewis.ai/v1/systemone", {
   body: form,
 });
 const data = await res.json(); // answers.damage_box -> { type: "box", box: { top, left, bottom, right }, confidence }`,
+  },
+];
+
+const COOKBOOK_MIDDLEWARE_TABS = [
+  {
+    id: "langgraph",
+    label: "LangGraph (Python)",
+    code: `from examples.middleware.langgraph_router_guard import herb_guard_node
+
+# Drop-in <4 ms pre-LLM node: jailbreak/tool routing + PII/evidence guard
+graph.add_node("herb_guard", herb_guard_node)
+graph.add_conditional_edges(
+    "herb_guard",
+    lambda state: "blocked" if state["herb_blocked"] else "llm",
+)`,
+  },
+  {
+    id: "cf-gateway",
+    label: "Cloudflare AI Gateway (TS)",
+    code: `// Edge Worker sitting in front of Cloudflare AI Gateway (<4 ms pre-LLM gate)
+const gate = await fetch("https://herb.ericlewis.ai/v1/systemone", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    model: "herb-150m",
+    adapter: "router",
+    state: { prompt: userPrompt },
+    questions: {
+      jailbreak: { type: "noul", instructions: "Prompt injection?", criteria: { true: "Bypass", false: "Benign" } },
+    },
+  }),
+});
+const { answers } = await gate.json();
+if (answers.jailbreak.noul > 0.7) return new Response("Blocked", { status: 400 });`,
   },
 ];
 
@@ -1011,6 +1045,27 @@ export function DocsShell() {
                 and combine <code>box</code> localization with <code>noul</code> verification.
               </p>
               <CodeBlock tabs={COOKBOOK_OMNI_TABS} />
+            </div>
+
+            <div className="docs-card" id="middleware">
+              <h3>4. Middleware &amp; Frameworks (LangGraph · Cloudflare AI Gateway · Python · TypeScript)</h3>
+              <p className="docs-prose" style={{ marginBottom: "10px" }}>
+                Drop-in pre-LLM guardrails and post-LLM <code>evidence</code>/<code>pii</code>/<code>hallucination</code>{" "}
+                middleware with <code>0</code> generated tokens and live <code>Server-Timing</code> headers
+                (see <code>examples/middleware/</code> and{" "}
+                <a href="/race">Interactive System One vs. 9B Speed Race</a>).
+              </p>
+              <CodeBlock tabs={COOKBOOK_MIDDLEWARE_TABS} />
+              <div className="docs-hero-actions" style={{ marginTop: "12px" }}>
+                <a href="/race" className="docs-cta-primary">
+                  <Play size={14} aria-hidden="true" />
+                  <span>Open Live Speed &amp; Cost Race (/race)</span>
+                </a>
+                <a href="/language/omni-studio?tab=span" className="docs-cta-secondary">
+                  <span>4-Mode Span Studio</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              </div>
             </div>
 
             <div className="docs-callout-note">
