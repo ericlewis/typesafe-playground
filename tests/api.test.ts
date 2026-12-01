@@ -312,3 +312,64 @@ test("TYPESAFE_DISABLE_RATE_LIMIT=1 lifts concurrent limits and reports unthrott
     else process.env.TYPESAFE_DISABLE_RATE_LIMIT = prevDisable;
   }
 });
+
+test("X-Herb-Model selects herb-omni and forwards X-Herb-* telemetry headers", async () => {
+  const original = globalThis.fetch;
+  const prevUrl = process.env.TYPESAFE_API_URL;
+  const prevModel = process.env.TYPESAFE_MODEL;
+  process.env.TYPESAFE_API_URL = "https://herb.ericlewis.ai/v1/systemone";
+  process.env.TYPESAFE_MODEL = "herb-latest";
+
+  let seenModel: string | undefined;
+  let seenHeader: string | undefined;
+  globalThis.fetch = async (_url, init) => {
+    const body = JSON.parse(String(init?.body));
+    seenModel = body.model;
+    seenHeader = (init?.headers as Record<string, string>)["X-Herb-Model"];
+    return new Response(
+      JSON.stringify({
+        model: "herb-omni-340m",
+        answers: { reply: { type: "noul", noul: 0.88 } },
+        usage: { input_tokens: 18, output_tokens: 0 },
+      }),
+      {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Herb-Upstream": "herb-omni",
+          "X-Herb-Upstream-Ms": "27",
+          "X-Herb-Cache": "MISS",
+        },
+      },
+    );
+  };
+
+  try {
+    const res = await POST(
+      new Request("https://demo.test/api/run", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-herb-model": "herb-omni",
+        },
+        body: JSON.stringify(payload),
+      }),
+    );
+    assert.equal(res.status, 200);
+    assert.equal(seenModel, "herb-omni");
+    assert.equal(seenHeader, "herb-omni");
+    assert.equal(res.headers.get("X-Herb-Upstream"), "herb-omni");
+    assert.equal(res.headers.get("X-Herb-Upstream-Ms"), "27");
+    assert.equal(res.headers.get("X-Herb-Cache"), "MISS");
+    const json = await res.json();
+    assert.equal(json._playgroundUsage.upstream, "herb-omni");
+    assert.equal(json._playgroundUsage.upstreamMs, 27);
+    assert.equal(json._playgroundUsage.cache, "MISS");
+  } finally {
+    globalThis.fetch = original;
+    if (prevUrl === undefined) delete process.env.TYPESAFE_API_URL;
+    else process.env.TYPESAFE_API_URL = prevUrl;
+    if (prevModel === undefined) delete process.env.TYPESAFE_MODEL;
+    else process.env.TYPESAFE_MODEL = prevModel;
+  }
+});

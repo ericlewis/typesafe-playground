@@ -51,4 +51,8 @@ export type ProviderUsage = {
   status: number;
   retryAt: string | null;
   rateLimit?: import("../lib/serverRateLimit").RateLimitReport;
+  model?: string | null;
+  upstream?: string | null;
+  upstreamMs?: number | null;
+  cache?: string | null;
 };

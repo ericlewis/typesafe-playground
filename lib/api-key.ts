@@ -1,3 +1,5 @@
+import { readHerbModel } from "./herbModel";
+
 const STORAGE_KEY = "typesafe-api-key-override";
 export function apiKeyRevision(): string {
   try {
@@ -29,8 +31,10 @@ export function saveApiKey(value: string) {
 }
 export function jevHeaders(): Record<string, string> {
   const key = readApiKey();
+  const model = readHerbModel();
   return {
     "Content-Type": "application/json",
+    ...(model ? { "X-Herb-Model": model } : {}),
     ...(key ? { "X-TypeSafe-API-Key": key } : {}),
   };
 }

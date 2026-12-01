@@ -1,5 +1,13 @@
+"use client";
+import { useSyncExternalStore } from "react";
 import type { UsageSnapshot, UsageLimit } from "../types/usage";
 import { INPUT_USD_PER_MILLION } from "../lib/estimateCost";
+import {
+  readHerbModel,
+  readLastTelemetry,
+  subscribeHerbModel,
+  subscribeLastTelemetry,
+} from "../lib/herbModel";
 export const dollars = (v: number) => `$${v.toFixed(6)}`;
 function Limit({ label, value }: { label: string; value?: UsageLimit }) {
   if (!value)
@@ -28,11 +36,26 @@ function Limit({ label, value }: { label: string; value?: UsageLimit }) {
   );
 }
 export function UsageDetailPanel({ usage }: { usage: UsageSnapshot }) {
+  const activeModel = useSyncExternalStore(
+    subscribeHerbModel,
+    readHerbModel,
+    () => "herb-latest" as const,
+  );
+  const telemetry = useSyncExternalStore(
+    subscribeLastTelemetry,
+    readLastTelemetry,
+    () => null,
+  );
   return (
     <>
       <div className="usage-key">
         <strong>Herb inference endpoint</strong>
-        <span>Model: herb-150m</span>
+        <span>
+          Model: {activeModel}
+          {telemetry?.upstream
+            ? ` · ${telemetry.upstream}${telemetry.upstreamMs != null ? ` (${telemetry.upstreamMs}ms)` : ""}${telemetry.cache ? ` · ${telemetry.cache}` : ""}`
+            : ""}
+        </span>
       </div>
       <p className="usage-scope">
         Session metrics count requests made from this browser tab.

@@ -28,9 +28,10 @@ trap cleanup TERM INT EXIT
 
 HOSTNAME=127.0.0.1 \
 PORT="${PLAYGROUND_PORT:-3042}" \
-TYPESAFE_API_URL="${TYPESAFE_API_URL:-http://127.0.0.1:8001/v1/systemone}" \
+TYPESAFE_API_URL="${TYPESAFE_API_URL:-https://herb.ericlewis.ai/v1/systemone}" \
 TYPESAFE_MODEL="${TYPESAFE_MODEL:-herb-latest}" \
 TYPESAFE_DISABLE_RATE_LIMIT="${TYPESAFE_DISABLE_RATE_LIMIT:-1}" \
+HERB_DISABLE_LOCAL_BROWSER="${HERB_DISABLE_LOCAL_BROWSER:-1}" \
   node /opt/playground/server.js &
 PIDS+=($!)
 

@@ -1,5 +1,6 @@
 import { browserRequestQueue } from "./browserRequestQueue";
 import { jevHeaders } from "./api-key";
+import { recordLastTelemetry } from "./herbModel";
 import {
   assertUsageAvailable,
   recordUsage,
@@ -70,13 +71,35 @@ async function sendUsageRequest(
     data = { error: `Request failed (${response.status}): invalid response.` };
   }
   if (!options.mock) {
+    const upstreamHeader = response.headers.get("X-Herb-Upstream");
+    const upstreamMsHeader = response.headers.get("X-Herb-Upstream-Ms");
+    const cacheHeader = response.headers.get("X-Herb-Cache");
     const report: ProviderUsage = data?._playgroundUsage ?? {
       inputTokens: data?.usage?.input_tokens ?? null,
       outputTokens: data?.usage?.output_tokens ?? null,
       attempted: true,
       status: response.status,
       retryAt: null,
+      model: typeof data?.model === "string" ? data.model : null,
+      upstream: upstreamHeader,
+      upstreamMs:
+        upstreamMsHeader && Number.isFinite(Number(upstreamMsHeader))
+          ? Number(upstreamMsHeader)
+          : null,
+      cache: cacheHeader,
     };
+    recordLastTelemetry({
+      model:
+        report.model ??
+        (typeof data?.model === "string" ? data.model : null),
+      upstream: report.upstream ?? upstreamHeader,
+      upstreamMs:
+        report.upstreamMs ??
+        (upstreamMsHeader && Number.isFinite(Number(upstreamMsHeader))
+          ? Number(upstreamMsHeader)
+          : null),
+      cache: report.cache ?? cacheHeader,
+    });
     recordUsage(
       payload,
       report,

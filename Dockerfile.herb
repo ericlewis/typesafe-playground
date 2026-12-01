@@ -15,9 +15,10 @@ FROM ghcr.io/ericlewis/herb-serve:rust-sha-fef99e1
 LABEL org.opencontainers.image.source="https://github.com/ericlewis/typesafe-playground"
 
 ENV DEBIAN_FRONTEND=noninteractive \
-    TYPESAFE_API_URL=http://127.0.0.1:8001/v1/systemone \
+    TYPESAFE_API_URL=https://herb.ericlewis.ai/v1/systemone \
     TYPESAFE_MODEL=herb-latest \
     TYPESAFE_DISABLE_RATE_LIMIT=1 \
+    HERB_DISABLE_LOCAL_BROWSER=1 \
     PLAYGROUND_PORT=3042 \
     HERB_INTERNAL_PORT=8001
 

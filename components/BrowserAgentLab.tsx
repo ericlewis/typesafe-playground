@@ -105,6 +105,21 @@ export function BrowserAgentLab() {
   const [busy, setBusy] = useState(false);
   const [inspectorOpen, setInspectorOpen] = useState(false);
   const [controlsHost, setControlsHost] = useState<HTMLDivElement | null>(null);
+  const [localBrowserDisabled, setLocalBrowserDisabled] = useState(false);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/health")
+      .then((r) => r.json())
+      .then((d) => {
+        if (!active || !d?.localBrowserDisabled) return;
+        setLocalBrowserDisabled(true);
+        setGoal((prev) => (prev === PC_BUILD_GOAL ? FLIGHT_GOAL : prev));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   const context = resolveBrowserContext(goal);
   return (
     <div className="browser-studio">
@@ -115,6 +130,14 @@ export function BrowserAgentLab() {
         <div className="browser-identity">
           <Globe2 size={18} />
           <h1>Herb-powered browser agent</h1>
+          {localBrowserDisabled && (
+            <span
+              className="container-guard-badge"
+              title="Playwright/Chromium is not installed in the hosted container; synthetic Flight Sandbox works live."
+            >
+              Hosted container · Flight Sandbox only
+            </span>
+          )}
         </div>
         <div className="browser-address">
           <span className="browser-status-dot" data-busy={busy} />
@@ -150,7 +173,20 @@ export function BrowserAgentLab() {
             controlsHost={controlsHost}
           />
         )}
-        {context.kind === "newegg" && (
+        {context.kind === "newegg" && localBrowserDisabled && (
+          <div className="container-guard-banner" role="status">
+            <strong>Local Playwright browser is unavailable in this hosted container.</strong>{" "}
+            Live Newegg browser-use requires local <code>uv</code> + Chromium.{" "}
+            <button
+              type="button"
+              className="button quiet"
+              onClick={() => setGoal(FLIGHT_GOAL)}
+            >
+              Switch to Flight Sandbox
+            </button>
+          </div>
+        )}
+        {context.kind === "newegg" && !localBrowserDisabled && (
           <div className="browser-research-stage">
             <PcBuildResearch
               key={goal}

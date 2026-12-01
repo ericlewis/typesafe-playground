@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { WorkspaceGuide } from "./WorkspaceGuide";
 import { useState } from "react";
-import { ArrowRight, Search, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Search, X } from "lucide-react";
 import { playgroundGroups } from "../lib/playground";
 import { WorkspaceCardGrid } from "./WorkspaceCardGrid";
 
@@ -41,6 +41,26 @@ export function PlaygroundHome() {
           </p>
           <div className="home-guide">
             <WorkspaceGuide />
+            <div className="home-drive-links">
+              <a
+                href="https://drive.ericlewis.ai/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="home-drive-link"
+              >
+                Herb Drives · 3D Self-Driving Car{" "}
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+              <a
+                href="https://drive.ericlewis.ai/decision-lab/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="home-drive-link"
+              >
+                Decision Lab · Support Routing{" "}
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </div>
         <div

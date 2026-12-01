@@ -34,6 +34,19 @@ export function NativeBrowserLab() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [id, setId] = useState<string | null>(null);
+  const [localBrowserDisabled, setLocalBrowserDisabled] = useState(false);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/health")
+      .then((r) => r.json())
+      .then((d) => {
+        if (active && d?.localBrowserDisabled) setLocalBrowserDisabled(true);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   const session = useRef<string | null>(null);
   const controller = useRef<AbortController | null>(null);
   const recorded = useRef(new Set<number>());
@@ -208,12 +221,26 @@ export function NativeBrowserLab() {
         <strong>
           <Globe2 size={18} /> Native Herb browser
         </strong>
-        <span>
-          {task === "newegg"
-            ? "Live Newegg navigation"
-            : "Synthetic task · live Herb decisions"}
-        </span>
+        {localBrowserDisabled ? (
+          <span className="container-guard-badge">
+            Hosted container · requires local uv + Chromium
+          </span>
+        ) : (
+          <span>
+            {task === "newegg"
+              ? "Live Newegg navigation"
+              : "Synthetic task · live Herb decisions"}
+          </span>
+        )}
       </header>
+      {localBrowserDisabled && (
+        <div className="container-guard-banner" role="status">
+          <strong>Local Playwright browser is disabled in this hosted container.</strong>{" "}
+          Native browser sessions spawn Chromium via <code>uv</code>. Run locally
+          for live Playwright execution, or try the{" "}
+          <Link href="/agents/jev-browser-agent">in-browser Flight Sandbox</Link>.
+        </div>
+      )}
       <div className="native-stage">
         <section
           className="native-viewport"
@@ -420,7 +447,16 @@ export function NativeBrowserLab() {
               <Square size={15} /> Stop
             </button>
           ) : (
-            <button className="button primary" type="submit">
+            <button
+              className="button primary"
+              type="submit"
+              disabled={localBrowserDisabled}
+              title={
+                localBrowserDisabled
+                  ? "Disabled in hosted container without uv/Chromium"
+                  : undefined
+              }
+            >
               <ArrowRight size={15} /> Run with Herb
             </button>
           )}

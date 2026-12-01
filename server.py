@@ -126,6 +126,9 @@ def build_typesafe_request(
         "Content-Type": "application/json",
         "Accept": "application/json",
     }
+    model = payload.get("model")
+    if isinstance(model, str) and model.strip():
+        headers["X-Herb-Model"] = model.strip()
     if api_key.strip():
         headers["Authorization"] = f"Bearer {api_key.strip()}"
     return Request(

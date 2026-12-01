@@ -56,8 +56,26 @@ export function isRateLimitDisabled(): boolean {
   return raw === "1" || raw === "true";
 }
 
-/** Maps default `jev-*` model identifiers to `TYPESAFE_MODEL` when configured on the server. */
-export function resolveUpstreamModel(requestedModel: string): string {
+const ALLOWED_HERB_HEADER_MODELS = new Set([
+  "herb-latest",
+  "herb-150m",
+  "herb-omni",
+  "herb-omni-340m",
+  "herb-omni-latest",
+]);
+
+/** Maps default `jev-*` / `herb-latest` identifiers using `X-Herb-Model` or `TYPESAFE_MODEL`. */
+export function resolveUpstreamModel(
+  requestedModel: string,
+  headerModel?: string | null,
+): string {
+  const cleanHeader = headerModel?.trim().toLowerCase() ?? "";
+  if (
+    cleanHeader &&
+    ALLOWED_HERB_HEADER_MODELS.has(cleanHeader) &&
+    (/^(?:jev|herb)-latest$/i.test(requestedModel) || !requestedModel.trim())
+  )
+    return cleanHeader;
   const configured = process.env.TYPESAFE_MODEL?.trim();
   if (configured && /^jev-/i.test(requestedModel)) return configured;
   return requestedModel;
@@ -68,6 +86,7 @@ export async function serverJevTransport(
   value: unknown,
   signal?: AbortSignal,
   override?: string | null,
+  modelOverride?: string | null,
 ) {
   const payload = validatePayload(value);
   const key = override?.trim() || process.env.TYPESAFE_API_KEY?.trim() || "";
@@ -105,13 +124,15 @@ export async function serverJevTransport(
       },
     );
   try {
+    const resolvedModel = resolveUpstreamModel(payload.model, modelOverride);
     const upstreamPayload = {
       ...payload,
-      model: resolveUpstreamModel(payload.model),
+      model: resolvedModel,
     };
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
       Accept: "application/json",
+      "X-Herb-Model": resolvedModel,
     };
     if (key) headers.Authorization = `Bearer ${key}`;
     const upstream = await fetch(upstreamUrl, {
@@ -167,6 +188,13 @@ export async function serverJevTransport(
       Array.isArray(data.answers)
     )
       throw Error("Invalid upstream response.");
+    const upstreamTarget = upstream.headers.get("x-herb-upstream");
+    const upstreamMsRaw = upstream.headers.get("x-herb-upstream-ms");
+    const upstreamMs =
+      upstreamMsRaw && Number.isFinite(Number(upstreamMsRaw))
+        ? Number(upstreamMsRaw)
+        : null;
+    const cacheStatus = upstream.headers.get("x-herb-cache");
     return {
       ...data,
       _playgroundUsage: {
@@ -175,6 +203,10 @@ export async function serverJevTransport(
         attempted: true,
         status: upstream.status,
         retryAt: null,
+        model: typeof data.model === "string" ? data.model : resolvedModel,
+        upstream: upstreamTarget,
+        upstreamMs,
+        cache: cacheStatus,
         ...(permit ? { rateLimit: permit.report } : {}),
       } satisfies ProviderUsage,
     };

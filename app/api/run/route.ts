@@ -36,16 +36,21 @@ export async function POST(request: Request) {
     );
   }
   try {
-    return Response.json(
-      await serverJevTransport(
-        payload,
-        request.signal,
-        request.headers.get("x-typesafe-api-key"),
-      ),
-      {
-        headers: { "Cache-Control": "no-store" },
-      },
+    const result = await serverJevTransport(
+      payload,
+      request.signal,
+      request.headers.get("x-typesafe-api-key"),
+      request.headers.get("x-herb-model"),
     );
+    const responseHeaders: Record<string, string> = {
+      "Cache-Control": "no-store",
+    };
+    const usage = result?._playgroundUsage;
+    if (usage?.upstream) responseHeaders["X-Herb-Upstream"] = usage.upstream;
+    if (usage?.upstreamMs != null)
+      responseHeaders["X-Herb-Upstream-Ms"] = String(usage.upstreamMs);
+    if (usage?.cache) responseHeaders["X-Herb-Cache"] = usage.cache;
+    return Response.json(result, { headers: responseHeaders });
   } catch (error) {
     return Response.json(
       {

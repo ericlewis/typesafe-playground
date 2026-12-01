@@ -10,10 +10,19 @@
  * Vercel serverless functions cannot spawn Chromium, so that deployment is
  * refused with an explanation instead of a confusing spawn failure.
  */
+export function isLocalBrowserDisabled(): boolean {
+  const raw = process.env.HERB_DISABLE_LOCAL_BROWSER?.trim().toLowerCase();
+  return Boolean(process.env.VERCEL) || raw === "1" || raw === "true";
+}
+
 export function requireBrowserRunOrigin(request: Request, feature: string) {
   if (process.env.VERCEL)
     throw Error(
       `${feature} needs a server that can launch Chromium with uv; Vercel serverless functions cannot. Run the app on your own machine or server.`,
+    );
+  if (isLocalBrowserDisabled())
+    throw Error(
+      `${feature} needs a server with uv and Chromium (Playwright), which are disabled in this hosted Herb container. Run locally or use the synthetic Flight Sandbox.`,
     );
   const url = new URL(request.url);
   if (!["http:", "https:"].includes(url.protocol))

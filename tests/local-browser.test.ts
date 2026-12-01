@@ -138,6 +138,28 @@ test("Vercel serverless refuses browser runs with an explanation", () => {
   }
 });
 
+test("HERB_DISABLE_LOCAL_BROWSER=1 refuses local Playwright runs in hosted containers", () => {
+  const previous = process.env.HERB_DISABLE_LOCAL_BROWSER;
+  try {
+    process.env.HERB_DISABLE_LOCAL_BROWSER = "1";
+    assert.throws(
+      () =>
+        requireBrowserRun(
+          new Request("http://localhost:3121/api/local-browser", {
+            headers: {
+              host: "127.0.0.1:3121",
+              origin: "http://127.0.0.1:3121",
+            },
+          }),
+        ),
+      /hosted Herb container/,
+    );
+  } finally {
+    if (previous === undefined) delete process.env.HERB_DISABLE_LOCAL_BROWSER;
+    else process.env.HERB_DISABLE_LOCAL_BROWSER = previous;
+  }
+});
+
 test("retired public research routes cannot spend text-model credits", async () => {
   const helper = await import("../app/api/text-helper/route");
   const research = await import("../app/api/browser-research/route");

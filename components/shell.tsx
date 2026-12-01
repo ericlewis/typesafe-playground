@@ -5,7 +5,15 @@ import { UsageDashboard } from "./UsageDashboard";
 import { QuotaWarningBanner } from "./QuotaWarningBanner";
 import { setBrowserUnthrottled } from "../lib/browserRequestQueue";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  HERB_MODELS,
+  readHerbModel,
+  readLastTelemetry,
+  saveHerbModel,
+  subscribeHerbModel,
+  subscribeLastTelemetry,
+} from "../lib/herbModel";
 import {
   PanelLeftClose,
   PanelLeftOpen,
@@ -103,6 +111,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   const [dark, setDark] = useState(false);
   const [health, setHealth] = useState("Connecting");
+  const selectedModel = useSyncExternalStore(
+    subscribeHerbModel,
+    readHerbModel,
+    () => "herb-latest" as const,
+  );
+  const telemetry = useSyncExternalStore(
+    subscribeLastTelemetry,
+    readLastTelemetry,
+    () => null,
+  );
   useEffect(() => {
     setDark(document.documentElement.dataset.theme === "dark");
     fetch("/api/health")
@@ -196,6 +214,22 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <a
+            href="https://drive.ericlewis.ai/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="docs-link"
+          >
+            3D Driving Simulator <ArrowUpRight size={15} />
+          </a>
+          <a
+            href="https://drive.ericlewis.ai/decision-lab/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="docs-link"
+          >
+            Support Decision Lab <ArrowUpRight size={15} />
+          </a>
+          <a
             href="https://huggingface.co/ericlewis/herb-150m"
             target="_blank"
             rel="noreferrer"
@@ -240,6 +274,35 @@ export function Shell({ children }: { children: React.ReactNode }) {
             )}
           </div>
           <div className="header-actions">
+            <select
+              aria-label="Herb model"
+              className="herb-model-select"
+              value={selectedModel}
+              onChange={(event) => saveHerbModel(event.target.value)}
+              title="Select Herb model routed through herb.ericlewis.ai/v1/systemone"
+            >
+              {HERB_MODELS.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
+            {telemetry && (
+              <span
+                className="herb-telemetry-pill"
+                title={`Upstream: ${telemetry.upstream ?? "—"} · Latency: ${telemetry.upstreamMs != null ? `${telemetry.upstreamMs}ms` : "—"} · Cache: ${telemetry.cache ?? "—"}`}
+              >
+                {[
+                  telemetry.upstream,
+                  telemetry.upstreamMs != null
+                    ? `${telemetry.upstreamMs}ms`
+                    : null,
+                  telemetry.cache,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+            )}
             <UsageDashboard />
             <a
               className="icon-button github-link"
@@ -282,8 +345,24 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </main>
         <footer className="app-footer">
           <span>
-            Herb Playground <span className="footer-dot">·</span> Based on
-            TypeSafe AI community playground (@nickthompson480, MIT)
+            Herb Playground <span className="footer-dot">·</span>{" "}
+            <a
+              href="https://drive.ericlewis.ai/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Herb Drives 3D ↗
+            </a>{" "}
+            <span className="footer-dot">·</span>{" "}
+            <a
+              href="https://drive.ericlewis.ai/decision-lab/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Decision Lab ↗
+            </a>{" "}
+            <span className="footer-dot">·</span> Based on TypeSafe AI community
+            playground (@nickthompson480, MIT)
           </span>
           <span>Choose with confidence.</span>
         </footer>
