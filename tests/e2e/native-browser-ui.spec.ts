@@ -12,7 +12,7 @@ test("native workspace retains source labels and fits short, wide and narrow scr
   ]) {
     await page.setViewportSize({ width, height });
     await expect(
-      page.getByText("Synthetic task · live Jev decisions", { exact: true }),
+      page.getByText("Synthetic task · live Herb decisions", { exact: true }),
     ).toBeVisible();
     expect(
       await page.evaluate(
@@ -50,7 +50,7 @@ test("native workspace labels synthetic benchmarks and keeps a custom Newegg goa
       json: { error: "Fixture: browser unavailable" },
     });
   });
-  await page.getByRole("button", { name: "Run with Jev" }).click();
+  await page.getByRole("button", { name: "Run with Herb" }).click();
   await expect(
     page
       .getByRole("complementary", { name: "Native run inspector" })
@@ -114,7 +114,7 @@ test("provider failure remains failed with unknown tokens and an exportable repo
     else await route.fulfill({ json: { report, phase: "Stopped" } });
   });
   await page.goto("/agents/jev-browser-agent/native");
-  await page.getByRole("button", { name: "Run with Jev" }).click();
+  await page.getByRole("button", { name: "Run with Herb" }).click();
   await expect(
     page.getByText("TypeSafe HTTP 402", { exact: true }),
   ).toBeVisible();
@@ -131,14 +131,14 @@ test("provider failure remains failed with unknown tokens and an exportable repo
   );
   expect(saved.entries).toHaveLength(1);
   expect(saved.block.kind).toBe("billing");
-  await page
-    .getByRole("button", { name: "API key settings", exact: true })
-    .click();
-  const keyDialog = page.getByRole("dialog", { name: "Your TypeSafe API key" });
-  await keyDialog
-    .getByLabel("API key", { exact: true })
-    .fill("synthetic-native-test-key");
-  await keyDialog.getByRole("button", { name: "Save key" }).click();
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "typesafe-api-key-override",
+      "synthetic-native-test-key",
+    );
+    localStorage.setItem("typesafe-api-key-revision", "native-rev-1");
+    window.dispatchEvent(new Event("typesafe-api-key-change"));
+  });
   const refreshed = await page.evaluate(() =>
     JSON.parse(sessionStorage.getItem("typesafe-session-usage-v1") || "{}"),
   );
@@ -146,7 +146,7 @@ test("provider failure remains failed with unknown tokens and an exportable repo
   const retried = page.waitForRequest((request) =>
     request.url().endsWith("/api/native-browser/run"),
   );
-  await page.getByRole("button", { name: "Run with Jev" }).click();
+  await page.getByRole("button", { name: "Run with Herb" }).click();
   expect((await retried).headers()["x-typesafe-api-key"]).toBe(
     "synthetic-native-test-key",
   );

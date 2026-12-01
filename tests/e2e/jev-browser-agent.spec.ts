@@ -18,7 +18,7 @@ test("the loop searches the sandbox end to end and verifies the result independe
   await page.goto("/agents/jev-browser-agent");
   await page.getByLabel("Task preset", { exact: true }).selectOption("flight");
   await page.getByRole("button", { name: "Inspector", exact: true }).click();
-  await expect(page.locator("h1")).toHaveText("Jev-powered browser agent");
+  await expect(page.locator("h1")).toHaveText("Herb-powered browser agent");
   const frame = page.frameLocator("iframe.agent-sandbox");
   await expect(
     frame.getByRole("button", { name: "Search flights" }),
@@ -122,7 +122,7 @@ test("observe only reads the element table without a model call", async ({
   await expect(table).toContainText("link      Flights");
   await expect(table).toContainText("combobox  Trip type · Round trip");
   await page.getByText("Run settings", { exact: true }).click();
-  await expect(page.getByText("Jev picks a span of the goal")).toBeVisible();
+  await expect(page.getByText("Herb picks a span of the goal")).toBeVisible();
   expect(runCalls).toBe(0);
 });
 
@@ -392,7 +392,7 @@ test("clipboard denial leaves the full report selectable for manual copying", as
   const data = JSON.parse(
     (await report.inputValue()).split("```json\n")[1].split("\n```")[0],
   );
-  expect(data.run.log[0].request.model).toBe("jev-latest");
+  expect(data.run.log[0].request.model).toBe("herb-latest");
   expect(data.run.log[0].response).toBeNull();
   expect(data.run.log[0].detail).toContain("Provider unavailable");
   expect(data.analytics.tokens.input.total).toBeNull();

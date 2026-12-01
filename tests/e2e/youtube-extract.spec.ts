@@ -40,7 +40,7 @@ test("source-only extract, live metrics, local length changes, raw evidence and 
   });
   await page.goto("/language/youtube-extract");
   await page.getByLabel("YouTube URL").fill("https://youtu.be/abcdefghijk");
-  await page.getByRole("button", { name: "Create extract · Live Jev" }).click();
+  await page.getByRole("button", { name: "Create extract · Live Herb" }).click();
   await expect(
     page.getByRole("status").filter({ hasText: "Step 3 of 3" }),
   ).toBeVisible();
@@ -103,7 +103,7 @@ test("caption failure makes no Jev calls; malformed scoring stays incomplete", a
   });
   await page.goto("/language/youtube-extract");
   await page.getByLabel("YouTube URL").fill("https://youtu.be/abcdefghijk");
-  await page.getByRole("button", { name: "Create extract · Live Jev" }).click();
+  await page.getByRole("button", { name: "Create extract · Live Herb" }).click();
   await expect(page.locator(".youtube-extract-lab [role=alert]")).toContainText(
     "Captions unavailable",
   );
@@ -111,7 +111,7 @@ test("caption failure makes no Jev calls; malformed scoring stays incomplete", a
   await page.route("**/api/youtube-transcript", (r) =>
     r.fulfill({ json: transcript }),
   );
-  await page.getByRole("button", { name: "Create extract · Live Jev" }).click();
+  await page.getByRole("button", { name: "Create extract · Live Herb" }).click();
   await expect(page.locator(".youtube-extract-lab [role=alert]")).toContainText(
     "incomplete scoring",
   );
@@ -145,7 +145,7 @@ test("stop prevents queued scoring and preserves unknown cost", async ({
   });
   await page.goto("/language/youtube-extract");
   await page.getByLabel("YouTube URL").fill("https://youtu.be/abcdefghijk");
-  await page.getByRole("button", { name: "Create extract · Live Jev" }).click();
+  await page.getByRole("button", { name: "Create extract · Live Herb" }).click();
   await expect(page.getByTestId("extract-calls")).toHaveText("1");
   await page.getByRole("button", { name: "Stop", exact: true }).click();
   release();
@@ -187,7 +187,7 @@ test("a key change cancels old scoring before its response can select text", asy
   });
   await page.goto("/language/youtube-extract");
   await page.getByLabel("YouTube URL").fill("https://youtu.be/abcdefghijk");
-  await page.getByRole("button", { name: "Create extract · Live Jev" }).click();
+  await page.getByRole("button", { name: "Create extract · Live Herb" }).click();
   await expect(page.getByTestId("extract-calls")).toHaveText("1");
   await page.evaluate(() => {
     localStorage.setItem("typesafe-api-key-revision", "changed-test");

@@ -77,7 +77,7 @@ test("reranker compares supplied candidates, inspects evidence and invalidates s
   await page.getByLabel("Top-K candidates", { exact: true }).fill("20");
   await page.getByRole("button", { name: "Compare both", exact: true }).click();
   await expect(
-    page.getByRole("region", { name: "Jev reranked" }).locator("li"),
+    page.getByRole("region", { name: "Herb reranked" }).locator("li"),
   ).toHaveCount(20);
   await expect(
     page.getByRole("region", { name: "Baseline · lexical mock" }).locator("li"),
@@ -90,7 +90,7 @@ test("reranker compares supplied candidates, inspects evidence and invalidates s
   ).toContainText("2");
   expect(calls).toBe(2);
   await page
-    .getByRole("region", { name: "Jev reranked" })
+    .getByRole("region", { name: "Herb reranked" })
     .locator(".rank-id")
     .first()
     .click();
@@ -99,7 +99,7 @@ test("reranker compares supplied candidates, inspects evidence and invalidates s
   ).toContainText("Vector rank");
   await page.getByLabel("Search query").fill("billing");
   await expect(
-    page.getByRole("region", { name: "Jev reranked" }).locator("li"),
+    page.getByRole("region", { name: "Herb reranked" }).locator("li"),
   ).toHaveCount(0);
   expect(
     await page.evaluate(
@@ -118,9 +118,9 @@ test("reranker failed classifications remain unscored", async ({ page }) => {
     page.getByText("Some candidates are unscored.", { exact: false }),
   ).toBeVisible();
   await expect(
-    page.getByRole("region", { name: "Jev reranked" }).locator("li"),
+    page.getByRole("region", { name: "Herb reranked" }).locator("li"),
   ).toHaveCount(20);
   await expect(
-    page.getByRole("region", { name: "Jev reranked" }),
+    page.getByRole("region", { name: "Herb reranked" }),
   ).toContainText("Unscored");
 });

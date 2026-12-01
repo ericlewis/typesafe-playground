@@ -72,7 +72,7 @@ test("live Jev asks one closed-set question per move over legal actions only", a
     );
   }
   await expect(page.locator(".arcade-decision .source-jev")).toHaveText(
-    "Jev choice",
+    "Herb choice",
   );
   await expect(page.locator(".arcade-stats")).toContainText("Jev choices2");
   await expect(
@@ -98,7 +98,7 @@ test("a malformed answer plays the fallback and is never counted as Jev's", asyn
   await expect(page.locator(".arcade-decision")).toContainText(
     "The safe fallback move was played.",
   );
-  await expect(page.locator(".arcade-stats")).toContainText("Jev choices0");
+  await expect(page.locator(".arcade-stats")).toContainText("Herb choices0");
   await expect(page.locator(".arcade-stats")).toContainText("Fallbacks1");
 });
 

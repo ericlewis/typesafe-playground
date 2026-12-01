@@ -39,7 +39,7 @@ test("local demo scores the answer sheet without any provider calls", async ({
   });
   await open(page);
   await expect(
-    page.getByRole("heading", { name: "Jev takes an IQ-style test" }),
+    page.getByRole("heading", { name: "Herb takes an IQ-style test" }),
   ).toBeVisible();
   await expect(page.getByLabel("Run mode")).toHaveValue("demo");
   await start(page);
@@ -105,7 +105,7 @@ test("live mocked run grades checked answers and excludes the key from requests"
   await page.getByLabel("Run mode").selectOption("live");
   await start(page);
   await expect(page.getByTestId("iq-run-status")).toHaveText(
-    "Complete · Live Jev",
+    "Complete · Live Herb",
     { timeout: completeRunTimeout },
   );
   const final = page.getByRole("region", {
@@ -166,7 +166,7 @@ test("live mocked run grades checked answers and excludes the key from requests"
   await page.reload();
   await expect(page.getByLabel("Run mode")).toHaveValue("live");
   await expect(page.getByTestId("iq-run-status")).toHaveText(
-    "Ready · Live Jev",
+    "Ready · Live Herb",
   );
 });
 
@@ -186,7 +186,7 @@ test("stopping during the final reading pause keeps the completed report visible
   );
   await page.getByRole("button", { name: "Stop", exact: true }).click();
   await expect(page.getByTestId("iq-run-status")).toHaveText(
-    "Complete · Live Jev",
+    "Complete · Live Herb",
   );
   await expect(
     page.getByRole("region", { name: "Final IQ-style test result" }),
@@ -266,7 +266,7 @@ for (const malformed of [false, true])
     await page.getByLabel("Run mode").selectOption("live");
     await start(page);
     await expect(page.getByTestId("iq-run-status")).toHaveText(
-      "Incomplete · Live Jev",
+      "Incomplete · Live Herb",
     );
     await expect(page.getByTestId("iq-score")).toContainText("No final score");
     await expect(page.getByTestId("iq-estimate")).toHaveCount(0);
@@ -294,12 +294,12 @@ test("stop and reset discard a late response", async ({ page }) => {
   await expect.poll(() => calls).toBe(1);
   await page.getByRole("button", { name: "Stop", exact: true }).click();
   await expect(page.getByTestId("iq-run-status")).toHaveText(
-    "Stopped · Live Jev",
+    "Stopped · Live Herb",
   );
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   release();
   await expect(page.getByTestId("iq-run-status")).toHaveText(
-    "Ready · Live Jev",
+    "Ready · Live Herb",
   );
   await expect(page.getByTestId("iq-score")).toContainText("No final score");
   await expect(
@@ -324,7 +324,7 @@ test("changing keys stops a live run before another question", async ({
   await page.getByLabel("Run mode").selectOption("live");
   await start(page);
   await expect(page.getByTestId("iq-run-status")).toHaveText(
-    "Stopped · Live Jev",
+    "Stopped · Live Herb",
   );
   await expect(
     page.getByText("API key changed. Start a new run with the selected key."),
@@ -352,7 +352,7 @@ test("hiding the tab stops after the current question without sending another", 
     document.dispatchEvent(new Event("visibilitychange"));
   });
   await expect(page.getByTestId("iq-run-status")).toHaveText(
-    "Stopped · Live Jev",
+    "Stopped · Live Herb",
   );
   await expect(
     page.getByText(

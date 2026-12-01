@@ -72,8 +72,8 @@ test("built-in help and repetition recovery work in live mode despite uncertain 
   await page.goto("/language/jev-chat");
   await page.getByLabel("Chat mode").selectOption("live");
   const send = async (text: string) => {
-    await page.getByLabel("Message Jev").fill(text);
-    await page.getByLabel("Message Jev").press("Enter");
+    await page.getByLabel("Message Herb").fill(text);
+    await page.getByLabel("Message Herb").press("Enter");
   };
   await send("Explain how Jev works");
   const latest = () => page.locator(".jc-assistant").last();
@@ -91,7 +91,7 @@ test("built-in help and repetition recovery work in live mode despite uncertain 
     .locator(".jc-followups")
     .getByRole("button", { name: "Explain how Jev works", exact: true })
     .click();
-  await page.getByLabel("Message Jev").press("Enter");
+  await page.getByLabel("Message Herb").press("Enter");
   await expect(page.locator(".jc-assistant")).toHaveCount(4);
   await expect(latest()).toContainText("Jev evaluates typed questions");
   expect(calls).toBe(1);
@@ -199,11 +199,11 @@ test("live creative constraints support exclusions, saved continuity and delegat
   await page.getByLabel("Chat mode").selectOption("live");
   await page.getByRole("button", { name: "Story studio", exact: true }).click();
   await page
-    .getByLabel("Message Jev")
+    .getByLabel("Message Herb")
     .fill(
       "Write a fictional scene with a lighthouse keeper. Surprise me with the rest.",
     );
-  await page.getByLabel("Message Jev").press("Enter");
+  await page.getByLabel("Message Herb").press("Enter");
   await expect(page.locator(".jc-assistant")).toContainText(
     "Fictional composition",
   );
@@ -217,11 +217,11 @@ test("live creative constraints support exclusions, saved continuity and delegat
   await expect(page.locator(".jc-assistant")).toHaveCount(1);
   expect(requests).toHaveLength(2);
   await page
-    .getByLabel("Message Jev")
+    .getByLabel("Message Herb")
     .fill(
       "Change the character to anyone except the keeper; keep everything else.",
     );
-  await page.getByLabel("Message Jev").press("Enter");
+  await page.getByLabel("Message Herb").press("Enter");
   await expect(page.locator(".jc-assistant")).toHaveCount(2);
   expect(requests).toHaveLength(4);
   const changedCandidates = (
@@ -239,9 +239,9 @@ test("live creative constraints support exclusions, saved continuity and delegat
   await expect(page.locator(".jc-assistant")).toHaveCount(2);
   expect(requests).toHaveLength(4);
   await page
-    .getByLabel("Message Jev")
+    .getByLabel("Message Herb")
     .fill("Change the setting; surprise me and keep everything else.");
-  await page.getByLabel("Message Jev").press("Enter");
+  await page.getByLabel("Message Herb").press("Enter");
   await expect(page.locator(".jc-assistant")).toHaveCount(3);
   await expect(page.locator(".jc-assistant").last()).toContainText(
     "Fictional composition",
@@ -259,9 +259,9 @@ test("live creative constraints support exclusions, saved continuity and delegat
   }).toEqual(changed);
   malformedRanking = true;
   await page
-    .getByLabel("Message Jev")
+    .getByLabel("Message Herb")
     .fill("Write a new fictional scene; surprise me.");
-  await page.getByLabel("Message Jev").press("Enter");
+  await page.getByLabel("Message Herb").press("Enter");
   await expect(page.locator(".jc-alert")).toContainText(
     "Invalid fiction assessment",
   );
@@ -282,9 +282,9 @@ test("story edits preserve the scene through saved history and update detail con
   await page.goto("/language/jev-chat");
   await page.getByRole("button", { name: "Story studio", exact: true }).click();
   await page
-    .getByLabel("Message Jev")
+    .getByLabel("Message Herb")
     .fill("Write a short story about a lighthouse");
-  await page.getByLabel("Message Jev").press("Enter");
+  await page.getByLabel("Message Herb").press("Enter");
   const latest = () => page.locator(".jc-assistant").last();
   await expect(latest()).toContainText("Fictional composition");
   const frames = () =>
@@ -302,7 +302,7 @@ test("story edits preserve the scene through saved history and update detail con
   await page
     .getByRole("button", { name: "Make it more suspenseful", exact: true })
     .click();
-  await page.getByLabel("Message Jev").press("Enter");
+  await page.getByLabel("Message Herb").press("Enter");
   await expect(page.locator(".jc-assistant")).toHaveCount(2);
   await expect.poll(async () => (await frames()).length).toBe(2);
   await page.reload();
@@ -310,12 +310,12 @@ test("story edits preserve the scene through saved history and update detail con
   await page
     .getByRole("button", { name: "Give it an open ending", exact: true })
     .click();
-  await page.getByLabel("Message Jev").press("Enter");
+  await page.getByLabel("Message Herb").press("Enter");
   await expect(page.locator(".jc-assistant")).toHaveCount(3);
   await page
     .getByRole("button", { name: "Make it shorter", exact: true })
     .click();
-  await page.getByLabel("Message Jev").press("Enter");
+  await page.getByLabel("Message Herb").press("Enter");
   await expect(page.locator(".jc-assistant")).toHaveCount(4);
   await expect(page.getByLabel("Response detail")).toHaveValue("concise");
   await expect.poll(async () => (await frames()).length).toBe(4);
@@ -408,9 +408,9 @@ test("live note answers use valid choices and can retain every selected passage"
   await page.getByLabel("Source material").fill(paragraphs.join("\n\n"));
   await page.getByRole("button", { name: "Close guide panel" }).click();
   await page
-    .getByLabel("Message Jev")
+    .getByLabel("Message Herb")
     .fill("Describe all warranty conditions.");
-  await page.getByLabel("Message Jev").press("Enter");
+  await page.getByLabel("Message Herb").press("Enter");
   await expect(page.locator(".jc-assistant .jc-message-text")).toHaveText(
     paragraphs.join("\n\n"),
   );
@@ -491,13 +491,13 @@ test("precise source excerpts retain full citations and survive saved history", 
   await page.getByRole("button", { name: "Your notes", exact: true }).click();
   await page.getByLabel("Source material").fill(notes);
   await page.getByRole("button", { name: "Close guide panel" }).click();
-  await page.getByLabel("Message Jev").fill("How many teams does Atlas serve?");
-  await page.getByLabel("Message Jev").press("Enter");
+  await page.getByLabel("Message Herb").fill("How many teams does Atlas serve?");
+  await page.getByLabel("Message Herb").press("Enter");
   const response = page.locator(".jc-assistant");
   await expect(response.locator(".jc-message-text")).toHaveText(
     `Exact excerpts from your notes:\n\n${excerpt}`,
   );
-  await expect(response).toContainText("Live Jev");
+  await expect(response).toContainText("Live Herb");
   await expect(response).toContainText("1 source passage");
   expect(requests).toHaveLength(2);
   await response.getByText("View supporting passages", { exact: true }).click();
@@ -542,9 +542,9 @@ test("source calculations show replayable proof and survive saved history", asyn
     .fill("Alpha costs 12 credits.\n\nBeta costs 18 credits.");
   await page.getByRole("button", { name: "Close guide panel" }).click();
   await page
-    .getByLabel("Message Jev")
+    .getByLabel("Message Herb")
     .fill("What is the price difference between Alpha and Beta?");
-  await page.getByLabel("Message Jev").press("Enter");
+  await page.getByLabel("Message Herb").press("Enter");
   await expect(page.locator(".jc-assistant .jc-message-text")).toContainText(
     "= 6 credits",
   );
@@ -594,13 +594,13 @@ test("composed capabilities, follow-up fiction, verified trace and saved history
   });
   await page.goto("/language/jev-chat");
   await expect(page.getByLabel("Response engine")).toHaveValue("compose");
-  await page.getByLabel("Message Jev").fill("what can you do?");
+  await page.getByLabel("Message Herb").fill("what can you do?");
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(page.locator(".jc-assistant .jc-message-text")).toContainText(
     "short fictional story",
   );
-  await page.getByLabel("Message Jev").fill("The second one, please.");
-  await page.getByLabel("Message Jev").press("Enter");
+  await page.getByLabel("Message Herb").fill("The second one, please.");
+  await page.getByLabel("Message Herb").press("Enter");
   await expect(page.locator(".jc-assistant").last()).toContainText(
     "Fictional composition",
   );
@@ -613,10 +613,10 @@ test("composed capabilities, follow-up fiction, verified trace and saved history
   await expect(
     page.getByText("Content integrity verified", { exact: true }),
   ).toBeVisible();
-  await page.getByLabel("Message Jev").fill("keep this draft");
+  await page.getByLabel("Message Herb").fill("keep this draft");
   await page.reload();
   await expect(page.locator(".jc-assistant")).toHaveCount(2);
-  await expect(page.getByLabel("Message Jev")).toHaveValue("keep this draft");
+  await expect(page.getByLabel("Message Herb")).toHaveValue("keep this draft");
   await expect(page.locator(".jc-assistant").last()).toContainText(
     "Fictional composition",
   );
@@ -653,7 +653,7 @@ test("composed capabilities, follow-up fiction, verified trace and saved history
           replyBox.y + replyBox.height,
         ) - Math.max(transcriptBox.y, replyBox.y),
       ).toBeGreaterThanOrEqual(60);
-      const composer = page.getByLabel("Message Jev");
+      const composer = page.getByLabel("Message Herb");
       await expect(composer).toBeInViewport({ ratio: 1 });
       const composerBox = (await composer.boundingBox())!;
       await transcript.hover();
@@ -673,16 +673,16 @@ test("composed capabilities, follow-up fiction, verified trace and saved history
     }
   }
   // Tab reaches the final suggestion even when its row scrolls horizontally.
-  await page.getByLabel("Message Jev").focus();
+  await page.getByLabel("Message Herb").focus();
   await page.keyboard.press("Shift+Tab");
   const lastSuggestion = page.locator(".jc-followups button").last();
   await expect(lastSuggestion).toBeFocused();
   await expectFullyInScrollport(lastSuggestion);
   await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Message Jev")).toBeFocused();
+  await expect(page.getByLabel("Message Herb")).toBeFocused();
   await page.keyboard.press("End");
   await page.keyboard.press("Shift+Enter");
-  await expect(page.getByLabel("Message Jev")).toHaveValue("keep this draft\n");
+  await expect(page.getByLabel("Message Herb")).toHaveValue("keep this draft\n");
   await page.screenshot({
     path: test.info().outputPath("composed-mobile.png"),
     fullPage: true,
@@ -737,11 +737,11 @@ test("live composition batches intent and validates whole responses in a second 
   await page.getByLabel("Chat mode").selectOption("live");
   await page.getByRole("button", { name: "Story studio", exact: true }).click();
   await page
-    .getByLabel("Message Jev")
+    .getByLabel("Message Herb")
     .fill("Write a story about a lighthouse.");
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(page.locator(".jc-assistant")).toContainText("lighthouse");
-  await expect(page.locator(".jc-assistant")).toContainText("Live Jev");
+  await expect(page.locator(".jc-assistant")).toContainText("Live Herb");
   expect(requests).toHaveLength(2);
   await page
     .getByText("How this response was composed", { exact: true })
@@ -796,7 +796,7 @@ test("a failed second stage leaves no assistant response and retry remains expli
   });
   await page.goto("/language/jev-chat");
   await page.getByLabel("Chat mode").selectOption("live");
-  await page.getByLabel("Message Jev").fill("Write a short story.");
+  await page.getByLabel("Message Herb").fill("Write a short story.");
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(page.locator(".jc-alert")).toContainText(
     "Response assessment unavailable",

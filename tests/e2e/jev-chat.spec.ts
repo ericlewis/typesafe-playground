@@ -20,7 +20,7 @@ test("local conversation, guide, history, drafts, source notes, and responsive t
   await page.goto("/language/jev-chat");
   await page.getByLabel("Response engine").selectOption("baseline");
   await expect(
-    page.getByRole("heading", { name: "Jev Chat", exact: true }),
+    page.getByRole("heading", { name: "Herb Chat", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: /A conversation with context/ }),
@@ -29,16 +29,16 @@ test("local conversation, guide, history, drafts, source notes, and responsive t
     path: test.info().outputPath("chat-welcome.png"),
     fullPage: true,
   });
-  await page.getByLabel("Message Jev").fill("How does Jev work?");
-  await page.getByLabel("Message Jev").press("Enter");
+  await page.getByLabel("Message Herb").fill("How does Jev work?");
+  await page.getByLabel("Message Herb").press("Enter");
   await expect(page.locator(".jc-assistant")).toContainText(
     "No generative language model",
   );
   await page.getByText("Decision details", { exact: true }).click();
   await expect(page.locator(".jc-decision")).toContainText("Not measured");
-  await page.getByLabel("Message Jev").fill("A saved draft");
+  await page.getByLabel("Message Herb").fill("A saved draft");
   await page.reload();
-  await expect(page.getByLabel("Message Jev")).toHaveValue("A saved draft");
+  await expect(page.getByLabel("Message Herb")).toHaveValue("A saved draft");
   await expect(page.locator(".jc-assistant")).toHaveCount(1);
   const exported = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export conversation" }).click();
@@ -60,7 +60,7 @@ test("local conversation, guide, history, drafts, source notes, and responsive t
       "Returns are accepted within 14 days.\n\nSupport opens at 10:00 UTC.",
     );
   await page.getByRole("button", { name: "Close guide panel" }).click();
-  await page.getByLabel("Message Jev").fill("What about returns?");
+  await page.getByLabel("Message Herb").fill("What about returns?");
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(page.locator(".jc-assistant .jc-message-text")).toHaveText(
     "Returns are accepted within 14 days.",
@@ -85,7 +85,7 @@ test("local conversation, guide, history, drafts, source notes, and responsive t
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBe(true);
-      await expect(page.getByLabel("Message Jev")).toBeInViewport();
+      await expect(page.getByLabel("Message Herb")).toBeInViewport();
       await page.screenshot({
         path: test.info().outputPath(`chat-${theme}-${size.width}.png`),
         fullPage: true,
@@ -141,18 +141,18 @@ test("live closed choices, uncertain fallback, failure retry and no silent demo"
   await page.goto("/language/jev-chat");
   await page.getByLabel("Response engine").selectOption("baseline");
   await page.getByLabel("Chat mode").selectOption("live");
-  await page.getByLabel("Message Jev").fill("How does Jev work?");
-  await page.getByLabel("Message Jev").press("Enter");
-  await expect(page.locator(".jc-assistant")).toContainText("Live Jev");
+  await page.getByLabel("Message Herb").fill("How does Jev work?");
+  await page.getByLabel("Message Herb").press("Enter");
+  await expect(page.locator(".jc-assistant")).toContainText("Live Herb");
   await page
-    .getByLabel("Message Jev")
+    .getByLabel("Message Herb")
     .fill("Can you remember our conversation?");
-  await page.getByLabel("Message Jev").press("Enter");
+  await page.getByLabel("Message Herb").press("Enter");
   await expect(page.locator(".jc-assistant").last()).toContainText(
     "Needs context",
   );
-  await page.getByLabel("Message Jev").fill("What happens to my data?");
-  await page.getByLabel("Message Jev").press("Enter");
+  await page.getByLabel("Message Herb").fill("What happens to my data?");
+  await page.getByLabel("Message Herb").press("Enter");
   await expect(page.locator(".jc-alert")).toContainText("Provider unavailable");
   await expect(page.locator(".jc-assistant")).toHaveCount(2);
   await page.getByRole("button", { name: "Retry selection" }).click();
@@ -185,7 +185,7 @@ test("stop and key changes discard delayed answers; failed messages remain edita
   await page.goto("/language/jev-chat");
   await page.getByLabel("Response engine").selectOption("baseline");
   await page.getByLabel("Chat mode").selectOption("live");
-  await page.getByLabel("Message Jev").fill("How does Jev work?");
+  await page.getByLabel("Message Herb").fill("How does Jev work?");
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(
     page.getByRole("button", { name: "Stop selection" }),
@@ -197,7 +197,7 @@ test("stop and key changes discard delayed answers; failed messages remain edita
   release?.();
   await expect(page.locator(".jc-assistant")).toHaveCount(0);
   await page.getByRole("button", { name: "Edit message" }).click();
-  await expect(page.getByLabel("Message Jev")).toHaveValue(
+  await expect(page.getByLabel("Message Herb")).toHaveValue(
     "How does Jev work?",
   );
   await page.getByRole("button", { name: "Send message" }).click();

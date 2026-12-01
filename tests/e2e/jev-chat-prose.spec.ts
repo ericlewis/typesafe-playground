@@ -20,8 +20,8 @@ test("prose keeps source text literal, accessible, and identical to the verified
   ];
   await page.getByLabel("Source material").fill(notes.join("\n\n"));
   await page.getByRole("button", { name: "Close guide panel" }).click();
-  await page.getByLabel("Message Jev").fill("Summarize my notes.");
-  await page.getByLabel("Message Jev").press("Enter");
+  await page.getByLabel("Message Herb").fill("Summarize my notes.");
+  await page.getByLabel("Message Herb").press("Enter");
   const prose = page.locator(".jc-assistant .jc-message-text");
   await expect(prose.locator("blockquote")).toHaveCount(2);
   for (const [index, note] of notes.entries()) {
@@ -62,7 +62,7 @@ test("prose keeps source text literal, accessible, and identical to the verified
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBe(true);
-      await expect(page.getByLabel("Message Jev")).toBeInViewport({ ratio: 1 });
+      await expect(page.getByLabel("Message Herb")).toBeInViewport({ ratio: 1 });
       await page.screenshot({
         path: test.info().outputPath(`prose-${theme}-${size.width}.png`),
         fullPage: true,

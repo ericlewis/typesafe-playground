@@ -60,7 +60,7 @@ for (const [puzzle, scramble, move] of [
     });
     await page.goto("/simulations/twisty-puzzles");
     await expect(
-      page.getByRole("button", { name: "Live Jev", exact: true }),
+      page.getByRole("button", { name: "Live Herb", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
     await page.getByRole("button", { name: puzzle, exact: true }).click();
     await expect(page.locator(".twisty-board")).toHaveAttribute(
@@ -80,7 +80,7 @@ for (const [puzzle, scramble, move] of [
       .click();
     await expect.poll(colors).not.toEqual(solvedColors);
     await page
-      .getByRole("button", { name: "One Jev move", exact: true })
+      .getByRole("button", { name: "One Herb move", exact: true })
       .click();
     await expect(page.locator(".twisty-proof")).toContainText(
       "Verified · Jev-selected moves · 1 moves",
@@ -108,7 +108,7 @@ test("a valid but unhelpful Jev move stays unsolved, with no local fallback", as
     route.fulfill({ json: answer(route, "U") }),
   );
   await load(page);
-  await page.getByRole("button", { name: "One Jev move", exact: true }).click();
+  await page.getByRole("button", { name: "One Herb move", exact: true }).click();
   await expect(page.locator(".twisty-jev-status")).toContainText("not solved");
   await expect(page.locator(".twisty-proof")).toHaveCount(0);
   await expect(page.locator(".twisty-jev")).toContainText(
@@ -125,7 +125,7 @@ test("already-solved input is explicit and sends no Jev request", async ({
     return route.fulfill({ json: answer(route, "R") });
   });
   await load(page, "");
-  await page.getByRole("button", { name: "One Jev move", exact: true }).click();
+  await page.getByRole("button", { name: "One Herb move", exact: true }).click();
   await expect(page.locator(".twisty-proof")).toContainText(
     "Already solved · No Jev request",
   );
@@ -149,7 +149,7 @@ test("pause retains applied moves and resume continues from the same piece state
   });
   await load(page, "R U");
   await page
-    .getByRole("button", { name: "Run Jev · up to 200 moves", exact: true })
+    .getByRole("button", { name: "Run Herb · up to 200 moves", exact: true })
     .click();
   await expect.poll(() => requests).toBe(2);
   await page.getByRole("button", { name: "Pause Jev", exact: true }).click();
@@ -159,7 +159,7 @@ test("pause retains applied moves and resume continues from the same piece state
     "1 Jev moves applied",
   );
   await expect(page.locator(".twisty-proof")).toHaveCount(0);
-  await page.getByRole("button", { name: "One Jev move", exact: true }).click();
+  await page.getByRole("button", { name: "One Herb move", exact: true }).click();
   await expect(page.locator(".twisty-proof")).toContainText(
     "Jev-selected moves · 2 moves",
   );
@@ -179,7 +179,7 @@ for (const failure of ["invalid", "provider"]) {
     );
     await load(page);
     await page
-      .getByRole("button", { name: "One Jev move", exact: true })
+      .getByRole("button", { name: "One Herb move", exact: true })
       .click();
     await expect(page.locator(".twisty-jev").getByRole("alert")).toContainText(
       failure === "provider" ? "Provider unavailable" : "No move was applied",
@@ -213,7 +213,7 @@ for (const change of [
     });
     await load(page);
     await page
-      .getByRole("button", { name: "One Jev move", exact: true })
+      .getByRole("button", { name: "One Herb move", exact: true })
       .click();
     await expect.poll(() => requested).toBe(true);
     if (change === "pause")
@@ -259,7 +259,7 @@ test("request deadline stops an unanswered attempt", async ({ page }) => {
   await page.route("**/api/run", () => {
     requested = true;
   });
-  await page.getByRole("button", { name: "One Jev move", exact: true }).click();
+  await page.getByRole("button", { name: "One Herb move", exact: true }).click();
   await expect.poll(() => requested).toBe(true);
   await page.clock.runFor(45_100);
   await expect(page.locator(".twisty-jev").getByRole("alert")).toContainText(
@@ -283,7 +283,7 @@ test("Jev continues past 40 moves and stops at 200 without claiming success", as
   await load(page, "F");
   await page.clock.install();
   await page
-    .getByRole("button", { name: "Run Jev · up to 200 moves", exact: true })
+    .getByRole("button", { name: "Run Herb · up to 200 moves", exact: true })
     .click();
   for (let i = 1; i <= 200; i++) {
     await expect.poll(() => requests).toBeGreaterThanOrEqual(i);
@@ -293,11 +293,11 @@ test("Jev continues past 40 moves and stops at 200 without claiming success", as
     "Incomplete: reached the 200-move limit",
   );
   await expect(
-    page.getByRole("button", { name: "One Jev move", exact: true }),
+    page.getByRole("button", { name: "One Herb move", exact: true }),
   ).toBeDisabled();
   await expect(
     page.getByRole("button", {
-      name: "Run Jev · up to 200 moves",
+      name: "Run Herb · up to 200 moves",
       exact: true,
     }),
   ).toBeDisabled();

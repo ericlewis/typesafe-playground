@@ -109,7 +109,7 @@ test("drafts are separate per puzzle, survive refresh and invalid notation canno
     page.locator(".twisty-controls").getByRole("alert"),
   ).toContainText("Unsupported move");
   await expect(
-    page.getByRole("button", { name: "One Jev move", exact: true }),
+    page.getByRole("button", { name: "One Herb move", exact: true }),
   ).toBeDisabled();
 });
 

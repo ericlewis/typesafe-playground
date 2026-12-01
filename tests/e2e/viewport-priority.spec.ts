@@ -12,9 +12,10 @@ const actions: Record<string, string> = {
   "/language/examples": "Run example",
   "/language/conversation": "Pick a recipient",
   "/language/extraction": "Run extraction",
-  "/language/youtube-extract": "Create extract · Live Jev",
+  "/language/youtube-extract": "Create extract · Live Herb",
   "/language/reranker": "Compare both",
   "/language/memes": "Test meme",
+  "/language/omni-studio": "Run with herb-omni",
   "/agents/gate": "Run triage",
   "/agents/workflow": "Send message",
   "/agents/tool-router": "Run Routing Step",
@@ -29,11 +30,11 @@ const actions: Record<string, string> = {
   "/simulations/microduck": "Run 15 ticks",
   "/simulations/chess": "Play out",
   "/simulations/iq-test": "Run test",
-  "/simulations/twisty-puzzles": "Run Jev · up to 200 moves",
+  "/simulations/twisty-puzzles": "Run Herb · up to 200 moves",
   "/arcade/snake": "Play",
   "/arcade/breakout": "Play",
   "/arcade/meteor-dodge": "Play",
-  "/agents/jev-browser-agent/native": "Run with Jev",
+  "/agents/jev-browser-agent/native": "Run with Herb",
 };
 
 test.beforeEach(async ({ page }) => {
@@ -280,7 +281,7 @@ test("proposal execution mode remains visible beside its action", async ({
   await expect(
     page.getByLabel("Selected reviewer mode", { exact: true }),
   ).toHaveText("Mock · simulated decisions");
-  await page.getByRole("button", { name: "Live Jev", exact: true }).click();
+  await page.getByRole("button", { name: "Live Herb", exact: true }).click();
   const action = page.getByRole("button", {
     name: "Review proposal",
     exact: true,
@@ -288,7 +289,7 @@ test("proposal execution mode remains visible beside its action", async ({
   await action.scrollIntoViewIfNeeded();
   await expect(
     page.getByLabel("Selected reviewer mode", { exact: true }),
-  ).toHaveText("Live Jev");
+  ).toHaveText("Live Herb");
   await expect(
     page.getByLabel("Selected reviewer mode", { exact: true }),
   ).toBeInViewport();

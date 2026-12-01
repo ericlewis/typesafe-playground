@@ -434,6 +434,15 @@ export function OmniStudioLab() {
               >
                 <Mic size={14} aria-hidden="true" /> Chime WAV
               </button>
+              <button
+                type="button"
+                className="button primary"
+                disabled={busy}
+                onClick={runOmni}
+              >
+                <Play size={14} aria-hidden="true" />{" "}
+                {busy ? "Running herb-omni…" : "Run with herb-omni"}
+              </button>
             </div>
           </div>
 
@@ -578,22 +587,13 @@ export function OmniStudioLab() {
             />
           </label>
 
-          <div className="omni-actions">
-            <button
-              type="button"
-              className="button primary"
-              disabled={busy}
-              onClick={runOmni}
-            >
-              <Play size={14} aria-hidden="true" />{" "}
-              {busy ? "Running herb-omni…" : "Run with herb-omni"}
-            </button>
-            {error && (
+          {error && (
+            <div className="omni-actions">
               <span className="omni-error" role="alert">
                 {error}
               </span>
-            )}
-          </div>
+            </div>
+          )}
         </section>
 
         <section className="panel omni-results-panel" aria-label="Model results">

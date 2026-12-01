@@ -100,7 +100,7 @@ for (const path of routes) {
         await page.getByRole("button", { name: "Guide", exact: true }).click();
         const guide = page.getByRole("complementary", { name: "Chat guide" });
         await expect(guide).toBeVisible();
-        await expect(guide).toContainText("Jev");
+        await expect(guide).toContainText("Herb");
         expect(
           await guide.evaluate(
             (element) => element.scrollWidth - element.clientWidth,

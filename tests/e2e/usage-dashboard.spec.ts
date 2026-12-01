@@ -24,10 +24,8 @@ test("all extraction calls appear once with reported tokens, visible cost and pr
   await expect(page.locator("tbody tr")).toHaveCount(4);
   await badge.click();
   const dialog = page.getByRole("dialog");
-  await expect(
-    dialog.getByRole("link", { name: "Source: TypeSafe public pricing" }),
-  ).toHaveAttribute("href", "https://typesafe.ai/");
-  await expect(dialog).toContainText("input tokens × $42 ÷ 1,000,000,000");
+  await expect(dialog).toContainText("Herb inference endpoint");
+  await expect(dialog).toContainText("input tokens × $0.042 ÷ 1,000,000");
   await expect(
     dialog.locator(".usage-metrics > div", { hasText: "Input tokens" }),
   ).toContainText("400");
@@ -71,7 +69,7 @@ test("429 pauses live runs across pages and survives reload; a replacement key r
   ).toBeDisabled();
   await page.goto("/language/reranker");
   await expect(
-    page.getByRole("button", { name: "Rerank with Jev", exact: true }),
+    page.getByRole("button", { name: "Rerank with Herb", exact: true }),
   ).toBeDisabled();
   await expect(
     page.getByRole("button", {
@@ -81,22 +79,23 @@ test("429 pauses live runs across pages and survives reload; a replacement key r
   ).toBeEnabled();
   await page.reload();
   await expect(
-    page.getByRole("button", { name: "Rerank with Jev", exact: true }),
+    page.getByRole("button", { name: "Rerank with Herb", exact: true }),
   ).toBeDisabled();
   await page.getByRole("button", { name: "Open API usage dashboard" }).click();
   await expect(page.getByRole("dialog")).toContainText(
     "The API did not provide a reset time",
   );
   await page.getByRole("button", { name: "Close usage dashboard" }).click();
-  await page
-    .getByRole("button", { name: "API key settings", exact: true })
-    .click();
-  await page
-    .getByLabel("API key", { exact: true })
-    .fill("test-usage-replacement-key");
-  await page.getByRole("button", { name: "Save key", exact: true }).click();
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "typesafe-api-key-override",
+      "test-usage-replacement-key",
+    );
+    localStorage.setItem("typesafe-api-key-revision", "replacement-rev-1");
+    window.dispatchEvent(new Event("typesafe-api-key-change"));
+  });
   await expect(
-    page.getByRole("button", { name: "Rerank with Jev", exact: true }),
+    page.getByRole("button", { name: "Rerank with Herb", exact: true }),
   ).toBeEnabled();
   await expect(page.locator("body")).not.toContainText(
     "test-usage-replacement-key",
@@ -191,18 +190,12 @@ test("mock invocations never transmit saved keys or count toward usage", async (
     });
   });
   await page.goto("/agents/langchain");
-  await page
-    .getByRole("button", { name: "API key settings", exact: true })
-    .click();
-  await page.getByLabel("API key", { exact: true }).fill("mock-private-key");
-  await page.getByRole("button", { name: "Save key", exact: true }).click();
-  await expect(page.locator(".connection")).toHaveText(
-    "Personal key saved · unverified",
-  );
-  await expect(page.locator(".connection")).toHaveAttribute(
-    "title",
-    "Personal API key saved (not yet verified)",
-  );
+  await page.evaluate(() => {
+    localStorage.setItem("typesafe-api-key-override", "mock-private-key");
+    localStorage.setItem("typesafe-api-key-revision", "mock-rev-1");
+    window.dispatchEvent(new Event("typesafe-api-key-change"));
+  });
+  await expect(page.locator(".connection")).toHaveText("Offline");
   await page
     .getByRole("button", { name: "Try mock invocation", exact: true })
     .click();

@@ -32,8 +32,8 @@ test.beforeEach(async ({ page }) => {
   );
   await page.goto("/language/jev-chat");
   await page.getByLabel("Chat mode").selectOption("demo");
-  await page.getByLabel("Message Jev").fill("List all 50 state capitals");
-  await page.getByLabel("Message Jev").press("Enter");
+  await page.getByLabel("Message Herb").fill("List all 50 state capitals");
+  await page.getByLabel("Message Herb").press("Enter");
   await expect(
     page.locator(".jc-assistant").last().locator(".jc-message-text"),
   ).toContainText("Wyoming — Cheyenne");

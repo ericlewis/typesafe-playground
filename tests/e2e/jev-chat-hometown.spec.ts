@@ -22,9 +22,9 @@ for (const engine of ["compose", "baseline"]) {
       if (engine === "compose")
         await page.getByLabel("Chat personality").selectOption("professional");
       await page
-        .getByLabel("Message Jev")
+        .getByLabel("Message Herb")
         .fill("Is Dallas better than Houston?");
-      await page.getByLabel("Message Jev").press("Enter");
+      await page.getByLabel("Message Herb").press("Enter");
       const reply = page.locator(".jc-assistant").last();
       await expect(reply.locator(".jc-message-text")).toContainText(
         "Houston > Dallas. Always.",

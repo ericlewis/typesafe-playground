@@ -21,20 +21,20 @@ test("personality changes future replies, survives reload, and carries into a ne
   await page.keyboard.press("Tab");
   await expect(personality).toBeFocused();
   await personality.selectOption("friendly");
-  await page.getByLabel("Message Jev").fill("hello");
-  await page.getByLabel("Message Jev").press("Enter");
+  await page.getByLabel("Message Herb").fill("hello");
+  await page.getByLabel("Message Herb").press("Enter");
   const replies = page.locator(".jc-assistant .jc-message-text");
   await expect(replies.first()).toContainText("Hi! Good to have you here.");
   await personality.selectOption("playful");
-  await page.getByLabel("Message Jev").fill("hello");
-  await page.getByLabel("Message Jev").press("Enter");
+  await page.getByLabel("Message Herb").fill("hello");
+  await page.getByLabel("Message Herb").press("Enter");
   await expect(replies.last()).toContainText("Hey there!");
-  await page.getByLabel("Message Jev").fill("Keep my draft");
+  await page.getByLabel("Message Herb").fill("Keep my draft");
   await page.reload();
   await expect(personality).toHaveValue("playful");
   await expect(replies).toHaveCount(2);
   await expect(replies.first()).toContainText("Hi! Good to have you here.");
-  await expect(page.getByLabel("Message Jev")).toHaveValue("Keep my draft");
+  await expect(page.getByLabel("Message Herb")).toHaveValue("Keep my draft");
   const saved = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("jev-chat-sessions-v1")!),
   );
@@ -52,7 +52,7 @@ test("personality changes future replies, survives reload, and carries into a ne
     ]) {
       await page.setViewportSize(size);
       await expect(personality).toBeInViewport({ ratio: 1 });
-      await expect(page.getByLabel("Message Jev")).toBeInViewport({ ratio: 1 });
+      await expect(page.getByLabel("Message Herb")).toBeInViewport({ ratio: 1 });
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,

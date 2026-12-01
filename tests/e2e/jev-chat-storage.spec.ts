@@ -41,7 +41,7 @@ test("oversized valid history survives reload, editing and cancelled replacement
   const original = JSON.stringify(chats);
   expect(original.length).toBeGreaterThan(MAX_CHAT_STORAGE);
   await page.goto("/language/jev-chat");
-  await expect(page.getByLabel("Message Jev")).toBeVisible();
+  await expect(page.getByLabel("Message Herb")).toBeVisible();
   await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), {
     key: CHAT_STORAGE,
     raw: original,
@@ -50,7 +50,7 @@ test("oversized valid history survives reload, editing and cancelled replacement
   await expect(page.getByRole("status")).toContainText(
     "original data is preserved",
   );
-  await page.getByLabel("Message Jev").fill("Unsaved recovery draft");
+  await page.getByLabel("Message Herb").fill("Unsaved recovery draft");
   expect(
     await page.evaluate((key) => localStorage.getItem(key), CHAT_STORAGE),
   ).toBe(original);

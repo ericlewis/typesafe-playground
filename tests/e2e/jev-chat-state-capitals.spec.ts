@@ -22,9 +22,9 @@ for (const engine of ["compose", "baseline"]) {
       if (engine === "compose")
         await page.getByLabel("Chat personality").selectOption("playful");
       await page
-        .getByLabel("Message Jev")
+        .getByLabel("Message Herb")
         .fill("Is Houston the capital of Texas?");
-      await page.getByLabel("Message Jev").press("Enter");
+      await page.getByLabel("Message Herb").press("Enter");
       const reply = page.locator(".jc-assistant").last();
       await expect(reply.locator(".jc-message-text")).toHaveText(
         "No. The capital of Texas is Austin.",
@@ -45,7 +45,7 @@ for (const engine of ["compose", "baseline"]) {
           exact: true,
         })
         .click();
-      await page.getByLabel("Message Jev").press("Enter");
+      await page.getByLabel("Message Herb").press("Enter");
       await expect(reply.locator(".jc-message-text")).toContainText(
         "Wyoming — Cheyenne",
       );

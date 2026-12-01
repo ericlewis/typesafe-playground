@@ -214,7 +214,7 @@ test("conversation chooses winner and recomputes threshold without API calls", a
 });
 test("example edits persist across refresh", async ({ page }) => {
   await page.goto("/language/examples");
-  await expect(page.locator(".connection")).toContainText("Jev connected");
+  await expect(page.locator(".connection")).toContainText("Herb connected");
   await page.locator("#example-state").fill("My saved example");
   await expect
     .poll(() =>
@@ -329,10 +329,10 @@ test("meta meme, image URL OCR review, and GitHub link are usable", async ({
 }) => {
   await page.goto("/language/memes");
   await expect(
-    page.getByRole("link", { name: "View TypeSafe AI Playground on GitHub" }),
+    page.getByRole("link", { name: "View Herb Playground on GitHub" }),
   ).toHaveAttribute(
     "href",
-    "https://github.com/TypeSafeAI/typesafe-playground",
+    "https://github.com/ericlewis/typesafe-playground",
   );
   await expect(page.getByRole("img", { name: /Meta meme:/ })).toBeVisible();
   await expect(
@@ -560,7 +560,7 @@ test("PR review demo preserves evidence, filters risks, and recalculates thresho
     .click();
   await expect(page.locator(".pr-verdict")).toContainText("block_candidate");
   await expect(
-    page.getByText("Mock results — no Jev request was made.", { exact: true }),
+    page.getByText("Mock results — no Herb request was made.", { exact: true }),
   ).toBeVisible();
   await page.getByLabel("Risk filter").selectOption("high");
   await expect(page.locator(".hunk-card")).toHaveCount(1);
@@ -749,7 +749,7 @@ test("AST governance traces callers, preserves policy gates, and simulates cache
     page.getByText("Blocked by policy", { exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Classify with Jev" }),
+    page.getByRole("button", { name: "Classify with Herb" }),
   ).toBeDisabled();
   expect(requests).toBe(0);
   expect(
@@ -885,7 +885,7 @@ test("every workspace has a distinct branded OG and matching Twitter preview", a
     images.add(og!);
     expect(
       await page.locator('meta[property="og:title"]').getAttribute("content"),
-    ).toContain("TypeSafe");
+    ).toContain("Herb");
     const r = await request.get(new URL(og!).pathname);
     expect(r.ok()).toBeTruthy();
     expect(r.headers()["content-type"]).toContain("image/png");
@@ -1089,7 +1089,7 @@ test("ask gate cites its evidence and hands weak matches to a human", async ({
     "data-outcome",
     "needs_human",
   );
-  await expect(page.getByText("Jev proposed")).toBeVisible();
+  await expect(page.getByText("Herb proposed")).toBeVisible();
   await expect(page.locator(".suggested-reply")).toHaveCount(0);
   expect(calls).toBe(1);
 });

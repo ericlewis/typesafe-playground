@@ -39,7 +39,7 @@ test("home discovers examples by type and query and opens the existing builder",
       .length,
   );
   await expect(
-    page.getByRole("link", { name: "Open Jev attempts chess" }),
+    page.getByRole("link", { name: "Open Herb attempts chess" }),
   ).toBeVisible();
   await page.getByLabel("Search examples").fill("robot");
   await expect(page.locator(".home-example-card")).toHaveCount(1);

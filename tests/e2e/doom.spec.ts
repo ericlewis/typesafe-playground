@@ -62,7 +62,7 @@ test("Doom batches real frames, displays all probabilities and exposes chaos sta
     });
   });
   await page.goto("/simulations/doom");
-  await page.getByRole("radio", { name: "Jev control", exact: true }).click();
+  await page.getByRole("radio", { name: "Herb control", exact: true }).click();
   await page
     .getByText("Arena settings and execution limits", { exact: true })
     .click();
@@ -110,7 +110,7 @@ test("Doom never applies delayed or invented model actions", async ({
     });
   });
   await page.goto("/simulations/doom");
-  await page.getByRole("radio", { name: "Jev control", exact: true }).click();
+  await page.getByRole("radio", { name: "Herb control", exact: true }).click();
   await page.getByRole("button", { name: "Start arena", exact: true }).click();
   await expect(page.locator("main").getByRole("alert")).toContainText(
     "Invalid",
@@ -146,7 +146,7 @@ test("Doom waits for delayed decisions and quick taps survive the tick boundary"
     });
   });
   await page.goto("/simulations/doom");
-  await page.getByRole("radio", { name: "Jev control", exact: true }).click();
+  await page.getByRole("radio", { name: "Herb control", exact: true }).click();
   await page.getByRole("button", { name: "Start arena", exact: true }).click();
   await expect(page.locator(".doom-current-action")).toContainText(
     "100.0% confidence",
@@ -179,7 +179,7 @@ test("Doom pauses on provider failure without silently retrying", async ({
     });
   });
   await page.goto("/simulations/doom");
-  await page.getByRole("radio", { name: "Jev control", exact: true }).click();
+  await page.getByRole("radio", { name: "Herb control", exact: true }).click();
   await page.getByRole("button", { name: "Start arena", exact: true }).click();
   await expect(page.locator("main").getByRole("alert")).toContainText("402");
   await expect(page.getByTestId("doom-tick")).toHaveText(String(submittedTick));
@@ -225,7 +225,7 @@ test("Doom discards an in-flight decision when controls change", async ({
       .catch(() => {}); // Browser may already have aborted this request.
   });
   await page.goto("/simulations/doom");
-  await page.getByRole("radio", { name: "Jev control", exact: true }).click();
+  await page.getByRole("radio", { name: "Herb control", exact: true }).click();
   await page.getByRole("button", { name: "Start arena", exact: true }).click();
   await expect.poll(() => received).toBe(true);
   await page.getByRole("radio", { name: "Human control", exact: true }).click();
@@ -326,7 +326,7 @@ test("Jev moves on the map, turns once, and holds aim while awaiting its next ch
   await page.goto("/simulations/doom");
   const viewport = page.locator(".doom-viewport");
   const x = Number(await viewport.getAttribute("data-player-x"));
-  await page.getByRole("radio", { name: "Jev control", exact: true }).click();
+  await page.getByRole("radio", { name: "Herb control", exact: true }).click();
   await page.getByRole("button", { name: "Start arena", exact: true }).click();
   await expect.poll(() => calls).toBeGreaterThanOrEqual(3);
   expect(Number(await viewport.getAttribute("data-player-x"))).toBeGreaterThan(

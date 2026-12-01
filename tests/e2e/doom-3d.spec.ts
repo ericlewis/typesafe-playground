@@ -100,7 +100,7 @@ test("JevDoom fullscreen fills the screen and captures a branded paused scene", 
   const bounds = (await page.locator(".doom-scene canvas").boundingBox())!;
   expect(bounds.width).toBeGreaterThan(page.viewportSize()!.width - 5);
   expect(bounds.height).toBeGreaterThan(page.viewportSize()!.height - 5);
-  await expect(page.locator(".jevdoom-brand")).toContainText("JevDoom");
+  await expect(page.locator(".jevdoom-brand")).toContainText("HerbDoom");
   await page.getByRole("button", { name: "Start arena", exact: true }).click();
   await page
     .getByRole("button", { name: "Screenshot mode", exact: true })

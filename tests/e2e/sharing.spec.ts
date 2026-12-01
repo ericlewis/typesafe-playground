@@ -20,7 +20,7 @@ test("sharing preserves the existing home generator without evaluation calls", a
   for (const [name, meta] of [["og", og], ["twitter", twitter]] as const) {
     await expect(meta).toHaveAttribute("content", /\/opengraph-image/);
     const url = new URL((await meta.getAttribute("content"))!);
-    expect(url.origin).toBe("https://jev.works");
+    expect(url.origin).toBe("https://herb.ericlewis.ai");
     const response = await request.get(url.pathname + url.search);
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toContain("image/png");
