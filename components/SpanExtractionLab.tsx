@@ -7,6 +7,7 @@ import {
   Copy,
   Eye,
   EyeOff,
+  Layers,
   Play,
   ShieldCheck,
   Sparkles,
@@ -22,7 +23,7 @@ import {
 } from "../lib/logUsageEntry";
 import type { ProviderUsage } from "../types/usage";
 
-export type SpanMode = "pii" | "ner" | "hallucination";
+export type SpanMode = "evidence" | "pii" | "ner" | "hallucination";
 
 export type ExtractedSpan = {
   text: string;
@@ -63,6 +64,7 @@ type SpanPreset = {
   title: string;
   badge: string;
   mode: SpanMode;
+  parallel4?: boolean;
   targetKey: "document" | "claim";
   documentText: string;
   claimText?: string;
@@ -73,6 +75,62 @@ type SpanPreset = {
 };
 
 const SPAN_PRESETS: SpanPreset[] = [
+  {
+    id: "evidence-audit",
+    title: "Verbatim Evidence",
+    badge: "0.912 F1 · 3.5ms",
+    mode: "evidence",
+    targetKey: "document",
+    documentText:
+      'Operator remarked: "Invoice INV-824 was approved on Oct 16." Ticket remains archived.',
+    instructions:
+      "Find the verbatim evidence answering when Invoice INV-824 was approved.",
+    labels: {
+      evidence: "Supporting factual evidence clause",
+    },
+    demoPresentProb: 0.9985,
+    demoSpans: [
+      {
+        text: "Invoice INV-824 was approved on Oct 16",
+        start: 20,
+        end: 58,
+        label: "evidence",
+        confidence: 0.912,
+      },
+    ],
+  },
+  {
+    id: "parallel-4mode",
+    title: "All 4 Modes Parallel",
+    badge: "1 API Call",
+    mode: "evidence",
+    parallel4: true,
+    targetKey: "document",
+    documentText:
+      "Dr. Maya Lin (maya.lin@acme.io, SSN 123-45-6789) at Northwind Optics approved invoice INV-418 for $4,200 on Nov 28, 2026.",
+    claimText:
+      "Invoice INV-418 was rejected by John Doe for $9,000 via wire transfer.",
+    instructions:
+      "Find the verbatim evidence answering whether invoice INV-418 was approved and for what amount.",
+    labels: {
+      person: "Personal names",
+      email: "Email addresses",
+      ssn: "Social security numbers",
+      organization: "Companies or organizations",
+      invoice_id: "Invoice identifiers",
+      money: "Monetary amounts",
+    },
+    demoPresentProb: 0.996,
+    demoSpans: [
+      {
+        text: "approved invoice INV-418 for $4,200 on Nov 28, 2026",
+        start: 69,
+        end: 120,
+        label: "evidence",
+        confidence: 0.954,
+      },
+    ],
+  },
   {
     id: "pii-ticket",
     title: "PII Redaction",
@@ -180,6 +238,13 @@ const MODE_THEME: Record<
     wavy?: boolean;
   }
 > = {
+  evidence: {
+    label: "EVIDENCE",
+    bg: "color-mix(in srgb, var(--accent) 16%, transparent)",
+    border: "var(--accent)",
+    chipBg: "color-mix(in srgb, var(--accent) 20%, transparent)",
+    chipText: "var(--accent)",
+  },
   pii: {
     label: "PII",
     bg: "color-mix(in srgb, var(--brand-terracotta) 16%, transparent)",
@@ -189,10 +254,10 @@ const MODE_THEME: Record<
   },
   ner: {
     label: "NER",
-    bg: "color-mix(in srgb, var(--accent) 16%, transparent)",
-    border: "var(--accent)",
-    chipBg: "color-mix(in srgb, var(--accent) 20%, transparent)",
-    chipText: "var(--accent)",
+    bg: "rgba(47, 92, 145, 0.15)",
+    border: "#2F5C91",
+    chipBg: "rgba(47, 92, 145, 0.2)",
+    chipText: "#2F5C91",
   },
   hallucination: {
     label: "HALLUCINATION",
@@ -226,6 +291,7 @@ export function SpanExtractionLab({
 }) {
   const [activePresetId, setActivePresetId] = useState<string>(SPAN_PRESETS[0].id);
   const [mode, setMode] = useState<SpanMode>(SPAN_PRESETS[0].mode);
+  const [parallel4, setParallel4] = useState<boolean>(Boolean(SPAN_PRESETS[0].parallel4));
   const [targetKey, setTargetKey] = useState<"document" | "claim">(SPAN_PRESETS[0].targetKey);
   const [documentText, setDocumentText] = useState<string>(SPAN_PRESETS[0].documentText);
   const [claimText, setClaimText] = useState<string>(SPAN_PRESETS[0].claimText || "");
@@ -233,7 +299,7 @@ export function SpanExtractionLab({
   const [labelsInput, setLabelsInput] = useState<string>(
     Object.keys(SPAN_PRESETS[0].labels).join(", "),
   );
-  const [thresholdPct, setThresholdPct] = useState<number>(50);
+  const [thresholdPct, setThresholdPct] = useState<number>(45);
   const [redactPii, setRedactPii] = useState<boolean>(false);
   const [hotIdx, setHotIdx] = useState<number | null>(null);
 
@@ -241,11 +307,13 @@ export function SpanExtractionLab({
   const [error, setError] = useState<string | null>(null);
   const [isDemoPreview, setIsDemoPreview] = useState<boolean>(false);
   const [result, setResult] = useState<SpanAnswerPayload | null>(null);
+  const [parallelResults, setParallelResults] = useState<Partial<Record<SpanMode, SpanAnswerPayload>> | null>(null);
   const [rawJson, setRawJson] = useState<string>("");
   const [showRawJson, setShowRawJson] = useState<boolean>(false);
   const [latencyMs, setLatencyMs] = useState<number | null>(null);
   const [upstreamMs, setUpstreamMs] = useState<number | null>(null);
   const [serverTiming, setServerTiming] = useState<string | null>(null);
+  const [inputTokens, setInputTokens] = useState<number | null>(null);
   const [servedModel, setServedModel] = useState<string>(model);
   const [copiedKey, setCopiedKey] = useState<"json" | "curl" | null>(null);
 
@@ -261,6 +329,65 @@ export function SpanExtractionLab({
   const targetText = targetKey === "claim" ? claimText : documentText;
 
   const requestBody = useMemo(() => {
+    if (parallel4) {
+      const hasClaim = Boolean(claimText.trim());
+      const stateObj: Record<string, string> = hasClaim
+        ? { source: documentText, claim: claimText }
+        : { source: documentText };
+      const questions: Record<string, unknown> = {
+        evidence: {
+          type: "span",
+          mode: "evidence",
+          target: "source",
+          instructions:
+            instructions.trim() ||
+            "Find the verbatim evidence answering the question in the document.",
+          threshold: 0.25,
+          max_spans: 16,
+        },
+        pii: {
+          type: "span",
+          mode: "pii",
+          target: "source",
+          instructions: "Locate personally identifiable information for redaction.",
+          labels: {
+            person: "Personal names",
+            email: "Email addresses",
+            phone: "Phone numbers",
+            ssn: "Social security numbers",
+          },
+          threshold: 0.25,
+          max_spans: 16,
+        },
+        ner: {
+          type: "span",
+          mode: "ner",
+          target: "source",
+          instructions: "Extract organizations, identifiers, dates, and monetary amounts.",
+          labels: {
+            organization: "Organizations or companies",
+            invoice_id: "Invoice or order identifiers",
+            money: "Monetary amounts",
+            date: "Calendar dates",
+          },
+          threshold: 0.25,
+          max_spans: 16,
+        },
+      };
+      if (hasClaim) {
+        questions.hallucination = {
+          type: "span",
+          mode: "hallucination",
+          target: "claim",
+          instructions:
+            "Highlight exact spans in the claim that contradict or are unsupported by the source.",
+          threshold: 0.25,
+          max_spans: 16,
+        };
+      }
+      return { model, state: stateObj, questions };
+    }
+
     const stateObj: Record<string, string> =
       targetKey === "claim"
         ? { source: documentText, claim: claimText }
@@ -274,7 +401,11 @@ export function SpanExtractionLab({
       threshold: 0.25,
       max_spans: 32,
     };
-    if (Object.keys(parsedLabels).length > 0 && mode !== "hallucination") {
+    if (
+      Object.keys(parsedLabels).length > 0 &&
+      mode !== "hallucination" &&
+      mode !== "evidence"
+    ) {
       qObj.labels = parsedLabels;
     }
     return {
@@ -284,11 +415,12 @@ export function SpanExtractionLab({
         extracted_spans: qObj,
       },
     };
-  }, [claimText, documentText, instructions, mode, model, parsedLabels, targetKey]);
+  }, [claimText, documentText, instructions, mode, model, parallel4, parsedLabels, targetKey]);
 
   const loadPreset = useCallback((preset: SpanPreset) => {
     setActivePresetId(preset.id);
     setMode(preset.mode);
+    setParallel4(Boolean(preset.parallel4));
     setTargetKey(preset.targetKey);
     setDocumentText(preset.documentText);
     setClaimText(preset.claimText || "");
@@ -298,6 +430,8 @@ export function SpanExtractionLab({
     setError(null);
     setIsDemoPreview(false);
     setResult(null);
+    setParallelResults(null);
+    setInputTokens(null);
     setRawJson("");
   }, []);
 
@@ -363,17 +497,34 @@ export function SpanExtractionLab({
         throw new Error(msg);
       }
 
-      const ans =
-        data?.answers?.extracted_spans ||
-        (data?.answers ? Object.values(data.answers)[0] : null);
-      if (!ans || ans.type !== "span") {
-        throw new Error("Response did not include a typed 'span' answer.");
+      const answers = data?.answers || {};
+      if (parallel4) {
+        const nextPar: Partial<Record<SpanMode, SpanAnswerPayload>> = {};
+        for (const m of ["evidence", "pii", "ner", "hallucination"] as SpanMode[]) {
+          const a = answers[m];
+          if (a && a.type === "span") nextPar[m] = a;
+        }
+        if (!Object.keys(nextPar).length) {
+          throw new Error("Response did not include typed 'span' answers.");
+        }
+        setParallelResults(nextPar);
+        setResult(nextPar.evidence || Object.values(nextPar)[0] || null);
+      } else {
+        const ans =
+          answers.extracted_spans ||
+          (Object.values(answers)[0] ?? null);
+        if (!ans || ans.type !== "span") {
+          throw new Error("Response did not include a typed 'span' answer.");
+        }
+        setParallelResults(null);
+        setResult(ans);
       }
 
-      setResult(ans);
       setServedModel(data.model || model);
       setUpstreamMs(data._playgroundUsage?.upstreamMs ?? null);
       setServerTiming(parseServerTimingSummary(data._serverTiming));
+      const inTok = data.usage?.input_tokens ?? data._playgroundUsage?.inputTokens ?? null;
+      setInputTokens(typeof inTok === "number" ? inTok : null);
       setRawJson(JSON.stringify(data, null, 2));
 
       recordLastTelemetry({
@@ -519,11 +670,34 @@ export function SpanExtractionLab({
           })}
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+          <button
+            type="button"
+            onClick={() => {
+              setParallel4((v) => !v);
+              setParallelResults(null);
+            }}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              padding: "7px 12px",
+              borderRadius: "999px",
+              border: parallel4 ? "1px solid var(--accent)" : "1px solid var(--line)",
+              background: parallel4 ? "var(--accent-soft)" : "var(--soft)",
+              color: parallel4 ? "var(--accent)" : "var(--ink)",
+              fontSize: "12px",
+              fontWeight: 650,
+              cursor: "pointer",
+            }}
+          >
+            <Layers size={13} />
+            <span>{parallel4 ? "4-Mode Parallel ON" : "All 4 Modes"}</span>
+          </button>
           <button
             type="button"
             onClick={runLive}
-            disabled={running || !targetText.trim()}
+            disabled={running || !documentText.trim()}
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -539,7 +713,13 @@ export function SpanExtractionLab({
             }}
           >
             <Play size={14} />
-            <span>{running ? "Extracting…" : `Run ${model} Span`}</span>
+            <span>
+              {running
+                ? "Extracting…"
+                : parallel4
+                  ? "Run All 4 Modes (<15ms)"
+                  : `Run ${model} Span`}
+            </span>
           </button>
           <button
             type="button"
@@ -579,12 +759,14 @@ export function SpanExtractionLab({
             <strong style={{ fontSize: "13.5px", color: "var(--ink)" }}>
               Input Text &amp; Span Mode
             </strong>
-            <div style={{ display: "inline-flex", gap: "4px" }}>
-              {(["pii", "ner", "hallucination"] as SpanMode[]).map((m) => (
+            <div style={{ display: "inline-flex", gap: "4px", flexWrap: "wrap" }}>
+              {(["evidence", "pii", "ner", "hallucination"] as SpanMode[]).map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => {
+                    setParallel4(false);
+                    setParallelResults(null);
                     setMode(m);
                     setTargetKey(m === "hallucination" ? "claim" : "document");
                   }}
@@ -592,11 +774,11 @@ export function SpanExtractionLab({
                     padding: "3px 9px",
                     borderRadius: "6px",
                     border:
-                      mode === m
+                      !parallel4 && mode === m
                         ? `1px solid ${MODE_THEME[m].border}`
                         : "1px solid var(--line)",
-                    background: mode === m ? MODE_THEME[m].bg : "transparent",
-                    color: mode === m ? MODE_THEME[m].chipText : "var(--muted)",
+                    background: !parallel4 && mode === m ? MODE_THEME[m].bg : "transparent",
+                    color: !parallel4 && mode === m ? MODE_THEME[m].chipText : "var(--muted)",
                     fontSize: "11px",
                     fontWeight: 700,
                     textTransform: "uppercase",
@@ -611,7 +793,7 @@ export function SpanExtractionLab({
 
           <label style={{ display: "grid", gap: "5px" }}>
             <span style={{ fontSize: "11.5px", fontWeight: 600, color: "var(--muted)" }}>
-              {mode === "hallucination" ? "Source Document (ground truth)" : "Target Document"}
+              {parallel4 || mode === "hallucination" ? "Source Document (ground truth)" : "Target Document"}
             </span>
             <textarea
               value={documentText}
@@ -631,7 +813,7 @@ export function SpanExtractionLab({
             />
           </label>
 
-          {mode === "hallucination" && (
+          {(parallel4 || mode === "hallucination") && (
             <label style={{ display: "grid", gap: "5px" }}>
               <span style={{ fontSize: "11.5px", fontWeight: 600, color: "var(--error)" }}>
                 Claim to Audit (target: &quot;claim&quot;)
@@ -675,7 +857,7 @@ export function SpanExtractionLab({
             />
           </label>
 
-          {mode !== "hallucination" && (
+          {!parallel4 && mode !== "hallucination" && mode !== "evidence" && (
             <label style={{ display: "grid", gap: "5px" }}>
               <span style={{ fontSize: "11.5px", fontWeight: 600, color: "var(--muted)" }}>
                 Labels (comma-separated)
@@ -753,6 +935,22 @@ export function SpanExtractionLab({
                   {serverTiming ? ` · ${serverTiming}` : ""}
                 </span>
               )}
+              {inputTokens !== null && (
+                <span
+                  style={{
+                    fontSize: "11px",
+                    fontFamily: "var(--font-mono, ui-monospace, monospace)",
+                    padding: "3px 8px",
+                    borderRadius: "999px",
+                    background: "var(--soft)",
+                    border: "1px solid var(--line)",
+                    color: "var(--ink)",
+                    fontWeight: 600,
+                  }}
+                >
+                  {inputTokens} in tok · 0 out
+                </span>
+              )}
             </div>
           </div>
 
@@ -802,7 +1000,7 @@ export function SpanExtractionLab({
               </span>
             </label>
 
-            {mode === "pii" && (
+            {(parallel4 || mode === "pii") && (
               <button
                 type="button"
                 onClick={() => setRedactPii((v) => !v)}
@@ -869,7 +1067,133 @@ export function SpanExtractionLab({
             </div>
           )}
 
-          {/* Highlighted Text Surface */}
+          {/* Highlighted Text Surface (Parallel 4-Mode Stack OR Single Mode) */}
+          {parallel4 && parallelResults ? (
+            <div style={{ display: "grid", gap: "10px" }}>
+              {(["evidence", "pii", "ner", "hallucination"] as SpanMode[]).map((m) => {
+                const ans = parallelResults[m];
+                if (!ans) return null;
+                const mt = MODE_THEME[m];
+                const thresh = thresholdPct / 100;
+                const spans = (ans.spans || [])
+                  .filter((s) => Number(s.confidence || 0) >= thresh)
+                  .slice()
+                  .sort((a, b) => a.start - b.start || b.confidence - a.confidence);
+                const srcStr = m === "hallucination" ? claimText : documentText;
+                const chars = Array.from(srcStr);
+                const segs: Array<
+                  | { kind: "text"; text: string }
+                  | { kind: "span"; span: ExtractedSpan; text: string }
+                > = [];
+                let cur = 0;
+                for (const sp of spans) {
+                  const s = Math.max(cur, Math.min(chars.length, sp.start));
+                  const e = Math.max(s, Math.min(chars.length, sp.end));
+                  if (s > cur) segs.push({ kind: "text", text: chars.slice(cur, s).join("") });
+                  if (e > s) {
+                    segs.push({ kind: "span", span: sp, text: chars.slice(s, e).join("") });
+                    cur = e;
+                  }
+                }
+                if (cur < chars.length) segs.push({ kind: "text", text: chars.slice(cur).join("") });
+                return (
+                  <div
+                    key={m}
+                    style={{
+                      padding: "12px 14px",
+                      borderRadius: "12px",
+                      background: "var(--soft)",
+                      border: `1px solid ${mt.border}`,
+                      display: "grid",
+                      gap: "8px",
+                    }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+                      <span
+                        style={{
+                          fontSize: "11px",
+                          fontWeight: 700,
+                          padding: "2px 8px",
+                          borderRadius: "999px",
+                          background: mt.chipBg,
+                          color: mt.chipText,
+                          letterSpacing: "0.04em",
+                        }}
+                      >
+                        {mt.label} · {spans.length} span{spans.length === 1 ? "" : "s"}
+                      </span>
+                      {typeof ans.present_prob === "number" && (
+                        <span
+                          style={{
+                            fontSize: "11px",
+                            fontFamily: "var(--font-mono, ui-monospace, monospace)",
+                            color: "var(--muted)",
+                          }}
+                        >
+                          present {(ans.present_prob * 100).toFixed(1)}%
+                        </span>
+                      )}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: "13.5px",
+                        lineHeight: 2.0,
+                        color: "var(--ink)",
+                        whiteSpace: "pre-wrap",
+                        wordBreak: "break-word",
+                      }}
+                    >
+                      {segs.map((seg, idx) =>
+                        seg.kind === "text" ? (
+                          <span key={idx}>{seg.text}</span>
+                        ) : (
+                          <mark
+                            key={idx}
+                            style={{
+                              background: mt.bg,
+                              borderBottom: mt.wavy
+                                ? undefined
+                                : `2px ${m === "pii" ? "dashed" : "solid"} ${mt.border}`,
+                              textDecoration: mt.wavy ? `underline wavy ${mt.border}` : undefined,
+                              textUnderlineOffset: mt.wavy ? "4px" : undefined,
+                              borderRadius: "5px",
+                              padding: "1px 5px 2px",
+                              color: "inherit",
+                            }}
+                          >
+                            <span
+                              style={{
+                                filter: redactPii && m === "pii" ? "blur(4.5px)" : undefined,
+                                userSelect: redactPii && m === "pii" ? "none" : undefined,
+                              }}
+                            >
+                              {seg.text}
+                            </span>
+                            <span
+                              style={{
+                                display: "inline-block",
+                                marginLeft: "4px",
+                                padding: "0 4px",
+                                borderRadius: "4px",
+                                background: mt.chipBg,
+                                color: mt.chipText,
+                                fontFamily: "var(--font-mono, ui-monospace, monospace)",
+                                fontSize: "9.5px",
+                                fontWeight: 700,
+                                textTransform: "uppercase",
+                              }}
+                            >
+                              {seg.span.label} {Math.round(Number(seg.span.confidence || 0) * 100)}%
+                            </span>
+                          </mark>
+                        ),
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
           <div
             aria-label="Highlighted span extraction output"
             style={{
@@ -966,9 +1290,10 @@ export function SpanExtractionLab({
               </span>
             )}
           </div>
+          )}
 
           {/* Offset Token Rail */}
-          {result && (
+          {result && !parallelResults && (
             <div style={{ display: "grid", gap: "8px" }}>
               <div
                 style={{
