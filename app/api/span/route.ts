@@ -13,13 +13,7 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const MAX_BODY_BYTES = 512 * 1024;
-const ALLOWED_SPAN_MODELS = new Set([
-  "herb-latest",
-  "herb-150m",
-  "herb-omni",
-  "herb-omni-340m",
-  "herb-omni-latest",
-]);
+const MODEL_SLUG_RE = /^[a-z0-9][a-z0-9._/-]{1,63}$/i;
 const ALLOWED_MODES = new Set<string>(SPAN_MODES);
 
 class ValidationError extends Error {
@@ -141,9 +135,9 @@ function validateSpanRequest(raw: unknown) {
 
   const rawModel =
     typeof raw.model === "string" && raw.model.trim()
-      ? raw.model.trim().toLowerCase()
+      ? raw.model.trim()
       : "herb-latest";
-  const model = ALLOWED_SPAN_MODELS.has(rawModel) ? rawModel : "herb-latest";
+  const model = MODEL_SLUG_RE.test(rawModel) ? rawModel : "herb-latest";
 
   let adapter: string | undefined;
   if (raw.adapter !== undefined && raw.adapter !== null) {
