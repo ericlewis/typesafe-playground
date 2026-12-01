@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { WorkspaceGuide } from "./WorkspaceGuide";
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight, Search, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Gauge, Search, X } from "lucide-react";
 import { playgroundGroups } from "../lib/playground";
 import { WorkspaceCardGrid } from "./WorkspaceCardGrid";
 
@@ -59,6 +59,13 @@ export function PlaygroundHome() {
         </div>
         <div className="home-guide">
           <WorkspaceGuide />
+          <Link
+            href="/language/omni-studio?tab=race"
+            prefetch={false}
+            className="button workspace-guide-trigger"
+          >
+            <Gauge size={15} aria-hidden="true" /> Speed Race
+          </Link>
           <div className="home-drive-links">
             <Link
               href="/language/omni-studio"

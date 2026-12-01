@@ -13,6 +13,7 @@ import {
   Copy,
   Crosshair,
   Eye,
+  Gauge,
   Image as ImageIcon,
   Layers,
   Mic,
@@ -36,9 +37,10 @@ import {
 import { percent } from "../lib/client";
 import { RouterSignalShell } from "./RouterSignalShell";
 import { SpanExtractionLab } from "./SpanExtractionLab";
+import { SystemOneSpeedRace } from "./SystemOneSpeedRace";
 import { WorkspaceGuide } from "./WorkspaceGuide";
 
-type StudioMode = "single" | "dual" | "span" | "router";
+type StudioMode = "single" | "dual" | "span" | "router" | "race";
 
 type OmniAnswer =
   | { type: "noul"; noul: number }
@@ -1067,7 +1069,7 @@ export function OmniStudioLab() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const tab = new URLSearchParams(window.location.search).get("tab");
-    if (tab === "span" || tab === "router") {
+    if (tab === "span" || tab === "router" || tab === "race") {
       setMode(tab);
     } else if (tab === "dual") {
       setMode("dual");
@@ -1380,12 +1382,28 @@ export function OmniStudioLab() {
         <WorkspaceGuide />
       </header>
 
-      {(mode === "span" || mode === "router") ? (
-        <section className="panel" aria-label={mode === "span" ? "Span extraction studio" : "10-signal router studio"} style={{ display: "grid", gap: "16px" }}>
+      {(mode === "span" || mode === "router" || mode === "race") ? (
+        <section
+          className="panel"
+          aria-label={
+            mode === "span"
+              ? "Span extraction studio"
+              : mode === "race"
+                ? "System One speed race"
+                : "10-signal router studio"
+          }
+          style={{ display: "grid", gap: "16px" }}
+        >
           <div className="omni-toolbar">
             <div className="omni-step-heading">
               <span className="omni-step-num">01</span>
-              <strong>{mode === "span" ? "Span Extraction (PII / NER / Hallucination)" : "10-Signal Router"}</strong>
+              <strong>
+                {mode === "span"
+                  ? "Span Extraction (Evidence / PII / NER / Hallucination)"
+                  : mode === "race"
+                    ? "System One vs. 9B LLM Speed Race"
+                    : "10-Signal Router"}
+              </strong>
               <div className="omni-mode-switch" role="group" aria-label="Studio mode">
                 <button
                   type="button"
@@ -1413,11 +1431,20 @@ export function OmniStudioLab() {
                 >
                   <Route size={12} aria-hidden="true" /> 10-Signal Router
                 </button>
+                <button
+                  type="button"
+                  className={mode === "race" ? "is-active" : ""}
+                  onClick={() => switchMode("race")}
+                >
+                  <Gauge size={12} aria-hidden="true" /> Speed Race
+                </button>
               </div>
             </div>
           </div>
           {mode === "span" ? (
             <SpanExtractionLab endpoint="/api/span" model="herb-150m" />
+          ) : mode === "race" ? (
+            <SystemOneSpeedRace endpoint="/api/span" />
           ) : (
             <RouterSignalShell endpoint="/api/span" model="herb-150m" />
           )}
@@ -1455,6 +1482,12 @@ export function OmniStudioLab() {
                   onClick={() => switchMode("router")}
                 >
                   <Route size={12} aria-hidden="true" /> 10-Signal Router
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchMode("race")}
+                >
+                  <Gauge size={12} aria-hidden="true" /> Speed Race
                 </button>
               </div>
             </div>
