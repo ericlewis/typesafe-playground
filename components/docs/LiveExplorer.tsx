@@ -111,7 +111,7 @@ const PRESETS: ExplorerPreset[] = [
   },
   {
     id: "span-pii",
-    label: "PII & NER Span (~10ms)",
+    label: "PII & NER Span (~4ms)",
     endpoint: "/api/span",
     defaultModel: "herb-150m",
     payload: {

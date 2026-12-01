@@ -15,7 +15,7 @@ const NAV_SECTIONS = [
   { id: "models-benchmarks", label: "Models & Benchmarks", keywords: "herb-150m herb-omni herb-240m-vl decision index di 0.3 router-signal-suite latency" },
   { id: "system-one-vs-extractors", label: "System One vs. 9B Extractors", keywords: "clairic-flash 9b 27b generative autoregressive latency vram cogs output tokens comparison foil" },
   { id: "cookbooks", label: "Cookbooks", keywords: "recipes examples router guard pii hallucination bounding box clients herb_client" },
-  { id: "changelog", label: "Changelog", keywords: "releases track 1 track 2 rust-sha-ee42e21 v2.1.1 v1.1.4" },
+  { id: "changelog", label: "Changelog", keywords: "releases track 1 track 2 wave 5 rust-sha-19a35e6 rust-sha-ee42e21 v2.1.1 v1.1.4" },
 ] as const;
 
 const QUICKSTART_TABS = [
@@ -411,7 +411,7 @@ export function DocsShell() {
 
               <div className="docs-guarantees">
                 <div className="docs-guarantee-item">
-                  <strong>3.97 ms</strong>
+                  <strong>3.75 ms</strong>
                   <span>Live L4 router p50 infer</span>
                 </div>
                 <div className="docs-guarantee-item">
@@ -423,7 +423,7 @@ export function DocsShell() {
                   <span>Official Decision Index (v1.1.4)</span>
                 </div>
                 <div className="docs-guarantee-item">
-                  <strong>6.80 ms</strong>
+                  <strong>3.89 ms</strong>
                   <span>Live L4 pre-merged span NER</span>
                 </div>
               </div>
@@ -821,12 +821,12 @@ export function DocsShell() {
 
             <div className="docs-guarantees">
               <div className="docs-guarantee-item">
-                <strong>3,404× faster</strong>
-                <span>Sealed PII: 6.82 ms (1.000 F1) vs 23.2 s</span>
+                <strong>5,923× faster</strong>
+                <span>Sealed PII: 3.92 ms (1.000 F1) vs 23.2 s</span>
               </div>
               <div className="docs-guarantee-item">
-                <strong>965× faster</strong>
-                <span>Hallucination: 6.74 ms (0.784 F1) vs 6.51 s</span>
+                <strong>1,716× faster</strong>
+                <span>Hallucination: 3.79 ms (0.784 F1) vs 6.51 s</span>
               </div>
               <div className="docs-guarantee-item">
                 <strong>0 vs 85–301 tok</strong>
@@ -880,31 +880,31 @@ export function DocsShell() {
                   </tr>
                   <tr>
                     <td><strong>1:1 NER Demo (<code>INV-4410</code>)</strong></td>
-                    <td><strong>6.80 ms</strong> L4 (9.16 ms GB10)</td>
+                    <td><strong>3.89 ms</strong> L4 (p95 4.35 ms)</td>
                     <td>—</td>
                     <td>1,088.5 ms (31 out tok, 9 passes)</td>
-                    <td><strong>160.1× faster</strong></td>
+                    <td><strong>280× faster</strong></td>
                   </tr>
                   <tr>
                     <td><strong>Sealed PII (<code>n=10</code>)</strong></td>
-                    <td><strong>6.82 ms</strong> · <strong>1.0000 F1</strong></td>
+                    <td><strong>3.92 ms</strong> · <strong>1.0000 F1</strong></td>
                     <td>—</td>
                     <td>23,218.3 ms · 0.8966 F1 (301 tok)</td>
-                    <td><strong>3,404× faster · +10.34 pp F1</strong></td>
+                    <td><strong>5,923× faster · +10.34 pp F1</strong></td>
                   </tr>
                   <tr>
                     <td><strong>Sealed NER (<code>n=10</code>)</strong></td>
-                    <td><strong>6.80 ms</strong> · 0.8667 F1</td>
+                    <td><strong>3.89 ms</strong> · 0.8667 F1</td>
                     <td>—</td>
                     <td>20,666.0 ms · 1.0000 F1 (258 tok)</td>
-                    <td><strong>3,039× faster</strong></td>
+                    <td><strong>5,313× faster</strong></td>
                   </tr>
                   <tr>
                     <td><strong>Sealed Hallucination (<code>n=8</code>)</strong></td>
-                    <td><strong>6.74 ms</strong> · <strong>0.7838 F1</strong></td>
+                    <td><strong>3.79 ms</strong> · <strong>0.7838 F1</strong></td>
                     <td>—</td>
                     <td>6,505.5 ms · 0.0800 F1 (85 tok)</td>
-                    <td><strong>965× faster · +70.38 pp F1</strong></td>
+                    <td><strong>1,716× faster · +70.38 pp F1</strong></td>
                   </tr>
                   <tr>
                     <td><strong>Real-World Vision (<code>n=11</code>)</strong></td>
@@ -1032,6 +1032,10 @@ export function DocsShell() {
                   </tr>
                 </thead>
                 <tbody>
+                  <tr>
+                    <td><code>rust-sha-19a35e6</code></td>
+                    <td>Wave 5 sub-4ms live L4 release: <code>router_1q</code> <strong>3.75 ms</strong> p50 (4.22 ms p95), <code>span_pii</code> <strong>3.92 ms</strong> (2.63× faster), <code>span_ner</code> <strong>3.89 ms</strong> (2.77× faster), <code>span_hallucination</code> <strong>3.79 ms</strong> (2.72× faster), <code>0.00 ms</code> adapter tax, plus live <code>GET /api/models</code> hydration.</td>
+                  </tr>
                   <tr>
                     <td><code>rust-sha-ee42e21</code></td>
                     <td>Pre-merged <code>router_lora</code> (<strong>3.97 ms</strong> live L4 p50) + pre-merged <code>span_*</code> (<strong>6.74–6.82 ms</strong>, 1.51–1.58× faster), clean <code>usage: {`{"input_tokens": N}`}</code> (zero <code>output_tokens</code>), and interactive <code>/docs</code> + OpenAPI 3.1.</td>
