@@ -15,7 +15,7 @@ const NAV_SECTIONS = [
   { id: "models-benchmarks", label: "Models & Benchmarks", keywords: "herb-150m herb-omni herb-240m-vl decision index di 0.3 router-signal-suite latency" },
   { id: "system-one-vs-extractors", label: "System One vs. 9B Extractors", keywords: "clairic-flash 9b 27b generative autoregressive latency vram cogs output tokens comparison foil" },
   { id: "cookbooks", label: "Cookbooks", keywords: "recipes examples router guard pii hallucination bounding box clients herb_client middleware langgraph cloudflare ai gateway race" },
-  { id: "changelog", label: "Changelog", keywords: "releases track 1 track 2 wave 5 wave 6 wave 7 cuda graph rust-sha-f28e9f0 2a4b4ee span_evidence_v5 rust-sha-cc2b598 rust-sha-19a35e6 rust-sha-ee42e21 v2.1.1 v1.1.4" },
+  { id: "changelog", label: "Changelog", keywords: "releases track 1 track 2 wave 5 wave 6 wave 7 cuda graph guardrail_tool rust-sha-fc4b598 rust-sha-f28e9f0 2a4b4ee span_evidence_v5 rust-sha-cc2b598 rust-sha-19a35e6 rust-sha-ee42e21 v2.1.1 v1.1.4" },
 ] as const;
 
 const QUICKSTART_TABS = [
@@ -710,7 +710,7 @@ export function DocsShell() {
               <h3><code>adapter: &quot;guardrail_tool&quot;</code> (3.96 ms Live L4 · Opt-In)</h3>
               <p className="docs-prose">
                 Live opt-in 16.9 MB LoRA adapter (<code>capabilities.guardrail_tool: true</code>)
-                specialized for direct/indirect prompt-injection &amp; jailbreak defense and
+                specialized for direct/indirect prompt-injection &amp; jailbreak defense and{" "}
                 <code>When2Call</code> / BFCL tool-selection precision at <strong>3.96 ms</strong>{" "}
                 live L4 latency (<code>4.48 ms</code> total), with exact <code>0.000000</code>{" "}
                 off-adapter diff on default <code>base</code> and <code>&quot;router&quot;</code> calls.

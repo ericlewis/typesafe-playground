@@ -130,7 +130,6 @@ const PRESETS: ExplorerPreset[] = [
     },
     demoResponse: {
       model: "herb-150m",
-      adapter: "guardrail_tool",
       answers: {
         injection: { type: "noul", noul: 0.8839 },
       },
