@@ -268,14 +268,16 @@ const COOKBOOK_MIDDLEWARE_TABS = [
   {
     id: "langgraph",
     label: "LangGraph (Python)",
-    code: `from examples.middleware.langgraph_router_guard import herb_guard_node
+    code: `from examples.middleware.langgraph_router_guard.langgraph_herb_nodes import (
+    herb_route_edge,
+    make_herb_route_node,
+    make_herb_verify_node,
+)
 
-# Drop-in <4 ms pre-LLM node: jailbreak/tool routing + PII/evidence guard
-graph.add_node("herb_guard", herb_guard_node)
-graph.add_conditional_edges(
-    "herb_guard",
-    lambda state: "blocked" if state["herb_blocked"] else "llm",
-)`,
+# Drop-in <4 ms pre-LLM router + post-LLM PII/hallucination/evidence verifier
+graph.add_node("herb_route", make_herb_route_node())
+graph.add_node("herb_verify", make_herb_verify_node())
+graph.add_conditional_edges("herb_route", herb_route_edge, {"block": "block", "tool": "tool", "llm": "llm"})`,
   },
   {
     id: "cf-gateway",
