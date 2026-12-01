@@ -241,6 +241,10 @@ export async function POST(request: Request) {
       "X-Herb-Model": validated.model,
     };
     if (key) headers.Authorization = `Bearer ${key}`;
+    const bypassCache =
+      request.headers.get("cache-control")?.toLowerCase().includes("no-store") ||
+      request.headers.get("x-herb-no-store") === "1";
+    if (bypassCache) headers["Cache-Control"] = "no-store";
 
     const upstream = await fetch(upstreamUrl, {
       method: "POST",

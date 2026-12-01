@@ -185,3 +185,62 @@ test("POST /api/span rejects cross-origin, non-JSON, and invalid mode/threshold"
   );
   assert.equal(badMode.status, 400);
 });
+
+test("POST /api/span forwards 4-mode parallel span request and Cache-Control: no-store", async () => {
+  const original = globalThis.fetch;
+  const prevUrl = process.env.TYPESAFE_API_URL;
+  process.env.TYPESAFE_API_URL = "https://herb.ericlewis.ai/v1/systemone";
+
+  let seenHeaders: Record<string, string> = {};
+  let seenQuestionKeys: string[] = [];
+  globalThis.fetch = async (_url, init) => {
+    seenHeaders = (init?.headers as Record<string, string>) ?? {};
+    const parsed = typeof init?.body === "string" ? JSON.parse(init.body) : {};
+    seenQuestionKeys = Object.keys(parsed.questions ?? {});
+    return new Response(
+      JSON.stringify({
+        model: "herb-150m",
+        answers: {
+          evidence: { type: "span", mode: "evidence", target: "document", target_char_len: 100, present_prob: 0.99, spans: [] },
+          pii: { type: "span", mode: "pii", target: "document", target_char_len: 100, present_prob: 0.99, spans: [] },
+          ner: { type: "span", mode: "ner", target: "document", target_char_len: 100, present_prob: 0.99, spans: [] },
+          hallucination: { type: "span", mode: "hallucination", target: "claim", target_char_len: 50, present_prob: 0.98, spans: [] },
+        },
+        usage: { input_tokens: 180 },
+      }),
+      {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Herb-Upstream": "herb-150m",
+          "Server-Timing": "parse;dur=0.02, infer;dur=14.10, total;dur=14.60",
+        },
+      },
+    );
+  };
+
+  try {
+    const all4 = SPAN_PRESETS.find((p) => p.id === "all-4-modes-audit");
+    assert.ok(all4);
+    const res = await POST(
+      new Request("https://herb.ericlewis.ai/api/span", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "cache-control": "no-store",
+        },
+        body: JSON.stringify(all4.payload),
+      }),
+    );
+    assert.equal(res.status, 200);
+    assert.equal(seenHeaders["Cache-Control"], "no-store");
+    assert.deepEqual(seenQuestionKeys.sort(), ["evidence", "hallucination", "ner", "pii"]);
+    const json = await res.json();
+    assert.equal(json.usage.input_tokens, 180);
+    assert.equal("output_tokens" in json.usage, false);
+  } finally {
+    globalThis.fetch = original;
+    if (prevUrl === undefined) delete process.env.TYPESAFE_API_URL;
+    else process.env.TYPESAFE_API_URL = prevUrl;
+  }
+});
