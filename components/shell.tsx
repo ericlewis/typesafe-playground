@@ -20,6 +20,7 @@ import {
   Menu,
   X,
   ArrowUpRight,
+  BookOpen,
   Moon,
   Sun,
   Sparkles,
@@ -269,11 +270,21 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <strong>
                 {section?.label ??
                   pages.find((page) => page.href === path)?.label ??
-                  "Workspace"}
+                  (path.startsWith("/docs") ? "Documentation" : "Workspace")}
               </strong>
             )}
           </div>
           <div className="header-actions">
+            <Link
+              href="/docs"
+              prefetch={false}
+              aria-current={path.startsWith("/docs") ? "page" : undefined}
+              className={`herb-docs-nav-link${path.startsWith("/docs") ? " is-active" : ""}`}
+              title="Herb API & System One Documentation"
+            >
+              <BookOpen size={14} aria-hidden="true" />
+              <span>Docs</span>
+            </Link>
             <select
               aria-label="Herb model"
               className="herb-model-select"
