@@ -840,6 +840,16 @@ export function DocsShell() {
                 </tbody>
               </table>
             </div>
+            <div className="docs-callout-note">
+              <h3>Day-Zero <code>Herb-380M</code> Staging (Pending Cluster J)</h3>
+              <p className="docs-prose">
+                <strong>45.45</strong> Official 140k Decision Index 0.3 (<code>o1</code>, Cluster H{" "}
+                <code>+2.51</code> over <code>v1.1.4</code>) · Certified on GB10 Rust + FP8 (<code>5.24 ms</code>{" "}
+                BF16 / <code>5.29 ms</code> FP8 <code>1q_noul</code>, <code>31.57 dB</code> FP8 SNR,{" "}
+                <code>1,010–1,042 MiB</code> VRAM, <code>0</code> NaNs). Staging only — live{" "}
+                <code>/v1/models</code> rollout awaits Cluster J (<code>Herb-380M v2</code>) certification.
+              </p>
+            </div>
           </section>
 
           {/* 7. System One vs. 9B/27B Generative Extractors */}

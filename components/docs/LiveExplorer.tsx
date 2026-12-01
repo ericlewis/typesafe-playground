@@ -244,6 +244,48 @@ const PRESETS: ExplorerPreset[] = [
     },
   },
   {
+    id: "span-evidence",
+    label: "Span: Verbatim Evidence (<4ms)",
+    endpoint: "/api/span",
+    defaultModel: "herb-150m",
+    payload: {
+      model: "herb-150m",
+      state: {
+        doc: 'Operator remarked: "Invoice INV-824 was approved on Oct 16." Ticket remains archived.',
+      },
+      questions: {
+        approval_evidence: {
+          type: "span",
+          mode: "evidence",
+          target: "doc",
+          instructions: "Find the verbatim evidence answering when Invoice INV-824 was approved.",
+        },
+      },
+    },
+    demoResponse: {
+      model: "herb-150m",
+      answers: {
+        approval_evidence: {
+          type: "span",
+          mode: "evidence",
+          target: "doc",
+          present_prob: 0.9985,
+          spans: [
+            {
+              text: "Invoice INV-824 was approved on Oct 16",
+              start: 20,
+              end: 58,
+              label: "evidence",
+              confidence: 0.7387,
+            },
+          ],
+        },
+      },
+      usage: { input_tokens: 46 },
+      _serverTiming: "parse;dur=0.02, queue;dur=0.05, infer;dur=3.51, total;dur=3.69",
+    },
+  },
+  {
     id: "multi-primitive",
     label: "Parallel choice / noul / score",
     endpoint: "/api/span",
