@@ -300,7 +300,7 @@ const PRESETS: ExplorerPreset[] = [
   },
   {
     id: "omni-box",
-    label: "Multimodal Box (/api/omni)",
+    label: "Multimodal Box (~6ms, /api/omni)",
     endpoint: "/api/omni",
     defaultModel: "herb-omni",
     imageUrl: "/memes/meta-meme.png",
