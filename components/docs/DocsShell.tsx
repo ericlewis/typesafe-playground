@@ -15,7 +15,7 @@ const NAV_SECTIONS = [
   { id: "models-benchmarks", label: "Models & Benchmarks", keywords: "herb-150m herb-omni herb-240m-vl decision index di 0.3 router-signal-suite latency" },
   { id: "system-one-vs-extractors", label: "System One vs. 9B Extractors", keywords: "clairic-flash 9b 27b generative autoregressive latency vram cogs output tokens comparison foil" },
   { id: "cookbooks", label: "Cookbooks", keywords: "recipes examples router guard pii hallucination bounding box clients herb_client middleware langgraph cloudflare ai gateway race" },
-  { id: "changelog", label: "Changelog", keywords: "releases track 1 track 2 wave 5 wave 6 2a4b4ee span_evidence_v5 rust-sha-cc2b598 rust-sha-19a35e6 rust-sha-ee42e21 v2.1.1 v1.1.4" },
+  { id: "changelog", label: "Changelog", keywords: "releases track 1 track 2 wave 5 wave 6 wave 7 cuda graph rust-sha-f28e9f0 2a4b4ee span_evidence_v5 rust-sha-cc2b598 rust-sha-19a35e6 rust-sha-ee42e21 v2.1.1 v1.1.4" },
 ] as const;
 
 const QUICKSTART_TABS = [
@@ -447,8 +447,8 @@ export function DocsShell() {
 
               <div className="docs-guarantees">
                 <div className="docs-guarantee-item">
-                  <strong>3.75 ms</strong>
-                  <span>Live L4 router p50 infer</span>
+                  <strong>2.32 ms</strong>
+                  <span>Live L4 router p50 (CUDA Graph)</span>
                 </div>
                 <div className="docs-guarantee-item">
                   <strong>0 output_tokens</strong>
@@ -459,8 +459,8 @@ export function DocsShell() {
                   <span>Official Decision Index (v1.1.4)</span>
                 </div>
                 <div className="docs-guarantee-item">
-                  <strong>3.89 ms</strong>
-                  <span>Live L4 pre-merged span NER</span>
+                  <strong>3.37–3.72 ms</strong>
+                  <span>Live L4 span modes (4/4 certified)</span>
                 </div>
               </div>
             </div>
@@ -657,7 +657,7 @@ export function DocsShell() {
             <div className="docs-card">
               <h3><code>span</code> Sub-Modes &amp; Unicode Offset Invariant</h3>
               <p className="docs-prose">
-                <code>span</code> supports four live-certified sub-4 ms modes (<code>3.51–3.92 ms</code> L4):{" "}
+                <code>span</code> supports four live-certified sub-4 ms modes (<code>3.37–3.72 ms</code> L4):{" "}
                 <code>pii</code> (<code>1.000</code> F1, sensitive data redaction),{" "}
                 <code>evidence</code> (<code>0.912</code> Exact F1 / <code>1.000</code> AUROC, grounded citations),{" "}
                 <code>ner</code> (<code>0.867</code> F1, named entities), and{" "}
@@ -698,7 +698,7 @@ export function DocsShell() {
                 <p className="docs-prose">
                   Automatically activated when you set <code>mode</code> on a <code>type: &quot;span&quot;</code>{" "}
                   question (or explicitly via <code>adapter</code>) with <code>4/4</code> live-certified
-                  sub-4 ms L4 latency (<code>3.51–3.92 ms</code>: <code>pii 1.000</code>,{" "}
+                  sub-4 ms L4 latency (<code>3.37–3.72 ms</code>: <code>pii 1.000</code>,{" "}
                   <code>evidence 0.912</code>, <code>ner 0.867</code>, <code>hallucination 0.784</code>).
                   Combines calibrated <code>present_prob</code> abstention with <code>threshold</code>{" "}
                   (<code>0.05..0.99</code>) and greedy NMS (<code>allow_overlap</code>).
@@ -872,12 +872,12 @@ export function DocsShell() {
 
             <div className="docs-guarantees">
               <div className="docs-guarantee-item">
-                <strong>5,923× faster</strong>
-                <span>Sealed PII: 3.92 ms (1.000 F1) vs 23.2 s</span>
+                <strong>6,241× faster</strong>
+                <span>Sealed PII: 3.72 ms (1.000 F1) vs 23.2 s</span>
               </div>
               <div className="docs-guarantee-item">
-                <strong>1,716× faster</strong>
-                <span>Hallucination: 3.79 ms (0.784 F1) vs 6.51 s</span>
+                <strong>1,812× faster</strong>
+                <span>Hallucination: 3.59 ms (0.784 F1) vs 6.51 s</span>
               </div>
               <div className="docs-guarantee-item">
                 <strong>0 vs 85–301 tok</strong>
@@ -931,31 +931,31 @@ export function DocsShell() {
                   </tr>
                   <tr>
                     <td><strong>1:1 NER Demo (<code>INV-4410</code>)</strong></td>
-                    <td><strong>3.89 ms</strong> L4 (p95 4.35 ms)</td>
+                    <td><strong>3.65 ms</strong> L4 (p95 4.15 ms)</td>
                     <td>—</td>
                     <td>1,088.5 ms (31 out tok, 9 passes)</td>
-                    <td><strong>280× faster</strong></td>
+                    <td><strong>298× faster</strong></td>
                   </tr>
                   <tr>
                     <td><strong>Sealed PII (<code>n=10</code>)</strong></td>
-                    <td><strong>3.92 ms</strong> · <strong>1.0000 F1</strong></td>
+                    <td><strong>3.72 ms</strong> · <strong>1.0000 F1</strong></td>
                     <td>—</td>
                     <td>23,218.3 ms · 0.8966 F1 (301 tok)</td>
-                    <td><strong>5,923× faster · +10.34 pp F1</strong></td>
+                    <td><strong>6,241× faster · +10.34 pp F1</strong></td>
                   </tr>
                   <tr>
                     <td><strong>Sealed NER (<code>n=10</code>)</strong></td>
-                    <td><strong>3.89 ms</strong> · 0.8667 F1</td>
+                    <td><strong>3.65 ms</strong> · 0.8667 F1</td>
                     <td>—</td>
                     <td>20,666.0 ms · 1.0000 F1 (258 tok)</td>
-                    <td><strong>5,313× faster</strong></td>
+                    <td><strong>5,662× faster</strong></td>
                   </tr>
                   <tr>
                     <td><strong>Sealed Hallucination (<code>n=8</code>)</strong></td>
-                    <td><strong>3.79 ms</strong> · <strong>0.7838 F1</strong></td>
+                    <td><strong>3.59 ms</strong> · <strong>0.7838 F1</strong></td>
                     <td>—</td>
                     <td>6,505.5 ms · 0.0800 F1 (85 tok)</td>
-                    <td><strong>1,716× faster · +70.38 pp F1</strong></td>
+                    <td><strong>1,812× faster · +70.38 pp F1</strong></td>
                   </tr>
                   <tr>
                     <td><strong>Real-World Vision (<code>n=11</code>)</strong></td>
@@ -984,7 +984,7 @@ export function DocsShell() {
                       <tr>
                         <td><code>Herb-150M</code> (L4 <code>$0.80/hr</code> · Default)</td>
                         <td><strong>&le; $0.37</strong> (<code>&ge; 2.84×</code> cheaper than T4)</td>
-                        <td><strong>Yes (3.58–3.92 ms)</strong></td>
+                        <td><strong>Yes (2.32–3.72 ms)</strong></td>
                       </tr>
                       <tr>
                         <td><code>Herb-150M</code> (<code>t4-cu126</code> low-QPS self-host)</td>
@@ -1109,6 +1109,10 @@ export function DocsShell() {
                   </tr>
                 </thead>
                 <tbody>
+                  <tr>
+                    <td><code>rust-sha-f28e9f0</code> (Wave 7 · Live)</td>
+                    <td>BF16 CUDA Graph enabled on L4 (<code>cuda_graph: true, native_fp8: false</code>): <code>router_1q</code> <strong>2.32 ms</strong> p50 (2.33 ms p95), <code>choice</code>/<code>score</code>/<code>noul</code> <strong>2.49–2.51 ms</strong>, <code>span_evidence</code> <strong>3.37 ms</strong>, <code>span_hallucination</code> <strong>3.59 ms</strong>, <code>span_ner</code> <strong>3.65 ms</strong>, <code>span_pii</code> <strong>3.72 ms</strong> (<code>0</code> NaNs, <code>0</code> output tokens).</td>
+                  </tr>
                   <tr>
                     <td><code>ericlewis/herb-150m@2a4b4ee</code> (<code>span_evidence_v5</code> · Live)</td>
                     <td>All 4 <code>span</code> modes now certified &amp; live sub-4 ms on L4: <code>pii</code> <strong>1.0000</strong> F1, <strong><code>evidence</code> 0.9123 Exact F1</strong> (<strong>1.0000</strong> AUROC, <strong>0.00%</strong> absent FP, <strong>3.51 ms</strong> L4), <code>ner</code> <strong>0.8667</strong> F1, <code>hallucination</code> <strong>0.7838</strong> F1; <code>0.00000000</code> base diff.</td>

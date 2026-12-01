@@ -106,7 +106,7 @@ const PRESETS: ExplorerPreset[] = [
         },
       },
       usage: { input_tokens: 112 },
-      _serverTiming: "parse;dur=0.02, queue;dur=0.07, infer;dur=3.75, total;dur=4.13",
+      _serverTiming: "parse;dur=0.02, queue;dur=0.04, infer;dur=2.32, total;dur=2.64",
     },
   },
   {
@@ -174,7 +174,7 @@ const PRESETS: ExplorerPreset[] = [
         },
       },
       usage: { input_tokens: 148 },
-      _serverTiming: "parse;dur=0.02, queue;dur=0.06, infer;dur=3.89, total;dur=4.20",
+      _serverTiming: "parse;dur=0.02, queue;dur=0.04, infer;dur=3.65, total;dur=3.96",
     },
   },
   {
@@ -240,7 +240,7 @@ const PRESETS: ExplorerPreset[] = [
         },
       },
       usage: { input_tokens: 126 },
-      _serverTiming: "parse;dur=0.02, queue;dur=0.06, infer;dur=3.51, total;dur=3.69",
+      _serverTiming: "parse;dur=0.02, queue;dur=0.04, infer;dur=3.59, total;dur=3.93",
     },
   },
   {
@@ -282,7 +282,7 @@ const PRESETS: ExplorerPreset[] = [
         },
       },
       usage: { input_tokens: 46 },
-      _serverTiming: "parse;dur=0.02, queue;dur=0.05, infer;dur=3.51, total;dur=3.69",
+      _serverTiming: "parse;dur=0.02, queue;dur=0.04, infer;dur=3.37, total;dur=3.59",
     },
   },
   {
