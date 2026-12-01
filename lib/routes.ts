@@ -16,6 +16,7 @@ export const SECTION_WORKSPACES = {
     "youtube-extract",
     "reranker",
     "memes",
+    "omni-studio",
   ],
   agents: [
     "gate",

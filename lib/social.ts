@@ -1,5 +1,18 @@
 import type { Metadata } from "next";
 export const SOCIAL_PAGES = {
+  "omni-studio": {
+    path: "/language/omni-studio",
+    title: "Herb Omni Studio",
+    description:
+      "Test herb-omni-340m on live images and audio with typed noul, choice, score, and bounding-box localization.",
+    category: "MULTIMODAL DECISIONS",
+    steps: [
+      "Attach image or audio",
+      "Ask typed & box questions",
+      "Inspect boxes & probabilities",
+    ],
+    result: "Image or audio → typed judgments & boxes",
+  },
   "twisty-puzzles": {
     path: "/simulations/twisty-puzzles",
     title: "Twisty puzzle solver",

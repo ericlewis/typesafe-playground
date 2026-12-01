@@ -21,6 +21,7 @@ import {
   BrickWall,
   Rocket,
   Brain,
+  Eye,
 } from "lucide-react";
 import { sectionPath } from "./routes";
 
@@ -89,6 +90,14 @@ export const playgroundGroups = [
         detail:
           "Classify a meme’s humor, audience and clarity from reviewed captions.",
         flow: "Caption → audience fit",
+      },
+      {
+        href: "/language/omni-studio",
+        label: "Herb Omni Studio",
+        icon: Eye,
+        detail:
+          "Send live images and audio to herb-omni-340m for noul, choice, score, and bounding-box localization.",
+        flow: "Image or audio → typed judgments & boxes",
       },
     ],
   },

@@ -19,7 +19,7 @@ export const navigationSections: Record<
         label: "Extract & rank",
         workspaces: ["extraction", "youtube-extract", "reranker"],
       },
-      { label: "Interpret", workspaces: ["memes"] },
+      { label: "Interpret", workspaces: ["memes", "omni-studio"] },
     ],
   },
   agents: {

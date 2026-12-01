@@ -7,6 +7,13 @@ on:
     paths:
       - "Dockerfile.herb"
       - "docker/**"
+      - "app/**"
+      - "components/**"
+      - "lib/**"
+      - "types/**"
+      - "public/**"
+      - "package.json"
+      - "next.config.ts"
   workflow_dispatch:
 
 permissions:

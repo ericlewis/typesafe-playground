@@ -10,6 +10,16 @@ export type WorkspaceDetails = {
 };
 
 export const workspaceDetails: Record<string, WorkspaceDetails> = {
+  "/language/omni-studio": {
+    input:
+      "An uploaded or synthetic PNG/JPG/WebP image, optional WAV/MP3/OGG audio clip, text context, and typed noul, choice, score, or box questions.",
+    process:
+      "The server forwards one multipart/form-data request to herb.ericlewis.ai/v1/systemone with X-Herb-Model: herb-omni and the appropriate Danger-Zone headers.",
+    output:
+      "Typed probability distributions, SVG bounding-box overlays, token usage, and upstream Server-Timing / edge telemetry.",
+    experiment:
+      "Click Generate Road Crossing, run herb-omni, and inspect the SVG bounding box around the crossing alongside hazard and yield probabilities.",
+  },
   "/simulations/twisty-puzzles": {
     input:
       "A supported puzzle and at most 250 space-separated turns starting from solved. Drafts are saved separately for each puzzle.",

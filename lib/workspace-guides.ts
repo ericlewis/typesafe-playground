@@ -7,6 +7,25 @@ export type WorkspaceGuide = {
   flow: [string, string, string];
 };
 export const workspaceGuides: Record<string, WorkspaceGuide> = {
+  "/language/omni-studio": {
+    steps: [
+      [
+        "Attach media or pick a sample",
+        "Upload an image or audio clip, or generate an instant canvas scene or WAV tone to test herb-omni-340m.",
+      ],
+      [
+        "Define typed questions",
+        "Combine noul, choice, score, and box localization questions in one multipart request to herb.ericlewis.ai/v1/systemone.",
+      ],
+      [
+        "Inspect boxes & probabilities",
+        "View normalized SVG bounding boxes overlaid on the image alongside calibrated probabilities and Server-Timing telemetry.",
+      ],
+    ],
+    boundary:
+      "Multimodal requests route through herb-omni-340m with TypeSafe-Danger-Zone-Images / Audio headers. Bounding boxes are normalized [0..1] model estimates; zero-shot GUI grounding is experimental.",
+    flow: ["Image + audio + context", "herb-omni-340m", "Typed answers & boxes"],
+  },
   "/simulations/twisty-puzzles": {
     steps: [
       [
