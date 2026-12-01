@@ -93,6 +93,18 @@ const ROUTER_PRESETS: RouterPreset[] = [
   },
 ];
 
+function parseServerTimingSummary(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const parts: string[] = [];
+  for (const seg of raw.split(",")) {
+    const m = /^([a-zA-Z0-9_-]+);dur=([0-9.]+)/.exec(seg.trim());
+    if (m && (m[1] === "infer" || m[1] === "total" || m[1] === "parse")) {
+      parts.push(`${m[1]} ${Number(m[2]).toFixed(1)}ms`);
+    }
+  }
+  return parts.length ? parts.join(" · ") : null;
+}
+
 export function RouterSignalShell({
   endpoint = "/api/span",
   model = "herb-150m",
@@ -108,6 +120,8 @@ export function RouterSignalShell({
   const [isDemo, setIsDemo] = useState<boolean>(true);
   const [running, setRunning] = useState<boolean>(false);
   const [latencyMs, setLatencyMs] = useState<number | null>(null);
+  const [serverTiming, setServerTiming] = useState<string | null>(null);
+  const [inputTokens, setInputTokens] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copiedCurl, setCopiedCurl] = useState<boolean>(false);
 
@@ -134,6 +148,8 @@ export function RouterSignalShell({
     setIsDemo(true);
     setError(null);
     setLatencyMs(null);
+    setServerTiming(null);
+    setInputTokens(null);
   }, []);
 
   const runRouter = useCallback(async () => {
@@ -157,10 +173,7 @@ export function RouterSignalShell({
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) {
         recordUsage(requestBody, data?._playgroundUsage ?? null, "failed", endpoint, ctx, "router-10-signal");
-        throw new Error(
-          data?.error ||
-            `HTTP ${resp.status}. Track 2 router_lora adapter may still be deploying.`,
-        );
+        throw new Error(data?.error || `HTTP ${resp.status} from ${endpoint}.`);
       }
       const nextScores: Record<string, number> = {};
       for (const sig of ROUTER_SIGNALS) {
@@ -173,6 +186,9 @@ export function RouterSignalShell({
         throw new Error("No router signal probabilities returned.");
       }
       setScores(nextScores);
+      setServerTiming(parseServerTimingSummary(data?._serverTiming));
+      const inTok = data?.usage?.input_tokens ?? data?._playgroundUsage?.inputTokens ?? null;
+      setInputTokens(typeof inTok === "number" ? inTok : null);
       setIsDemo(false);
       recordUsage(requestBody, data?._playgroundUsage ?? null, "success", endpoint, ctx, "router-10-signal");
     } catch (err) {
@@ -331,7 +347,7 @@ export function RouterSignalShell({
                 color: isDemo ? "#A63714" : "#1A5C48",
               }}
             >
-              {isDemo ? "Shell Preview (Track 2 Live-Ready)" : "Live router_lora v2"}
+              {isDemo ? "Sample Preview · Click Run" : "Live router_lora v2"}
             </span>
             {latencyMs !== null && (
               <span
@@ -347,6 +363,23 @@ export function RouterSignalShell({
               >
                 <Zap size={10} style={{ display: "inline", marginRight: "3px" }} />
                 {latencyMs}ms e2e
+                {serverTiming ? ` · ${serverTiming}` : ""}
+              </span>
+            )}
+            {inputTokens !== null && (
+              <span
+                style={{
+                  fontSize: "11px",
+                  fontFamily: "var(--font-mono, ui-monospace, monospace)",
+                  padding: "2px 8px",
+                  borderRadius: "999px",
+                  background: "#F5F4EE",
+                  border: "1px solid rgba(31,45,39,0.14)",
+                  color: "#1F2D27",
+                  fontWeight: 600,
+                }}
+              >
+                {inputTokens} in tok
               </span>
             )}
             <span
