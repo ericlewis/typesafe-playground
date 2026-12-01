@@ -36,3 +36,21 @@
 @media(max-width:760px){.camera-hint{left:12px;bottom:57px;font-size:9px;max-width:calc(100% - 24px)}.follow-ego{left:12px;font-size:9px;bottom:90px}}
 .world-view.explore .world-title{opacity:0;pointer-events:none}#subjectControl select{max-width:172px}#subjectControl{max-width:240px}.camera-hint{background:#253b2de8}
 @media(max-width:760px){#subjectControl{max-width:165px}#subjectControl select{max-width:148px}}
+
+/* Herb Botanical Precision Pass 2: unified tokens, responsive App Switcher & kinetic polish */
+:root{--paper:#f5f4ee;--panel:#fcfbf7;--ink:#1f2d27;--muted:#5e6d64;--line:#dce0d5;--orange:#d4522a;--orange-light:#f9e8e1;--green:#1a5c48;--lime:#cbeb86}
+.topbar{height:auto;min-height:74px;padding:10px 0;flex-wrap:wrap;gap:12px 16px}
+.brand-mark{background:var(--orange);color:#fcfbf7;box-shadow:0 2px 8px rgba(212,82,42,.22)}
+.herb-switcher{display:flex;align-items:center;gap:4px;padding:3px;border-radius:999px;background:var(--panel);border:1px solid var(--line);overflow-x:auto;max-width:100%;scrollbar-width:none}
+.herb-switcher::-webkit-scrollbar{display:none}
+.herb-switcher a{font-size:11px;font-weight:500;color:var(--muted);text-decoration:none;padding:5px 10px;border-radius:999px;white-space:nowrap;transition:background .15s,color .15s}
+.herb-switcher a:hover{color:var(--ink);background:#ecece3}
+.herb-switcher a.is-active{background:var(--ink);color:#fcfbf7;font-weight:600}
+.share-button{color:var(--green);font-weight:600}
+.share-button:hover{color:var(--orange);background:transparent}
+.dash,.jev{box-shadow:0 2px 10px rgba(31,45,39,.04)}
+.decision-icon{transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s}
+.run-status i.live{animation:herbPulse 1.8s ease-in-out infinite}
+@keyframes herbPulse{0%,100%{box-shadow:0 0 0 3px rgba(26,92,72,.16)}50%{box-shadow:0 0 0 6px rgba(26,92,72,.05)}}
+@media(max-width:1250px){.herb-switcher{order:3;width:100%;justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){.run-status i.live{animation:none}}
