@@ -182,24 +182,24 @@ const MODE_THEME: Record<
 > = {
   pii: {
     label: "PII",
-    bg: "rgba(212, 82, 42, 0.14)",
-    border: "#D4522A",
-    chipBg: "rgba(212, 82, 42, 0.16)",
-    chipText: "#A63714",
+    bg: "color-mix(in srgb, var(--brand-terracotta) 16%, transparent)",
+    border: "var(--brand-terracotta)",
+    chipBg: "color-mix(in srgb, var(--brand-terracotta) 20%, transparent)",
+    chipText: "var(--brand-terracotta)",
   },
   ner: {
     label: "NER",
-    bg: "rgba(26, 92, 72, 0.13)",
-    border: "#1A5C48",
-    chipBg: "rgba(26, 92, 72, 0.14)",
-    chipText: "#134535",
+    bg: "color-mix(in srgb, var(--accent) 16%, transparent)",
+    border: "var(--accent)",
+    chipBg: "color-mix(in srgb, var(--accent) 20%, transparent)",
+    chipText: "var(--accent)",
   },
   hallucination: {
     label: "HALLUCINATION",
-    bg: "rgba(196, 48, 43, 0.13)",
-    border: "#C4302B",
-    chipBg: "rgba(196, 48, 43, 0.15)",
-    chipText: "#9E1F1B",
+    bg: "color-mix(in srgb, var(--error) 16%, transparent)",
+    border: "var(--error)",
+    chipBg: "color-mix(in srgb, var(--error) 20%, transparent)",
+    chipText: "var(--error)",
     wavy: true,
   },
 };
@@ -444,8 +444,8 @@ export function SpanExtractionLab({
 
   const theme = MODE_THEME[mode];
   const cardStyle: CSSProperties = {
-    background: "#FCFBF7",
-    border: "1px solid rgba(31, 45, 39, 0.12)",
+    background: "var(--panel)",
+    border: "1px solid var(--line)",
     borderRadius: "14px",
     padding: "16px 18px",
   };
@@ -470,7 +470,7 @@ export function SpanExtractionLab({
               fontWeight: 700,
               letterSpacing: "0.08em",
               textTransform: "uppercase",
-              color: "#52635B",
+              color: "var(--muted)",
               marginRight: "4px",
             }}
           >
@@ -490,10 +490,10 @@ export function SpanExtractionLab({
                   padding: "6px 11px",
                   borderRadius: "999px",
                   border: active
-                    ? "1px solid #1A5C48"
-                    : "1px solid rgba(31, 45, 39, 0.16)",
-                  background: active ? "#1A5C48" : "#F5F4EE",
-                  color: active ? "#FCFBF7" : "#1F2D27",
+                    ? "1px solid var(--accent)"
+                    : "1px solid var(--line)",
+                  background: active ? "var(--accent-soft)" : "var(--soft)",
+                  color: active ? "var(--accent)" : "var(--ink)",
                   fontSize: "12.5px",
                   fontWeight: 600,
                   cursor: "pointer",
@@ -504,12 +504,12 @@ export function SpanExtractionLab({
                   style={{
                     fontSize: "10.5px",
                     fontFamily: "var(--font-mono, ui-monospace, monospace)",
-                    opacity: active ? 0.9 : 0.72,
-                    padding: "1px 5px",
+                    opacity: active ? 0.95 : 0.78,
+                    padding: "1px 6px",
                     borderRadius: "999px",
                     background: active
-                      ? "rgba(255,255,255,0.16)"
-                      : "rgba(31,45,39,0.08)",
+                      ? "color-mix(in srgb, var(--accent) 16%, transparent)"
+                      : "var(--panel)",
                   }}
                 >
                   {preset.badge}
@@ -530,9 +530,9 @@ export function SpanExtractionLab({
               gap: "7px",
               padding: "8px 16px",
               borderRadius: "999px",
-              border: "none",
-              background: running ? "#52635B" : "#1A5C48",
-              color: "#FCFBF7",
+              border: "1px solid var(--accent)",
+              background: running ? "var(--muted)" : "var(--accent)",
+              color: "#ffffff",
               fontSize: "13px",
               fontWeight: 650,
               cursor: running ? "wait" : "pointer",
@@ -550,9 +550,9 @@ export function SpanExtractionLab({
               gap: "5px",
               padding: "7px 11px",
               borderRadius: "999px",
-              border: "1px solid rgba(31, 45, 39, 0.18)",
-              background: "#F5F4EE",
-              color: "#1F2D27",
+              border: "1px solid var(--line)",
+              background: "var(--soft)",
+              color: "var(--ink)",
               fontSize: "12px",
               fontWeight: 600,
               cursor: "pointer",
@@ -568,7 +568,7 @@ export function SpanExtractionLab({
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
           gap: "16px",
           alignItems: "start",
         }}
@@ -576,7 +576,7 @@ export function SpanExtractionLab({
         {/* Left: Request Composer */}
         <div style={{ ...cardStyle, display: "grid", gap: "12px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <strong style={{ fontSize: "13.5px", color: "#1F2D27" }}>
+            <strong style={{ fontSize: "13.5px", color: "var(--ink)" }}>
               Input Text &amp; Span Mode
             </strong>
             <div style={{ display: "inline-flex", gap: "4px" }}>
@@ -594,9 +594,9 @@ export function SpanExtractionLab({
                     border:
                       mode === m
                         ? `1px solid ${MODE_THEME[m].border}`
-                        : "1px solid rgba(31,45,39,0.14)",
+                        : "1px solid var(--line)",
                     background: mode === m ? MODE_THEME[m].bg : "transparent",
-                    color: mode === m ? MODE_THEME[m].chipText : "#52635B",
+                    color: mode === m ? MODE_THEME[m].chipText : "var(--muted)",
                     fontSize: "11px",
                     fontWeight: 700,
                     textTransform: "uppercase",
@@ -610,7 +610,7 @@ export function SpanExtractionLab({
           </div>
 
           <label style={{ display: "grid", gap: "5px" }}>
-            <span style={{ fontSize: "11.5px", fontWeight: 600, color: "#52635B" }}>
+            <span style={{ fontSize: "11.5px", fontWeight: 600, color: "var(--muted)" }}>
               {mode === "hallucination" ? "Source Document (ground truth)" : "Target Document"}
             </span>
             <textarea
@@ -621,9 +621,9 @@ export function SpanExtractionLab({
                 width: "100%",
                 padding: "10px 12px",
                 borderRadius: "10px",
-                border: "1px solid rgba(31,45,39,0.16)",
-                background: "#F5F4EE",
-                color: "#1F2D27",
+                border: "1px solid var(--line)",
+                background: "var(--soft)",
+                color: "var(--ink)",
                 fontSize: "13px",
                 lineHeight: 1.55,
                 resize: "vertical",
@@ -633,7 +633,7 @@ export function SpanExtractionLab({
 
           {mode === "hallucination" && (
             <label style={{ display: "grid", gap: "5px" }}>
-              <span style={{ fontSize: "11.5px", fontWeight: 600, color: "#9E1F1B" }}>
+              <span style={{ fontSize: "11.5px", fontWeight: 600, color: "var(--error)" }}>
                 Claim to Audit (target: &quot;claim&quot;)
               </span>
               <textarea
@@ -644,9 +644,9 @@ export function SpanExtractionLab({
                   width: "100%",
                   padding: "10px 12px",
                   borderRadius: "10px",
-                  border: "1px solid rgba(196, 48, 43, 0.3)",
-                  background: "#FFF7F6",
-                  color: "#1F2D27",
+                  border: "1px solid color-mix(in srgb, var(--error) 40%, var(--line))",
+                  background: "color-mix(in srgb, var(--error) 8%, var(--panel))",
+                  color: "var(--ink)",
                   fontSize: "13px",
                   lineHeight: 1.55,
                   resize: "vertical",
@@ -656,7 +656,7 @@ export function SpanExtractionLab({
           )}
 
           <label style={{ display: "grid", gap: "5px" }}>
-            <span style={{ fontSize: "11.5px", fontWeight: 600, color: "#52635B" }}>
+            <span style={{ fontSize: "11.5px", fontWeight: 600, color: "var(--muted)" }}>
               Extraction Instructions
             </span>
             <input
@@ -667,9 +667,9 @@ export function SpanExtractionLab({
                 width: "100%",
                 padding: "8px 11px",
                 borderRadius: "8px",
-                border: "1px solid rgba(31,45,39,0.16)",
-                background: "#F5F4EE",
-                color: "#1F2D27",
+                border: "1px solid var(--line)",
+                background: "var(--soft)",
+                color: "var(--ink)",
                 fontSize: "12.5px",
               }}
             />
@@ -677,7 +677,7 @@ export function SpanExtractionLab({
 
           {mode !== "hallucination" && (
             <label style={{ display: "grid", gap: "5px" }}>
-              <span style={{ fontSize: "11.5px", fontWeight: 600, color: "#52635B" }}>
+              <span style={{ fontSize: "11.5px", fontWeight: 600, color: "var(--muted)" }}>
                 Labels (comma-separated)
               </span>
               <input
@@ -689,9 +689,9 @@ export function SpanExtractionLab({
                   width: "100%",
                   padding: "8px 11px",
                   borderRadius: "8px",
-                  border: "1px solid rgba(31,45,39,0.16)",
-                  background: "#F5F4EE",
-                  color: "#1F2D27",
+                  border: "1px solid var(--line)",
+                  background: "var(--soft)",
+                  color: "var(--ink)",
                   fontSize: "12.5px",
                   fontFamily: "var(--font-mono, ui-monospace, monospace)",
                 }}
@@ -712,8 +712,8 @@ export function SpanExtractionLab({
             }}
           >
             <div style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
-              <Sparkles size={15} color="#1A5C48" />
-              <strong style={{ fontSize: "13.5px", color: "#1F2D27" }}>
+              <Sparkles size={15} style={{ color: "var(--accent)" }} />
+              <strong style={{ fontSize: "13.5px", color: "var(--ink)" }}>
                 Inline Span Highlights
               </strong>
               {result && (
@@ -724,9 +724,9 @@ export function SpanExtractionLab({
                     padding: "2px 8px",
                     borderRadius: "999px",
                     background: isDemoPreview
-                      ? "rgba(212, 82, 42, 0.14)"
-                      : "rgba(26, 92, 72, 0.14)",
-                    color: isDemoPreview ? "#A63714" : "#1A5C48",
+                      ? "color-mix(in srgb, var(--brand-terracotta) 14%, transparent)"
+                      : "var(--accent-soft)",
+                    color: isDemoPreview ? "var(--brand-terracotta)" : "var(--accent)",
                   }}
                 >
                   {isDemoPreview ? "Contract Preview" : `Live · ${servedModel}`}
@@ -743,8 +743,8 @@ export function SpanExtractionLab({
                     fontFamily: "var(--font-mono, ui-monospace, monospace)",
                     padding: "3px 9px",
                     borderRadius: "999px",
-                    background: "#1F2D27",
-                    color: "#CBEB86",
+                    background: "var(--titlebar)",
+                    color: "var(--brand-lime)",
                     fontWeight: 600,
                   }}
                 >
@@ -766,8 +766,8 @@ export function SpanExtractionLab({
               gap: "10px",
               padding: "8px 11px",
               borderRadius: "10px",
-              background: "#F5F4EE",
-              border: "1px solid rgba(31,45,39,0.08)",
+              background: "var(--soft)",
+              border: "1px solid var(--line)",
             }}
           >
             <label
@@ -776,7 +776,7 @@ export function SpanExtractionLab({
                 alignItems: "center",
                 gap: "8px",
                 fontSize: "12px",
-                color: "#52635B",
+                color: "var(--muted)",
                 fontWeight: 600,
               }}
             >
@@ -788,12 +788,12 @@ export function SpanExtractionLab({
                 step={5}
                 value={thresholdPct}
                 onChange={(e) => setThresholdPct(Number(e.target.value))}
-                style={{ width: "110px", accentColor: "#1A5C48" }}
+                style={{ width: "110px", accentColor: "var(--accent)" }}
               />
               <span
                 style={{
                   fontFamily: "var(--font-mono, ui-monospace, monospace)",
-                  color: "#1A5C48",
+                  color: "var(--accent)",
                   fontWeight: 700,
                   minWidth: "34px",
                 }}
@@ -813,10 +813,12 @@ export function SpanExtractionLab({
                   padding: "4px 10px",
                   borderRadius: "999px",
                   border: redactPii
-                    ? "1px solid #D4522A"
-                    : "1px solid rgba(31,45,39,0.16)",
-                  background: redactPii ? "rgba(212,82,42,0.14)" : "#FCFBF7",
-                  color: redactPii ? "#A63714" : "#1F2D27",
+                    ? "1px solid var(--brand-terracotta)"
+                    : "1px solid var(--line)",
+                  background: redactPii
+                    ? "color-mix(in srgb, var(--brand-terracotta) 14%, transparent)"
+                    : "var(--panel)",
+                  color: redactPii ? "var(--brand-terracotta)" : "var(--ink)",
                   fontSize: "11.5px",
                   fontWeight: 650,
                   cursor: "pointer",
@@ -838,9 +840,9 @@ export function SpanExtractionLab({
                 gap: "8px",
                 padding: "10px 12px",
                 borderRadius: "10px",
-                background: "rgba(212, 82, 42, 0.1)",
-                border: "1px solid rgba(212, 82, 42, 0.35)",
-                color: "#8F2D0E",
+                background: "color-mix(in srgb, var(--error) 12%, transparent)",
+                border: "1px solid color-mix(in srgb, var(--error) 35%, transparent)",
+                color: "var(--error)",
                 fontSize: "12.5px",
               }}
             >
@@ -854,9 +856,9 @@ export function SpanExtractionLab({
                 style={{
                   padding: "4px 10px",
                   borderRadius: "999px",
-                  border: "1px solid #D4522A",
-                  background: "#FCFBF7",
-                  color: "#A63714",
+                  border: "1px solid var(--brand-terracotta)",
+                  background: "var(--panel)",
+                  color: "var(--brand-terracotta)",
                   fontSize: "11.5px",
                   fontWeight: 650,
                   cursor: "pointer",
@@ -873,11 +875,11 @@ export function SpanExtractionLab({
             style={{
               padding: "14px 16px",
               borderRadius: "12px",
-              background: "#F5F4EE",
-              border: "1px solid rgba(31,45,39,0.12)",
+              background: "var(--soft)",
+              border: "1px solid var(--line)",
               fontSize: "14px",
               lineHeight: 2.15,
-              color: "#1F2D27",
+              color: "var(--ink)",
               whiteSpace: "pre-wrap",
               wordBreak: "break-word",
             }}
@@ -942,7 +944,7 @@ export function SpanExtractionLab({
                 );
               })
             ) : (
-              <span style={{ color: "#52635B", fontSize: "13px" }}>
+              <span style={{ color: "var(--muted)", fontSize: "13px" }}>
                 Click <strong>Run {model} Span</strong> to extract live character-exact spans from{" "}
                 <code>/v1/systemone</code>, or{" "}
                 <button
@@ -951,7 +953,7 @@ export function SpanExtractionLab({
                   style={{
                     border: "none",
                     background: "none",
-                    color: "#1A5C48",
+                    color: "var(--accent)",
                     fontWeight: 700,
                     textDecoration: "underline",
                     cursor: "pointer",
@@ -974,7 +976,7 @@ export function SpanExtractionLab({
                   justifyContent: "space-between",
                   alignItems: "center",
                   fontSize: "11.5px",
-                  color: "#52635B",
+                  color: "var(--muted)",
                 }}
               >
                 <span style={{ display: "inline-flex", alignItems: "center", gap: "5px", fontWeight: 600 }}>
@@ -991,7 +993,7 @@ export function SpanExtractionLab({
                       gap: "5px",
                       fontFamily: "var(--font-mono, ui-monospace, monospace)",
                       fontWeight: 600,
-                      color: filteredSpans.length ? "#1A5C48" : "#52635B",
+                      color: filteredSpans.length ? "var(--accent)" : "var(--muted)",
                     }}
                   >
                     <ShieldCheck size={13} />
@@ -1018,9 +1020,9 @@ export function SpanExtractionLab({
                           borderRadius: "8px",
                           border: isHot
                             ? `1px solid ${theme.border}`
-                            : "1px solid rgba(31,45,39,0.14)",
-                          background: isHot ? theme.bg : "#F5F4EE",
-                          color: "#1F2D27",
+                            : "1px solid var(--line)",
+                          background: isHot ? theme.bg : "var(--soft)",
+                          color: "var(--ink)",
                           fontFamily: "var(--font-mono, ui-monospace, monospace)",
                           fontSize: "11px",
                           cursor: "pointer",
@@ -1038,7 +1040,7 @@ export function SpanExtractionLab({
                   })}
                 </div>
               ) : (
-                <div style={{ fontSize: "12px", color: "#52635B" }}>
+                <div style={{ fontSize: "12px", color: "var(--muted)" }}>
                   Calibrated zero-span abstention — no spans above {thresholdPct}% threshold.
                 </div>
               )}
@@ -1055,7 +1057,7 @@ export function SpanExtractionLab({
                   style={{
                     border: "none",
                     background: "none",
-                    color: "#52635B",
+                    color: "var(--muted)",
                     fontSize: "11.5px",
                     fontWeight: 600,
                     cursor: "pointer",
@@ -1073,7 +1075,7 @@ export function SpanExtractionLab({
                     gap: "4px",
                     border: "none",
                     background: "none",
-                    color: "#1A5C48",
+                    color: "var(--accent)",
                     fontSize: "11.5px",
                     fontWeight: 600,
                     cursor: "pointer",
@@ -1090,8 +1092,8 @@ export function SpanExtractionLab({
                     margin: 0,
                     padding: "10px 12px",
                     borderRadius: "10px",
-                    background: "#1F2D27",
-                    color: "#E8F0EC",
+                    background: "var(--titlebar)",
+                    color: "var(--titlebar-ink)",
                     fontSize: "11px",
                     lineHeight: 1.45,
                     overflowX: "auto",

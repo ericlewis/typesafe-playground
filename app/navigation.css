@@ -206,21 +206,15 @@
     display: inline;
   }
   .dashboard-shell.nav-collapsed .sidebar-bottom {
-    display: block;
-    padding: 0 4px;
-  }
-  .dashboard-shell.nav-collapsed .sidebar-bottom .model-card {
     display: none;
-  }
-  .dashboard-shell.nav-collapsed .sidebar-bottom .docs-link {
-    padding: 6px 0;
-    min-height: 32px;
-    justify-content: center;
   }
 }
 @media (min-width: 761px) and (max-width: 1100px) {
   .dashboard-shell.app-shell {
     grid-template-columns: 76px minmax(0, 1fr);
+  }
+  .dashboard-shell .sidebar-bottom {
+    display: none;
   }
   .dashboard-shell .sidebar .workspace-nav {
     --section-heading-display: none;

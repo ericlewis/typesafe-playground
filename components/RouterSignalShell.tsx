@@ -210,8 +210,8 @@ export function RouterSignalShell({
   }, [requestBody]);
 
   const cardStyle: CSSProperties = {
-    background: "#FCFBF7",
-    border: "1px solid rgba(31, 45, 39, 0.12)",
+    background: "var(--panel)",
+    border: "1px solid var(--line)",
     borderRadius: "14px",
     padding: "16px 18px",
   };
@@ -239,54 +239,84 @@ export function RouterSignalShell({
               display: "inline-flex",
               alignItems: "center",
               gap: "6px",
-              fontSize: "12px",
+              fontSize: "13px",
               fontWeight: 700,
-              color: "#1A5C48",
+              color: "var(--ink)",
             }}
           >
-            <Route size={15} />
-            10-Signal Router (<code>adapter: &quot;router&quot;</code>)
+            <Route size={15} style={{ color: "var(--accent)" }} />
+            10-Signal Router
           </span>
-          <span
+          <code
             style={{
               fontSize: "11px",
               fontFamily: "var(--font-mono, ui-monospace, monospace)",
-              padding: "2px 8px",
+              padding: "3px 8px",
               borderRadius: "999px",
-              background: "rgba(26, 92, 72, 0.12)",
-              color: "#1A5C48",
+              background: "var(--soft)",
+              border: "1px solid var(--line)",
+              color: "var(--ink)",
+              fontWeight: 600,
+            }}
+          >
+            adapter: &quot;router&quot;
+          </code>
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "5px",
+              fontSize: "11px",
+              fontFamily: "var(--font-mono, ui-monospace, monospace)",
+              padding: "3px 8px",
+              borderRadius: "999px",
+              background: "var(--accent-soft)",
+              border: "1px solid color-mix(in srgb, var(--accent) 28%, var(--line))",
+              color: "var(--accent)",
               fontWeight: 700,
             }}
           >
-            router_lora v2 · 0.8191 macro · 16.9 MB
+            <span className="herb-live-dot" aria-hidden="true" />
+            &lt;5ms Live
           </span>
-          {ROUTER_PRESETS.map((p) => {
-            const active = p.id === activePresetId;
-            return (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => loadPreset(p)}
-                style={{
-                  padding: "5px 10px",
-                  borderRadius: "999px",
-                  border: active
-                    ? "1px solid #1A5C48"
-                    : "1px solid rgba(31,45,39,0.16)",
-                  background: active ? "#1A5C48" : "#F5F4EE",
-                  color: active ? "#FCFBF7" : "#1F2D27",
-                  fontSize: "12px",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
-                {p.label}
-              </button>
-            );
-          })}
         </div>
 
-        <div style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" }}>
+          <div style={{ display: "inline-flex", flexWrap: "wrap", alignItems: "center", gap: "6px" }}>
+            {ROUTER_PRESETS.map((p) => {
+              const active = p.id === activePresetId;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => loadPreset(p)}
+                  style={{
+                    padding: "6px 11px",
+                    borderRadius: "999px",
+                    border: active
+                      ? "1px solid var(--accent)"
+                      : "1px solid var(--line)",
+                    background: active ? "var(--accent-soft)" : "var(--soft)",
+                    color: active ? "var(--accent)" : "var(--ink)",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  {p.label}
+                </button>
+              );
+            })}
+          </div>
+          <span
+            aria-hidden="true"
+            style={{
+              width: "1px",
+              height: "20px",
+              background: "var(--line)",
+              margin: "0 2px",
+            }}
+          />
           <button
             type="button"
             onClick={runRouter}
@@ -295,11 +325,11 @@ export function RouterSignalShell({
               display: "inline-flex",
               alignItems: "center",
               gap: "6px",
-              padding: "8px 15px",
+              padding: "7px 14px",
               borderRadius: "999px",
-              border: "none",
-              background: running ? "#52635B" : "#1A5C48",
-              color: "#FCFBF7",
+              border: "1px solid var(--accent)",
+              background: running ? "var(--muted)" : "var(--accent)",
+              color: "#ffffff",
               fontSize: "12.5px",
               fontWeight: 650,
               cursor: running ? "wait" : "pointer",
@@ -315,11 +345,11 @@ export function RouterSignalShell({
               display: "inline-flex",
               alignItems: "center",
               gap: "5px",
-              padding: "7px 10px",
+              padding: "7px 11px",
               borderRadius: "999px",
-              border: "1px solid rgba(31,45,39,0.16)",
-              background: "#F5F4EE",
-              color: "#1F2D27",
+              border: "1px solid var(--line)",
+              background: "var(--soft)",
+              color: "var(--ink)",
               fontSize: "12px",
               fontWeight: 600,
               cursor: "pointer",
@@ -333,7 +363,7 @@ export function RouterSignalShell({
 
       <div style={{ ...cardStyle, display: "grid", gap: "12px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
-          <strong style={{ fontSize: "13px", color: "#1F2D27" }}>
+          <strong style={{ fontSize: "13px", color: "var(--ink)" }}>
             Incoming User Prompt (Scored in 1 Parallel Pass)
           </strong>
           <div style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
@@ -343,11 +373,13 @@ export function RouterSignalShell({
                 fontWeight: 700,
                 padding: "2px 8px",
                 borderRadius: "999px",
-                background: isDemo ? "rgba(212,82,42,0.12)" : "rgba(26,92,72,0.14)",
-                color: isDemo ? "#A63714" : "#1A5C48",
+                background: isDemo
+                  ? "color-mix(in srgb, var(--brand-terracotta) 14%, transparent)"
+                  : "var(--accent-soft)",
+                color: isDemo ? "var(--brand-terracotta)" : "var(--accent)",
               }}
             >
-              {isDemo ? "Sample Preview · Click Run" : "Live router_lora v2"}
+              {isDemo ? "Sample Preview · Click Run" : "Live · <5ms"}
             </span>
             {latencyMs !== null && (
               <span
@@ -356,8 +388,8 @@ export function RouterSignalShell({
                   fontFamily: "var(--font-mono, ui-monospace, monospace)",
                   padding: "2px 8px",
                   borderRadius: "999px",
-                  background: "#1F2D27",
-                  color: "#CBEB86",
+                  background: "var(--titlebar)",
+                  color: "var(--brand-lime)",
                   fontWeight: 600,
                 }}
               >
@@ -373,9 +405,9 @@ export function RouterSignalShell({
                   fontFamily: "var(--font-mono, ui-monospace, monospace)",
                   padding: "2px 8px",
                   borderRadius: "999px",
-                  background: "#F5F4EE",
-                  border: "1px solid rgba(31,45,39,0.14)",
-                  color: "#1F2D27",
+                  background: "var(--soft)",
+                  border: "1px solid var(--line)",
+                  color: "var(--ink)",
                   fontWeight: 600,
                 }}
               >
@@ -386,7 +418,7 @@ export function RouterSignalShell({
               style={{
                 fontSize: "11.5px",
                 fontFamily: "var(--font-mono, ui-monospace, monospace)",
-                color: "#52635B",
+                color: "var(--muted)",
               }}
             >
               {triggeredCount} / 10 triggered (≥50%)
@@ -402,9 +434,9 @@ export function RouterSignalShell({
             width: "100%",
             padding: "10px 12px",
             borderRadius: "10px",
-            border: "1px solid rgba(31,45,39,0.16)",
-            background: "#F5F4EE",
-            color: "#1F2D27",
+            border: "1px solid var(--line)",
+            background: "var(--soft)",
+            color: "var(--ink)",
             fontSize: "13px",
             lineHeight: 1.5,
           }}
@@ -418,9 +450,9 @@ export function RouterSignalShell({
               gap: "8px",
               padding: "9px 12px",
               borderRadius: "10px",
-              background: "rgba(212, 82, 42, 0.1)",
-              border: "1px solid rgba(212, 82, 42, 0.3)",
-              color: "#8F2D0E",
+              background: "color-mix(in srgb, var(--error) 12%, transparent)",
+              border: "1px solid color-mix(in srgb, var(--error) 35%, transparent)",
+              color: "var(--error)",
               fontSize: "12px",
             }}
           >
@@ -442,10 +474,10 @@ export function RouterSignalShell({
             const hot = p >= 0.5;
             const accent =
               sig.category === "safety"
-                ? "#D4522A"
+                ? "var(--brand-terracotta)"
                 : sig.category === "routing"
-                  ? "#1A5C48"
-                  : "#2F5C91";
+                  ? "var(--accent)"
+                  : "#3b78b8";
             return (
               <div
                 key={sig.id}
@@ -454,14 +486,16 @@ export function RouterSignalShell({
                   borderRadius: "10px",
                   border: hot
                     ? `1.5px solid ${accent}`
-                    : "1px solid rgba(31,45,39,0.1)",
-                  background: hot ? "rgba(26, 92, 72, 0.04)" : "#F5F4EE",
+                    : "1px solid var(--line)",
+                  background: hot
+                    ? `color-mix(in srgb, ${accent} 7%, var(--panel))`
+                    : "var(--soft)",
                   display: "grid",
                   gap: "6px",
                 }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontSize: "12px", fontWeight: 700, color: "#1F2D27" }}>
+                  <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--ink)" }}>
                     {sig.label}
                   </span>
                   <span
@@ -469,7 +503,7 @@ export function RouterSignalShell({
                       fontSize: "11.5px",
                       fontFamily: "var(--font-mono, ui-monospace, monospace)",
                       fontWeight: 700,
-                      color: hot ? accent : "#52635B",
+                      color: hot ? accent : "var(--muted)",
                     }}
                   >
                     {pct}%
@@ -479,7 +513,7 @@ export function RouterSignalShell({
                   style={{
                     height: "6px",
                     borderRadius: "999px",
-                    background: "rgba(31,45,39,0.09)",
+                    background: "var(--line)",
                     overflow: "hidden",
                   }}
                 >
@@ -488,12 +522,13 @@ export function RouterSignalShell({
                       width: `${Math.max(2, pct)}%`,
                       height: "100%",
                       borderRadius: "999px",
-                      background: hot ? accent : "rgba(82, 99, 91, 0.35)",
+                      background: hot ? accent : "var(--muted)",
+                      opacity: hot ? 1 : 0.45,
                       transition: "width 0.25s ease",
                     }}
                   />
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "10px", color: "#52635B" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "10px", color: "var(--muted)" }}>
                   <span style={{ textTransform: "uppercase", letterSpacing: "0.05em" }}>
                     {sig.category}
                   </span>

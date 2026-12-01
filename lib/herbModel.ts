@@ -1,14 +1,20 @@
-export const HERB_MODELS = [
+export type HerbModelOption = {
+  id: string;
+  label: string;
+};
+
+export const HERB_MODELS: HerbModelOption[] = [
   { id: "herb-latest", label: "herb-latest (150M)" },
   { id: "herb-150m", label: "herb-150m" },
   { id: "herb-omni", label: "herb-omni (340M)" },
-] as const;
+];
 
-export type HerbModelId = (typeof HERB_MODELS)[number]["id"];
+export type HerbModelId = string;
 
 const MODEL_STORAGE_KEY = "herb-playground-model";
 export const HERB_MODEL_EVENT = "herb-model-change";
-const VALID_MODEL_IDS = new Set<string>(HERB_MODELS.map((m) => m.id));
+const HERB_MODELS_EVENT = "herb-models-hydrate";
+const MODEL_ID_RE = /^[a-zA-Z0-9._:/-]{1,128}$/;
 
 export type HerbTelemetry = {
   model: string | null;
@@ -18,14 +24,80 @@ export type HerbTelemetry = {
 };
 
 let lastTelemetry: HerbTelemetry | null = null;
+let availableModels: HerbModelOption[] = HERB_MODELS;
+let modelsHydrated = false;
 const modelListeners = new Set<() => void>();
+const availableModelsListeners = new Set<() => void>();
 const telemetryListeners = new Set<() => void>();
+
+function formatModelLabel(id: string): string {
+  const known = HERB_MODELS.find((m) => m.id === id);
+  if (known) return known.label;
+  if (id === "herb-omni-340m") return "herb-omni-340m";
+  if (id === "herb-omni-latest") return "herb-omni-latest";
+  return id;
+}
+
+export function readAvailableModels(): HerbModelOption[] {
+  return availableModels;
+}
+
+export function subscribeAvailableModels(listener: () => void): () => void {
+  availableModelsListeners.add(listener);
+  if (typeof window === "undefined")
+    return () => availableModelsListeners.delete(listener);
+  const onEvent = () => listener();
+  window.addEventListener(HERB_MODELS_EVENT, onEvent);
+  return () => {
+    availableModelsListeners.delete(listener);
+    window.removeEventListener(HERB_MODELS_EVENT, onEvent);
+  };
+}
+
+export async function hydrateHerbModels(): Promise<void> {
+  if (typeof window === "undefined" || modelsHydrated) return;
+  modelsHydrated = true;
+  try {
+    const res = await fetch("/api/models", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = (await res.json()) as {
+      models?: Array<{ id?: unknown; label?: unknown; name?: unknown }>;
+      data?: Array<{ id?: unknown }>;
+    };
+    const rawList = Array.isArray(data?.models)
+      ? data.models
+      : Array.isArray(data?.data)
+        ? data.data
+        : [];
+    const seen = new Set<string>();
+    const next: HerbModelOption[] = [];
+    for (const item of rawList) {
+      const id = typeof item?.id === "string" ? item.id.trim() : "";
+      if (!id || !MODEL_ID_RE.test(id) || seen.has(id)) continue;
+      seen.add(id);
+      const rawLabel =
+        (item as { label?: unknown })?.label ??
+        (item as { name?: unknown })?.name;
+      const label =
+        typeof rawLabel === "string" && rawLabel.trim()
+          ? rawLabel.trim()
+          : formatModelLabel(id);
+      next.push({ id, label });
+    }
+    if (!next.length) return;
+    availableModels = next;
+    window.dispatchEvent(new Event(HERB_MODELS_EVENT));
+    availableModelsListeners.forEach((fn) => fn());
+  } catch {
+    /* keep SSR fallback models when /api/models is unavailable */
+  }
+}
 
 export function readHerbModel(): HerbModelId {
   if (typeof window === "undefined") return "herb-latest";
   try {
     const saved = localStorage.getItem(MODEL_STORAGE_KEY)?.trim() ?? "";
-    if (VALID_MODEL_IDS.has(saved)) return saved as HerbModelId;
+    if (MODEL_ID_RE.test(saved)) return saved;
   } catch {
     /* ignore storage errors */
   }
@@ -34,7 +106,7 @@ export function readHerbModel(): HerbModelId {
 
 export function saveHerbModel(value: string) {
   const clean = value.trim();
-  if (!VALID_MODEL_IDS.has(clean)) return;
+  if (!MODEL_ID_RE.test(clean)) return;
   if (typeof window !== "undefined") {
     try {
       localStorage.setItem(MODEL_STORAGE_KEY, clean);

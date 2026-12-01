@@ -8,9 +8,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   HERB_MODELS,
+  hydrateHerbModels,
+  readAvailableModels,
   readHerbModel,
   readLastTelemetry,
   saveHerbModel,
+  subscribeAvailableModels,
   subscribeHerbModel,
   subscribeLastTelemetry,
 } from "../lib/herbModel";
@@ -118,6 +121,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
     readHerbModel,
     () => "herb-latest" as const,
   );
+  const availableModels = useSyncExternalStore(
+    subscribeAvailableModels,
+    readAvailableModels,
+    () => HERB_MODELS,
+  );
+  const modelOptions = availableModels.some((m) => m.id === selectedModel)
+    ? availableModels
+    : [{ id: selectedModel, label: selectedModel }, ...availableModels];
   const telemetry = useSyncExternalStore(
     subscribeLastTelemetry,
     readLastTelemetry,
@@ -125,6 +136,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   );
   useEffect(() => {
     setDark(document.documentElement.dataset.theme === "dark");
+    void hydrateHerbModels();
     fetch("/api/health")
       .then((r) => r.json())
       .then((d) => {
@@ -293,7 +305,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               onChange={(event) => saveHerbModel(event.target.value)}
               title="Select Herb model routed through herb.ericlewis.ai/v1/systemone"
             >
-              {HERB_MODELS.map((m) => (
+              {modelOptions.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.label}
                 </option>

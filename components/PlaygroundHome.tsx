@@ -30,73 +30,87 @@ export function PlaygroundHome() {
       className={`workspace playground-home${category === "all" && !query.trim() ? " home-overview" : ""}`}
     >
       <header className="home-intro">
-        <div>
-          <p className="home-eyebrow">HERB / DECISION PLAYGROUND</p>
-          <h1>
-            Small model. <span>Many possibilities.</span>
-          </h1>
-          <p className="home-description">
-            Explore Herb through {total} hands-on examples. Give it context,
-            define the choices, and watch a decision take shape.
-          </p>
-          <div className="home-guide">
-            <WorkspaceGuide />
-            <div className="home-drive-links">
-              <Link
-                href="/language/omni-studio"
-                prefetch={false}
-                className="home-drive-link is-featured"
-              >
-                <span className="home-drive-dot" aria-hidden="true" />
-                <span>
-                  <strong>Herb Omni Studio</strong>
-                  <small>Vision, audio &amp; box localization</small>
-                </span>
-                <ArrowRight size={14} aria-hidden="true" />
-              </Link>
-              <a
-                href="https://drive.ericlewis.ai/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="home-drive-link"
-              >
-                <span className="home-drive-dot is-terracotta" aria-hidden="true" />
-                <span>
-                  <strong>Herb Drives 3D</strong>
-                  <small>Live self-driving simulator</small>
-                </span>
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
-              <a
-                href="https://drive.ericlewis.ai/decision-lab/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="home-drive-link"
-              >
-                <span className="home-drive-dot is-lime" aria-hidden="true" />
-                <span>
-                  <strong>Decision Lab</strong>
-                  <small>Interactive ticket routing</small>
-                </span>
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
-            </div>
+        <div className="home-hero-top">
+          <div>
+            <p className="home-eyebrow">HERB / DECISION PLAYGROUND</p>
+            <h1>
+              Small model. <span>Many possibilities.</span>
+            </h1>
+            <p className="home-description">
+              Explore Herb through {total} hands-on examples. Give it context,
+              define the choices, and watch a decision take shape.
+            </p>
+          </div>
+          <div
+            className="home-signal"
+            aria-label="How Herb works: context, fixed choices, decision"
+          >
+            <span>Context</span>
+            <ArrowRight size={15} aria-hidden="true" />
+            <span className="home-signal-core">Fixed choices</span>
+            <ArrowRight size={15} aria-hidden="true" />
+            <span>Decision</span>
+            <p>
+              A classifier at the center.
+              <br />
+              You control what happens next.
+            </p>
           </div>
         </div>
-        <div
-          className="home-signal"
-          aria-label="How Herb works: context, fixed choices, decision"
-        >
-          <span>Context</span>
-          <ArrowRight size={15} aria-hidden="true" />
-          <span className="home-signal-core">Fixed choices</span>
-          <ArrowRight size={15} aria-hidden="true" />
-          <span>Decision</span>
-          <p>
-            A classifier at the center.
-            <br />
-            You control what happens next.
-          </p>
+        <div className="home-guide">
+          <WorkspaceGuide />
+          <div className="home-drive-links">
+            <Link
+              href="/language/omni-studio"
+              prefetch={false}
+              className="home-drive-link is-featured"
+            >
+              <span className="home-drive-dot" aria-hidden="true" />
+              <span>
+                <strong>Herb Omni Studio</strong>
+                <small>Vision, audio &amp; box localization</small>
+              </span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+            <Link
+              href="/docs"
+              prefetch={false}
+              className="home-drive-link"
+            >
+              <span className="home-drive-dot" aria-hidden="true" />
+              <span>
+                <strong>Interactive API Docs</strong>
+                <small>OpenAPI 3.1 &amp; live explorer</small>
+              </span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+            <a
+              href="https://drive.ericlewis.ai/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="home-drive-link"
+            >
+              <span className="home-drive-dot is-terracotta" aria-hidden="true" />
+              <span>
+                <strong>Herb Drives 3D</strong>
+                <small>Live self-driving simulator</small>
+              </span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+            <a
+              href="https://drive.ericlewis.ai/decision-lab/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="home-drive-link"
+            >
+              <span className="home-drive-dot is-lime" aria-hidden="true" />
+              <span>
+                <strong>Decision Lab</strong>
+                <small>Interactive ticket routing</small>
+              </span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </header>
       <div className="home-discovery">
