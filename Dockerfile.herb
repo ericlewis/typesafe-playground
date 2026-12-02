@@ -10,7 +10,7 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build
 
-FROM ghcr.io/ericlewis/herb-serve:rust-sha-fc4b598
+FROM ghcr.io/ericlewis/herb-serve:rust-sha-b016597
 
 LABEL org.opencontainers.image.source="https://github.com/ericlewis/typesafe-playground"
 
