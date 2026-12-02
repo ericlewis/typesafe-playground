@@ -46,6 +46,24 @@
         "summary": "Server health and capability discovery",
         "description": "Returns runtime status, device/backend info, active model name, acceleration flags (`cuda_graph`, `native_fp8`), and loaded capabilities (`vision`, `audio`, `box`, `span`, `router`, `guardrail_tool`).",
         "security": [],
+        "parameters": [
+          {
+            "name": "model",
+            "in": "query",
+            "required": false,
+            "description": "Optional edge-proxy upstream health target (e.g. `herb-150m`, `herb-omni`, `herb-omni-v3`).",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "herb-150m",
+                "herb-omni",
+                "herb-omni-v3",
+                "herb-omni-v3-latest",
+                "ericlewis/herb-omni-v3"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Server is healthy and ready to serve requests.",
@@ -81,6 +99,22 @@
                       "device": "cuda:0",
                       "backend": "rust-candle",
                       "model": "herb-omni",
+                      "capabilities": {
+                        "vision": true,
+                        "audio": true,
+                        "box": true,
+                        "span": false,
+                        "router": false
+                      }
+                    }
+                  },
+                  "herbOmniV3": {
+                    "summary": "herb-omni-v3 multimodal model (vision, audio, cross-ref box)",
+                    "value": {
+                      "status": "ok",
+                      "device": "cuda:0",
+                      "backend": "rust-candle",
+                      "model": "herb-omni-v3",
                       "capabilities": {
                         "vision": true,
                         "audio": true,
@@ -126,6 +160,26 @@
                           "name": "herb-latest",
                           "description": "Alias for herb-150m.",
                           "release_date": "2026-11-29"
+                        },
+                        {
+                          "name": "herb-omni",
+                          "description": "herb-omni v2.1.1 multimodal model (vision, audio, box).",
+                          "release_date": "2026-11-30"
+                        },
+                        {
+                          "name": "herb-omni-v3",
+                          "description": "herb-omni-v3 multimodal model (vision, audio, cross-ref box).",
+                          "release_date": "2026-12-02"
+                        },
+                        {
+                          "name": "herb-omni-v3-latest",
+                          "description": "Alias for herb-omni-v3.",
+                          "release_date": "2026-12-02"
+                        },
+                        {
+                          "name": "ericlewis/herb-omni-v3",
+                          "description": "Canonical HF Hub alias for herb-omni-v3.",
+                          "release_date": "2026-12-02"
                         }
                       ]
                     }
@@ -273,6 +327,34 @@
                       "bottle_box": {
                         "type": "box",
                         "instructions": "Locate the primary water bottle in `inspection_photo`."
+                      }
+                    }
+                  }
+                },
+                "herbOmniV3CrossRefBox": {
+                  "summary": "Cross-Reference Visual Grounding (herb-omni-v3 + scene/exemplar assets)",
+                  "value": {
+                    "model": "herb-omni-v3",
+                    "assets": {
+                      "scene": {
+                        "type": "image",
+                        "format": "png",
+                        "data_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+                      },
+                      "exemplar": {
+                        "type": "image",
+                        "format": "png",
+                        "data_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+                      }
+                    },
+                    "state": {
+                      "scene_photo": "<scene>",
+                      "reference_crop": "<exemplar>"
+                    },
+                    "questions": {
+                      "target_box": {
+                        "type": "box",
+                        "instructions": "Locate the object matching `reference_crop` inside `scene_photo`."
                       }
                     }
                   }
@@ -460,6 +542,27 @@
                         "input_tokens": 214
                       }
                     }
+                  },
+                  "herbOmniV3CrossRefBoxResponse": {
+                    "summary": "Cross-Reference Visual Grounding response (herb-omni-v3)",
+                    "value": {
+                      "model": "herb-omni-v3",
+                      "answers": {
+                        "target_box": {
+                          "type": "box",
+                          "box": {
+                            "top": 0.14,
+                            "bottom": 0.68,
+                            "left": 0.24,
+                            "right": 0.76
+                          },
+                          "confidence": 0.9412
+                        }
+                      },
+                      "usage": {
+                        "input_tokens": 224
+                      }
+                    }
                   }
                 }
               }
@@ -600,7 +703,7 @@
         "name": "X-Herb-Model",
         "in": "header",
         "required": false,
-        "description": "Optional edge-proxy upstream routing hint (e.g. `herb-150m`, `herb-omni`, `herb-latest`).",
+        "description": "Optional edge-proxy upstream routing hint (e.g. `herb-150m`, `herb-omni`, `herb-omni-v3`, `herb-latest`).",
         "schema": {
           "type": "string"
         }
@@ -624,7 +727,7 @@
         }
       },
       "XHerbUpstream": {
-        "description": "Upstream model cluster selected by the Cloudflare edge proxy (e.g. `herb-150m`, `herb-omni`).",
+        "description": "Upstream model cluster selected by the Cloudflare edge proxy (e.g. `herb-150m`, `herb-omni`, `herb-omni-v3`).",
         "schema": {
           "type": "string"
         }
@@ -837,7 +940,8 @@
             "type": "string",
             "examples": [
               "herb-150m",
-              "herb-omni"
+              "herb-omni",
+              "herb-omni-v3"
             ]
           },
           "capabilities": {
@@ -1361,12 +1465,15 @@
           "model": {
             "type": "string",
             "minLength": 1,
-            "description": "Target model name or alias (e.g. `herb-150m`, `herb-380m`, `herb-latest`, `jev-latest`, `herb-omni`, `herb-240m-vl`).",
+            "description": "Target model name or alias (e.g. `herb-150m`, `herb-380m`, `herb-latest`, `jev-latest`, `herb-omni`, `herb-omni-v3`, `herb-omni-v3-latest`, `ericlewis/herb-omni-v3`, `herb-240m-vl`).",
             "examples": [
               "herb-150m",
               "herb-380m",
               "herb-latest",
-              "herb-omni"
+              "herb-omni",
+              "herb-omni-v3",
+              "herb-omni-v3-latest",
+              "ericlewis/herb-omni-v3"
             ]
           },
           "adapter": {

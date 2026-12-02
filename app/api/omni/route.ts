@@ -17,6 +17,9 @@ const ALLOWED_OMNI_MODELS = new Set([
   "herb-omni",
   "herb-omni-340m",
   "herb-omni-latest",
+  "herb-omni-v3",
+  "herb-omni-v3-latest",
+  "ericlewis/herb-omni-v3",
 ]);
 const ALLOWED_IMAGE_FORMATS = new Set([
   "png",

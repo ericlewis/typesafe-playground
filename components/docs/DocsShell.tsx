@@ -12,10 +12,10 @@ const NAV_SECTIONS = [
   { id: "question-types", label: "Question Types", keywords: "noul choice score box span pii ner hallucination evidence utf16 unicode" },
   { id: "adapters", label: "Adapters (router, span_*, guardrail_tool)", keywords: "adapter lora router guardrail_tool pre-merged zero regression span_pii span_ner" },
   { id: "multimodal", label: "Multimodal & Backticks", keywords: "assets image audio backticks multipart box_zoom danger-zone siglip2" },
-  { id: "models-benchmarks", label: "Models & Benchmarks", keywords: "herb-380m herb-150m herb-omni herb-240m-vl decision index di 0.3 router-signal-suite latency a5985448" },
+  { id: "models-benchmarks", label: "Models & Benchmarks", keywords: "herb-380m herb-150m herb-omni-v3 herb-omni herb-240m-vl decision index di 0.3 router-signal-suite latency a5985448 ec64f901" },
   { id: "system-one-vs-extractors", label: "System One vs. 9B Extractors", keywords: "clairic-flash 9b 27b generative autoregressive latency vram cogs output tokens comparison foil" },
   { id: "cookbooks", label: "Cookbooks", keywords: "recipes examples router guard pii hallucination bounding box clients herb_client middleware langgraph cloudflare ai gateway race" },
-  { id: "changelog", label: "Changelog", keywords: "releases track 1 track 2 wave 5 wave 6 wave 7 cuda graph herb-380m a5985448 guardrail_tool rust-sha-fc4b598 rust-sha-f28e9f0 2a4b4ee span_evidence_v5 rust-sha-cc2b598 rust-sha-19a35e6 rust-sha-ee42e21 v2.1.1 v1.1.4" },
+  { id: "changelog", label: "Changelog", keywords: "releases track 1 track 2 wave 5 wave 6 wave 7 cuda graph herb-omni-v3 ec64f901 rust-sha-044bdd2 herb-380m a5985448 guardrail_tool rust-sha-fc4b598 rust-sha-f28e9f0 2a4b4ee span_evidence_v5 rust-sha-cc2b598 rust-sha-19a35e6 rust-sha-ee42e21 v2.1.1 v1.1.4" },
 ] as const;
 
 const QUICKSTART_TABS = [
@@ -816,6 +816,12 @@ export function DocsShell() {
                     <td><strong>42.94</strong> Public DI 0.3 (<code>v1.1.4</code>, 140,178 rows) · <strong>2.32–3.96 ms</strong> live L4 BF16 CUDA Graph</td>
                   </tr>
                   <tr>
+                    <td><code>herb-omni-v3</code></td>
+                    <td>Early-Fusion v3</td>
+                    <td><code>vision</code>, <code>audio</code>, cross-ref <code>box</code>, <code>noul</code>, <code>choice</code>, <code>score</code></td>
+                    <td><strong>70.00%</strong> Acc@50 / <strong>0.5950</strong> mIoU / <strong>0.00%</strong> absent FP (<code>SEALED150</code>) · <strong>64.44%</strong> Acc@50 / <strong>0.5471</strong> mIoU (blind <code>REAL60</code>) · <strong>+27.3pp</strong> Vision Demo · <strong>91.7%</strong> Audio (<code>80.6 ms</code>) · <code>ex418</code> <code>0.0028</code> diff (<code>ericlewis/herb-omni-v3@ec64f901</code>)</td>
+                  </tr>
+                  <tr>
                     <td><code>herb-omni</code></td>
                     <td>343M (FP8/BF16)</td>
                     <td><code>vision</code>, <code>audio</code>, <code>box</code>, <code>noul</code>, <code>choice</code>, <code>score</code></td>
@@ -1128,6 +1134,10 @@ export function DocsShell() {
                   </tr>
                 </thead>
                 <tbody>
+                  <tr>
+                    <td><code>ericlewis/herb-omni-v3@ec64f901</code> (<code>Herb-Omni v3</code> · Live Multimodal)</td>
+                    <td>Launched additive AWS L4 <code>ericlewis/herb-omni-v3-rs</code> (<code>rust-sha-044bdd2</code>, <code>herb-omni-v3</code> / <code>herb-omni-v3-latest</code> on <code>https://herb.ericlewis.ai</code>; live v2.1.1 <code>herb-omni</code> untouched): <strong>0.5950 mIoU / 70.00% Acc@50 / 0.00% afp</strong> (<code>SEALED150</code>), <strong>0.5471 mIoU / 64.44% Acc@50</strong> (blind <code>REAL60</code>), <strong>+27.3pp</strong> Vision Demo, <strong>91.7%</strong> Audio (<code>80.6 ms</code>), text <code>ex418</code> <code>0.0028</code> diff, <code>0</code> output tokens.</td>
+                  </tr>
                   <tr>
                     <td><code>ericlewis/herb-380m@a5985448</code> (<code>Herb-380M v3</code> · Live Flagship)</td>
                     <td>Launched public <code>ericlewis/herb-380m</code> (<code>5f703cf8</code> weights, <code>a5985448</code> model card) &amp; always-on AWS L4 <code>herb-380m-rs</code> routed via <code>https://herb.ericlewis.ai</code> (<code>herb-380m</code> / <code>herb-380m-latest</code>): <strong>47.92 o1 / 48.64 o4</strong> Official 140k DI 0.3 (<code>+5.90</code> vs <code>herb-150m</code>), <strong>4.34 ms</strong> live L4 single-Q BF16 CUDA Graph (<strong>5.46 ms</strong> <code>mixed_2q</code>), <code>0</code> output tokens.</td>

@@ -411,6 +411,47 @@ const PRESETS: ExplorerPreset[] = [
     },
   },
   {
+    id: "omni-v3-box",
+    label: "Herb-Omni v3 Box & Vision (/api/omni)",
+    endpoint: "/api/omni",
+    defaultModel: "herb-omni-v3",
+    imageUrl: "/memes/meta-meme.png",
+    payload: {
+      model: "herb-omni-v3",
+      assets: {
+        scene: { type: "image", format: "png", part: "scene" },
+      },
+      state: "Inspect the attached image `scene` and localize the main subject.",
+      questions: {
+        main_subject: {
+          type: "box",
+          instructions: "Locate the primary character or focal subject in `scene`.",
+        },
+        has_text: {
+          type: "noul",
+          instructions: "Does `scene` contain overlaid caption text?",
+          criteria: {
+            true: "Contains visible text or captions.",
+            false: "No text present.",
+          },
+        },
+      },
+    },
+    demoResponse: {
+      model: "herb-omni-v3",
+      answers: {
+        main_subject: {
+          type: "box",
+          box: { top: 0.14, left: 0.22, bottom: 0.82, right: 0.78 },
+          confidence: 0.93,
+        },
+        has_text: { type: "noul", noul: 0.96 },
+      },
+      usage: { input_tokens: 184 },
+      _serverTiming: "parse;dur=0.03, queue;dur=0.08, infer;dur=43.31, total;dur=45.10",
+    },
+  },
+  {
     id: "omni-box",
     label: "Multimodal Box (~6ms, /api/omni)",
     endpoint: "/api/omni",
