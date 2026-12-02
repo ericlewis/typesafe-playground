@@ -543,10 +543,10 @@ export const DIAGNOSTIC_2_PACKING = [
     endpoint: "herb-150m (AWS L4)",
     maxTvLeakage: "0.000287",
     localGb10MaxTv: "0.000000",
-    q1ShortMs: "4.90 ms*",
-    q4PackedShortMs: "12.43 ms*",
-    q4LongSpeedup: "1.57× local",
-    needleAt16k: "Verified",
+    q1ShortMs: "3.71 ms",
+    q4PackedShortMs: "11.16 ms",
+    q4LongSpeedup: "1.88× GPU",
+    needleAt16k: "4 / 4 (100%)",
   },
 ];
 

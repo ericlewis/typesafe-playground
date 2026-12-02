@@ -20,6 +20,16 @@ export const DEFAULT_LIVE_MODELS: LiveModelInfo[] = [
     release_date: "2026-12-01",
   },
   {
+    name: "herb-380m",
+    description: "herb-380m flagship text decision model (47.92 o1 / 48.64 o4 DI 0.3, 4.34ms L4).",
+    release_date: "2026-12-02",
+  },
+  {
+    name: "herb-omni-v3",
+    description: "herb-omni-v3 early-fusion multimodal decision model (vision, audio, cross-ref box).",
+    release_date: "2026-12-02",
+  },
+  {
     name: "herb-omni-340m",
     description: "herb-omni-340m multimodal decision model (text, vision, audio; noul, choice, score, box).",
     release_date: "2026-12-01",

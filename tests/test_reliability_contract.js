@@ -45,3 +45,25 @@ test("/reliability is linked cleanly across shell, home, omni studio, and docs",
     assert.ok(text.includes("/reliability"), `${relPath} should link to /reliability`);
   }
 });
+
+test("Diagnostic 2 herb-150m row uses live L4 receipts, home-drive-links fits 5 cards, and useLiveModels includes flagship/omni-v3", () => {
+  const relData = fs.readFileSync(
+    path.join(ROOT, "components", "reliability", "reliabilityData.ts"),
+    "utf8",
+  );
+  assert.equal(relData.includes("4.90 ms*"), false, "Stale local GB10 4.90 ms* should not remain in L4 table");
+  assert.equal(relData.includes("1.57× local"), false, "Stale local 1.57x speedup should not remain in L4 table");
+  assert.ok(relData.includes('q1ShortMs: "3.71 ms"'));
+  assert.ok(relData.includes('q4PackedShortMs: "11.16 ms"'));
+  assert.ok(relData.includes('q4LongSpeedup: "1.88× GPU"'));
+
+  const css = fs.readFileSync(path.join(ROOT, "app", "dashboard.css"), "utf8");
+  assert.ok(css.includes("repeat(5, minmax(0, 1fr))"), "home-drive-links should accommodate 5 desktop cards");
+
+  const useLive = fs.readFileSync(
+    path.join(ROOT, "components", "docs", "useLiveModels.ts"),
+    "utf8",
+  );
+  assert.ok(useLive.includes('"herb-380m"'), "DEFAULT_LIVE_MODELS should include herb-380m");
+  assert.ok(useLive.includes('"herb-omni-v3"'), "DEFAULT_LIVE_MODELS should include herb-omni-v3");
+});
