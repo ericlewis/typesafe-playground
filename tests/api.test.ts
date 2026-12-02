@@ -339,6 +339,9 @@ test("X-Herb-Model selects herb-omni and forwards X-Herb-* telemetry headers", a
           "X-Herb-Upstream": "herb-omni",
           "X-Herb-Upstream-Ms": "27",
           "X-Herb-Cache": "MISS",
+          "X-Herb-Truncated": "true",
+          "X-Herb-Max-Seq-Len": "32768",
+          "X-Herb-Dropped-State-Tokens": "42",
         },
       },
     );
@@ -361,10 +364,16 @@ test("X-Herb-Model selects herb-omni and forwards X-Herb-* telemetry headers", a
     assert.equal(res.headers.get("X-Herb-Upstream"), "herb-omni");
     assert.equal(res.headers.get("X-Herb-Upstream-Ms"), "27");
     assert.equal(res.headers.get("X-Herb-Cache"), "MISS");
+    assert.equal(res.headers.get("X-Herb-Truncated"), "true");
+    assert.equal(res.headers.get("X-Herb-Max-Seq-Len"), "32768");
+    assert.equal(res.headers.get("X-Herb-Dropped-State-Tokens"), "42");
     const json = await res.json();
     assert.equal(json._playgroundUsage.upstream, "herb-omni");
     assert.equal(json._playgroundUsage.upstreamMs, 27);
     assert.equal(json._playgroundUsage.cache, "MISS");
+    assert.equal(json._playgroundUsage.truncated, true);
+    assert.equal(json._playgroundUsage.maxSeqLen, 32768);
+    assert.equal(json._playgroundUsage.droppedStateTokens, 42);
   } finally {
     globalThis.fetch = original;
     if (prevUrl === undefined) delete process.env.TYPESAFE_API_URL;

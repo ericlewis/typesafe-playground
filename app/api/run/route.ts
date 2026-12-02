@@ -1,4 +1,8 @@
-import { serverJevTransport, JevProviderError } from "../../../lib/serverJev";
+import {
+  attachHerbResponseHeaders,
+  JevProviderError,
+  serverJevTransport,
+} from "../../../lib/serverJev";
 import { readBoundedBody, validatePayload } from "../../../lib/api";
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -46,10 +50,7 @@ export async function POST(request: Request) {
       "Cache-Control": "no-store",
     };
     const usage = result?._playgroundUsage;
-    if (usage?.upstream) responseHeaders["X-Herb-Upstream"] = usage.upstream;
-    if (usage?.upstreamMs != null)
-      responseHeaders["X-Herb-Upstream-Ms"] = String(usage.upstreamMs);
-    if (usage?.cache) responseHeaders["X-Herb-Cache"] = usage.cache;
+    if (usage) attachHerbResponseHeaders(responseHeaders, usage);
     return Response.json(result, { headers: responseHeaders });
   } catch (error) {
     return Response.json(

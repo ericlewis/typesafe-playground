@@ -1,4 +1,6 @@
 import {
+  attachHerbResponseHeaders,
+  extractHerbResponseTelemetry,
   isRateLimitDisabled,
   isServerJevConfigured,
   resolveTypesafeApiUrl,
@@ -296,22 +298,12 @@ export async function POST(request: Request) {
     }
 
     const data = await upstream.json();
-    const upstreamTarget = upstream.headers.get("x-herb-upstream");
-    const upstreamMsRaw = upstream.headers.get("x-herb-upstream-ms");
-    const upstreamMs =
-      upstreamMsRaw && Number.isFinite(Number(upstreamMsRaw))
-        ? Number(upstreamMsRaw)
-        : null;
-    const cacheStatus = upstream.headers.get("x-herb-cache");
-    const serverTiming = upstream.headers.get("server-timing");
+    const telemetry = extractHerbResponseTelemetry(upstream.headers);
 
     const responseHeaders: Record<string, string> = {
       "Cache-Control": "no-store",
     };
-    if (upstreamTarget) responseHeaders["X-Herb-Upstream"] = upstreamTarget;
-    if (upstreamMsRaw) responseHeaders["X-Herb-Upstream-Ms"] = upstreamMsRaw;
-    if (cacheStatus) responseHeaders["X-Herb-Cache"] = cacheStatus;
-    if (serverTiming) responseHeaders["Server-Timing"] = serverTiming;
+    attachHerbResponseHeaders(responseHeaders, telemetry);
 
     const usageReport: ProviderUsage = {
       inputTokens: reportedTokens(data?.usage?.input_tokens),
@@ -320,16 +312,19 @@ export async function POST(request: Request) {
       status: upstream.status,
       retryAt: null,
       model: typeof data?.model === "string" ? data.model : validated.model,
-      upstream: upstreamTarget,
-      upstreamMs,
-      cache: cacheStatus,
+      upstream: telemetry.upstream,
+      upstreamMs: telemetry.upstreamMs,
+      cache: telemetry.cache,
+      truncated: telemetry.truncated,
+      maxSeqLen: telemetry.maxSeqLen,
+      droppedStateTokens: telemetry.droppedStateTokens,
       ...(permit ? { rateLimit: permit.report } : {}),
     };
 
     return Response.json(
       {
         ...data,
-        _serverTiming: serverTiming,
+        _serverTiming: telemetry.serverTiming,
         _playgroundUsage: usageReport,
       },
       { headers: responseHeaders },

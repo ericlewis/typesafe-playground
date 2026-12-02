@@ -47,6 +47,9 @@ test("POST /api/span forwards type:span request with X-Herb-Model and propagates
           "X-Herb-Upstream": "herb-150m",
           "X-Herb-Upstream-Ms": "6",
           "X-Herb-Cache": "MISS",
+          "X-Herb-Truncated": "false",
+          "X-Herb-Max-Seq-Len": "32768",
+          "X-Herb-Dropped-State-Tokens": "0",
           "Server-Timing": "parse;dur=0.02, infer;dur=4.11, total;dur=4.42",
         },
       },
@@ -67,6 +70,9 @@ test("POST /api/span forwards type:span request with X-Herb-Model and propagates
     assert.equal(seenHeaders["X-Herb-Model"], "herb-latest");
     assert.equal((seenBody as Record<string, unknown>)?.model, "herb-latest");
     assert.equal(res.headers.get("X-Herb-Upstream"), "herb-150m");
+    assert.equal(res.headers.get("X-Herb-Truncated"), "false");
+    assert.equal(res.headers.get("X-Herb-Max-Seq-Len"), "32768");
+    assert.equal(res.headers.get("X-Herb-Dropped-State-Tokens"), "0");
     assert.equal(
       res.headers.get("Server-Timing"),
       "parse;dur=0.02, infer;dur=4.11, total;dur=4.42",
@@ -74,6 +80,9 @@ test("POST /api/span forwards type:span request with X-Herb-Model and propagates
     const json = await res.json();
     assert.equal(json.answers.sensitive_pii.spans[0].label, "email");
     assert.equal(json._playgroundUsage.upstream, "herb-150m");
+    assert.equal(json._playgroundUsage.truncated, false);
+    assert.equal(json._playgroundUsage.maxSeqLen, 32768);
+    assert.equal(json._playgroundUsage.droppedStateTokens, 0);
     assert.equal(json._playgroundUsage.serverTiming, "parse;dur=0.02, infer;dur=4.11, total;dur=4.42");
   } finally {
     globalThis.fetch = original;

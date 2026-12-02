@@ -1,4 +1,6 @@
 import {
+  attachHerbResponseHeaders,
+  extractHerbResponseTelemetry,
   isRateLimitDisabled,
   resolveTypesafeApiUrl,
   DEFAULT_TYPESAFE_API_URL,
@@ -245,6 +247,9 @@ export async function POST(request: Request) {
       request.headers.get("cache-control")?.toLowerCase().includes("no-store") ||
       request.headers.get("x-herb-no-store") === "1";
     if (bypassCache) headers["Cache-Control"] = "no-store";
+    if (request.headers.get("typesafe-danger-zone-long-context") === "true") {
+      headers["TypeSafe-Danger-Zone-Long-Context"] = "true";
+    }
 
     const upstream = await fetch(upstreamUrl, {
       method: "POST",
@@ -279,22 +284,12 @@ export async function POST(request: Request) {
     }
 
     const data = await upstream.json();
-    const upstreamTarget = upstream.headers.get("x-herb-upstream");
-    const upstreamMsRaw = upstream.headers.get("x-herb-upstream-ms");
-    const upstreamMs =
-      upstreamMsRaw && Number.isFinite(Number(upstreamMsRaw))
-        ? Number(upstreamMsRaw)
-        : null;
-    const cacheStatus = upstream.headers.get("x-herb-cache");
-    const serverTiming = upstream.headers.get("server-timing");
+    const telemetry = extractHerbResponseTelemetry(upstream.headers);
 
     const responseHeaders: Record<string, string> = {
       "Cache-Control": "no-store",
     };
-    if (upstreamTarget) responseHeaders["X-Herb-Upstream"] = upstreamTarget;
-    if (upstreamMsRaw) responseHeaders["X-Herb-Upstream-Ms"] = upstreamMsRaw;
-    if (cacheStatus) responseHeaders["X-Herb-Cache"] = cacheStatus;
-    if (serverTiming) responseHeaders["Server-Timing"] = serverTiming;
+    attachHerbResponseHeaders(responseHeaders, telemetry);
 
     const usageReport: ProviderUsage & { serverTiming?: string | null; clientMs?: number } = {
       inputTokens: reportedTokens(data?.usage?.input_tokens),
@@ -303,10 +298,13 @@ export async function POST(request: Request) {
       status: upstream.status,
       retryAt: null,
       model: typeof data?.model === "string" ? data.model : validated.model,
-      upstream: upstreamTarget,
-      upstreamMs,
-      cache: cacheStatus,
-      serverTiming,
+      upstream: telemetry.upstream,
+      upstreamMs: telemetry.upstreamMs,
+      cache: telemetry.cache,
+      truncated: telemetry.truncated,
+      maxSeqLen: telemetry.maxSeqLen,
+      droppedStateTokens: telemetry.droppedStateTokens,
+      serverTiming: telemetry.serverTiming,
       clientMs,
       ...(permit ? { rateLimit: permit.report } : {}),
     };
@@ -314,7 +312,7 @@ export async function POST(request: Request) {
     return Response.json(
       {
         ...data,
-        _serverTiming: serverTiming,
+        _serverTiming: telemetry.serverTiming,
         _playgroundUsage: usageReport,
       },
       { headers: responseHeaders },

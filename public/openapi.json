@@ -4,7 +4,7 @@
     "title": "Herb System One API",
     "version": "1.2.0",
     "summary": "Single-forward-pass calibrated typed decisions, token-level span extraction, and visual grounding with zero output tokens.",
-    "description": "Canonical OpenAPI 3.1 specification for the **Herb System One** serving engine\n(`deploy/herb_serve_rs/src/api.rs`) and Cloudflare edge proxy (`https://herb.ericlewis.ai`).\n\nHerb evaluates structured questions (`noul`, `choice`, `score`, `box`, `span`) over arbitrary\ntext, JSON state, images, and audio in a **single bidirectional forward pass** — producing\ncalibrated probabilities, Unicode-exact character offsets, and normalized `[0, 1]` bounding boxes\nwith **zero autoregressive output tokens** (`usage` contains only `input_tokens`).\n\n### Wire-Contract Guarantees\n- **Zero Output Tokens:** Responses return `\"usage\": {\"input_tokens\": N}` (never `\"output_tokens\"`).\n- **Object-Map `assets`:** Multimodal assets are ALWAYS passed as a keyed dictionary\n  (`{\"scene_photo\": {\"type\": \"image\", ...}}`), never an array.\n- **Backtick & Placeholder Media Routing:** Reference assets in `state` via `<asset_key>` and in\n  `questions` via `<asset_key>` or backtick state paths (e.g. `` `camera_frame` ``). Task 1\n  normalization rewrites question references while preserving `box` canvas selection.\n- **Pre-Merged Gated Adapters:** Pass `\"adapter\": \"router\"` (top-level or per-question) for\n  `<5ms` 10-signal routing with `0.000000` off-adapter drift.\n- **Observability Headers:** Every `/v1/systemone` response emits `Server-Timing`\n  (`parse`, `decode`, `media_pre`, `media_enc`, `queue`, `infer`, `total`).\n",
+    "description": "Canonical OpenAPI 3.1 specification for the **Herb System One** serving engine\n(`deploy/herb_serve_rs/src/api.rs`) and Cloudflare edge proxy (`https://herb.ericlewis.ai`).\n\nHerb evaluates structured questions (`noul`, `choice`, `score`, `box`, `span`) over arbitrary\ntext, JSON state, images, and audio in a **single bidirectional forward pass** \u2014 producing\ncalibrated probabilities, Unicode-exact character offsets, and normalized `[0, 1]` bounding boxes\nwith **zero autoregressive output tokens** (`usage` contains only `input_tokens`).\n\n### Wire-Contract Guarantees\n- **Zero Output Tokens:** Responses return `\"usage\": {\"input_tokens\": N}` (never `\"output_tokens\"`).\n- **Object-Map `assets`:** Multimodal assets are ALWAYS passed as a keyed dictionary\n  (`{\"scene_photo\": {\"type\": \"image\", ...}}`), never an array.\n- **Backtick & Placeholder Media Routing:** Reference assets in `state` via `<asset_key>` and in\n  `questions` via `<asset_key>` or backtick state paths (e.g. `` `camera_frame` ``). Task 1\n  normalization rewrites question references while preserving `box` canvas selection.\n- **Pre-Merged Gated Adapters:** Pass `\"adapter\": \"router\"` (top-level or per-question) for\n  `<5ms` 10-signal routing with `0.000000` off-adapter drift.\n- **Observability Headers:** Every `/v1/systemone` response emits `Server-Timing`\n  (`parse`, `decode`, `media_pre`, `media_enc`, `queue`, `infer`, `total`).\n",
     "license": {
       "name": "Apache-2.0",
       "identifier": "Apache-2.0"
@@ -51,11 +51,14 @@
             "name": "model",
             "in": "query",
             "required": false,
-            "description": "Optional edge-proxy upstream health target (e.g. `herb-150m`, `herb-omni`, `herb-omni-v3`).",
+            "description": "Optional edge-proxy upstream health target (e.g. `herb-150m`, `herb-380m`, `herb-omni`, `herb-omni-v3`).",
             "schema": {
               "type": "string",
               "examples": [
                 "herb-150m",
+                "herb-380m",
+                "herb-380m-latest",
+                "ericlewis/herb-380m",
                 "herb-omni",
                 "herb-omni-v3",
                 "herb-omni-v3-latest",
@@ -82,6 +85,25 @@
                       "model": "herb-150m",
                       "cuda_graph": true,
                       "native_fp8": false,
+                      "capabilities": {
+                        "vision": false,
+                        "audio": false,
+                        "box": false,
+                        "span": true,
+                        "router": true,
+                        "guardrail_tool": true
+                      }
+                    }
+                  },
+                  "herb380m": {
+                    "summary": "herb-380m typed decision model with span, router, and guardrail_tool adapters",
+                    "value": {
+                      "status": "ok",
+                      "device": "cuda:0",
+                      "backend": "rust-candle",
+                      "model": "herb-380m",
+                      "cuda_graph": true,
+                      "native_fp8": true,
                       "capabilities": {
                         "vision": false,
                         "audio": false,
@@ -160,6 +182,21 @@
                           "name": "herb-latest",
                           "description": "Alias for herb-150m.",
                           "release_date": "2026-11-29"
+                        },
+                        {
+                          "name": "herb-380m",
+                          "description": "herb-380m typed decision model (noul, choice, score, span).",
+                          "release_date": "2026-12-01"
+                        },
+                        {
+                          "name": "herb-380m-latest",
+                          "description": "Alias for herb-380m.",
+                          "release_date": "2026-12-01"
+                        },
+                        {
+                          "name": "ericlewis/herb-380m",
+                          "description": "Canonical HF Hub alias for herb-380m.",
+                          "release_date": "2026-12-01"
                         },
                         {
                           "name": "herb-omni",
@@ -270,7 +307,7 @@
                     "model": "herb-150m",
                     "state": {
                       "source": "Refunds are issued within 14 business days to the original payment method.",
-                      "claim": "👋 Contact Maya Lin at maya.lin@acme.io — refunds arrive in 90 days."
+                      "claim": "\ud83d\udc4b Contact Maya Lin at maya.lin@acme.io \u2014 refunds arrive in 90 days."
                     },
                     "questions": {
                       "pii_guard": {
@@ -388,6 +425,15 @@
             "headers": {
               "Server-Timing": {
                 "$ref": "#/components/headers/ServerTiming"
+              },
+              "X-Herb-Truncated": {
+                "$ref": "#/components/headers/XHerbTruncated"
+              },
+              "X-Herb-Max-Seq-Len": {
+                "$ref": "#/components/headers/XHerbMaxSeqLen"
+              },
+              "X-Herb-Dropped-State-Tokens": {
+                "$ref": "#/components/headers/XHerbDroppedStateTokens"
               },
               "X-Herb-Upstream": {
                 "$ref": "#/components/headers/XHerbUpstream"
@@ -618,6 +664,15 @@
             "headers": {
               "Server-Timing": {
                 "$ref": "#/components/headers/ServerTiming"
+              },
+              "X-Herb-Truncated": {
+                "$ref": "#/components/headers/XHerbTruncated"
+              },
+              "X-Herb-Max-Seq-Len": {
+                "$ref": "#/components/headers/XHerbMaxSeqLen"
+              },
+              "X-Herb-Dropped-State-Tokens": {
+                "$ref": "#/components/headers/XHerbDroppedStateTokens"
               }
             },
             "content": {
@@ -703,7 +758,7 @@
         "name": "X-Herb-Model",
         "in": "header",
         "required": false,
-        "description": "Optional edge-proxy upstream routing hint (e.g. `herb-150m`, `herb-omni`, `herb-omni-v3`, `herb-latest`).",
+        "description": "Optional edge-proxy upstream routing hint (e.g. `herb-150m`, `herb-380m`, `herb-omni`, `herb-omni-v3`, `herb-latest`).",
         "schema": {
           "type": "string"
         }
@@ -726,8 +781,39 @@
           "pattern": "^parse;dur=[0-9]+\\.[0-9]{2}, decode;dur=[0-9]+\\.[0-9]{2}, media_pre;dur=[0-9]+\\.[0-9]{2}, media_enc;dur=[0-9]+\\.[0-9]{2}, queue;dur=[0-9]+\\.[0-9]{2}, infer;dur=[0-9]+\\.[0-9]{2}, total;dur=[0-9]+\\.[0-9]{2}$"
         }
       },
+      "XHerbTruncated": {
+        "description": "Whether any question in the request exceeded the active sequence length budget and truncated `state` (`\"true\"` or `\"false\"`).",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "true",
+            "false"
+          ]
+        }
+      },
+      "XHerbMaxSeqLen": {
+        "description": "Effective sequence length budget applied to the request in tokens (e.g. `14336` standard or `32768` with `TypeSafe-Danger-Zone-Long-Context: true`).",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "examples": [
+            14336,
+            32768
+          ]
+        }
+      },
+      "XHerbDroppedStateTokens": {
+        "description": "Maximum number of `state` tokens dropped across questions when fitting within `X-Herb-Max-Seq-Len` (`0` when untruncated).",
+        "schema": {
+          "type": "integer",
+          "minimum": 0,
+          "examples": [
+            0
+          ]
+        }
+      },
       "XHerbUpstream": {
-        "description": "Upstream model cluster selected by the Cloudflare edge proxy (e.g. `herb-150m`, `herb-omni`, `herb-omni-v3`).",
+        "description": "Upstream model cluster selected by the Cloudflare edge proxy (e.g. `herb-150m`, `herb-380m`, `herb-omni`, `herb-omni-v3`).",
         "schema": {
           "type": "string"
         }
@@ -940,6 +1026,7 @@
             "type": "string",
             "examples": [
               "herb-150m",
+              "herb-380m",
               "herb-omni",
               "herb-omni-v3"
             ]
@@ -1469,6 +1556,8 @@
             "examples": [
               "herb-150m",
               "herb-380m",
+              "herb-380m-latest",
+              "ericlewis/herb-380m",
               "herb-latest",
               "herb-omni",
               "herb-omni-v3",

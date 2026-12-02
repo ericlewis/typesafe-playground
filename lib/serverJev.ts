@@ -59,12 +59,78 @@ export function isRateLimitDisabled(): boolean {
 const ALLOWED_HERB_HEADER_MODELS = new Set([
   "herb-latest",
   "herb-150m",
+  "herb-380m",
+  "herb-380m-latest",
   "herb-omni",
   "herb-omni-340m",
   "herb-omni-latest",
+  "herb-omni-v3",
+  "herb-omni-v3-latest",
   "herb-240m-vl",
-  "herb-380m",
 ]);
+
+export interface HerbResponseTelemetry {
+  upstream: string | null;
+  upstreamMs: number | null;
+  upstreamMsRaw: string | null;
+  cache: string | null;
+  serverTiming: string | null;
+  truncated: boolean | null;
+  maxSeqLen: number | null;
+  droppedStateTokens: number | null;
+}
+
+function parseOptionalIntHeader(raw: string | null): number | null {
+  if (raw === null) return null;
+  const cleaned = raw.trim();
+  if (!cleaned) return null;
+  const num = Number(cleaned);
+  return Number.isInteger(num) ? num : null;
+}
+
+export function extractHerbResponseTelemetry(headers: Headers): HerbResponseTelemetry {
+  const upstream = headers.get("x-herb-upstream");
+  const upstreamMsRaw = headers.get("x-herb-upstream-ms");
+  const upstreamMs =
+    upstreamMsRaw && Number.isFinite(Number(upstreamMsRaw)) ? Number(upstreamMsRaw) : null;
+  const cache = headers.get("x-herb-cache");
+  const serverTiming = headers.get("server-timing");
+  const truncRaw = headers.get("x-herb-truncated");
+  const truncated = truncRaw === "true" ? true : truncRaw === "false" ? false : null;
+  return {
+    upstream,
+    upstreamMs,
+    upstreamMsRaw,
+    cache,
+    serverTiming,
+    truncated,
+    maxSeqLen: parseOptionalIntHeader(headers.get("x-herb-max-seq-len")),
+    droppedStateTokens: parseOptionalIntHeader(headers.get("x-herb-dropped-state-tokens")),
+  };
+}
+
+export function attachHerbResponseHeaders(
+  responseHeaders: Record<string, string>,
+  telemetry: Partial<HerbResponseTelemetry>,
+): void {
+  if (telemetry.upstream) responseHeaders["X-Herb-Upstream"] = telemetry.upstream;
+  if (telemetry.upstreamMsRaw) {
+    responseHeaders["X-Herb-Upstream-Ms"] = telemetry.upstreamMsRaw;
+  } else if (telemetry.upstreamMs != null) {
+    responseHeaders["X-Herb-Upstream-Ms"] = String(telemetry.upstreamMs);
+  }
+  if (telemetry.cache) responseHeaders["X-Herb-Cache"] = telemetry.cache;
+  if (telemetry.serverTiming) responseHeaders["Server-Timing"] = telemetry.serverTiming;
+  if (typeof telemetry.truncated === "boolean") {
+    responseHeaders["X-Herb-Truncated"] = telemetry.truncated ? "true" : "false";
+  }
+  if (telemetry.maxSeqLen != null) {
+    responseHeaders["X-Herb-Max-Seq-Len"] = String(telemetry.maxSeqLen);
+  }
+  if (telemetry.droppedStateTokens != null) {
+    responseHeaders["X-Herb-Dropped-State-Tokens"] = String(telemetry.droppedStateTokens);
+  }
+}
 
 /** Maps default `jev-*` / `herb-latest` identifiers using `X-Herb-Model` or `TYPESAFE_MODEL`. */
 export function resolveUpstreamModel(
@@ -192,13 +258,7 @@ export async function serverJevTransport(
       Array.isArray(data.answers)
     )
       throw Error("Invalid upstream response.");
-    const upstreamTarget = upstream.headers.get("x-herb-upstream");
-    const upstreamMsRaw = upstream.headers.get("x-herb-upstream-ms");
-    const upstreamMs =
-      upstreamMsRaw && Number.isFinite(Number(upstreamMsRaw))
-        ? Number(upstreamMsRaw)
-        : null;
-    const cacheStatus = upstream.headers.get("x-herb-cache");
+    const telemetry = extractHerbResponseTelemetry(upstream.headers);
     return {
       ...data,
       _playgroundUsage: {
@@ -208,9 +268,12 @@ export async function serverJevTransport(
         status: upstream.status,
         retryAt: null,
         model: typeof data.model === "string" ? data.model : resolvedModel,
-        upstream: upstreamTarget,
-        upstreamMs,
-        cache: cacheStatus,
+        upstream: telemetry.upstream,
+        upstreamMs: telemetry.upstreamMs,
+        cache: telemetry.cache,
+        truncated: telemetry.truncated,
+        maxSeqLen: telemetry.maxSeqLen,
+        droppedStateTokens: telemetry.droppedStateTokens,
         ...(permit ? { rateLimit: permit.report } : {}),
       } satisfies ProviderUsage,
     };

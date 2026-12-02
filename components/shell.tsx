@@ -25,13 +25,14 @@ import {
   ArrowUpRight,
   BookOpen,
   Moon,
+  ShieldCheck,
   Sun,
   Sparkles,
 } from "lucide-react";
 import { groupForPath, playgroundPages as pages } from "../lib/playground";
-const NARROW_RAIL_ROUTES = new Set(["/language/jev-chat", "/docs"]);
+const NARROW_RAIL_ROUTES = new Set(["/language/jev-chat", "/docs", "/reliability"]);
 function isNarrowRailRoute(path: string): boolean {
-  return NARROW_RAIL_ROUTES.has(path) || path.startsWith("/docs/");
+  return NARROW_RAIL_ROUTES.has(path) || path.startsWith("/docs/") || path.startsWith("/reliability/");
 }
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
@@ -283,11 +284,25 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <strong>
                 {section?.label ??
                   pages.find((page) => page.href === path)?.label ??
-                  (path.startsWith("/docs") ? "Documentation" : "Workspace")}
+                  (path.startsWith("/docs")
+                    ? "Documentation"
+                    : path.startsWith("/reliability")
+                      ? "Reliability & Risk-Coverage"
+                      : "Workspace")}
               </strong>
             )}
           </div>
           <div className="header-actions">
+            <Link
+              href="/reliability"
+              prefetch={false}
+              aria-current={path.startsWith("/reliability") ? "page" : undefined}
+              className={`herb-docs-nav-link${path.startsWith("/reliability") ? " is-active" : ""}`}
+              title="Decision Reliability & Risk-Coverage Showcase"
+            >
+              <ShieldCheck size={14} aria-hidden="true" />
+              <span>Reliability</span>
+            </Link>
             <Link
               href="/docs"
               prefetch={false}
@@ -372,6 +387,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
             Herb Playground <span className="footer-dot">·</span>{" "}
             <Link href="/docs" prefetch={false}>
               API Docs
+            </Link>{" "}
+            <span className="footer-dot">·</span>{" "}
+            <Link href="/reliability" prefetch={false}>
+              Reliability
             </Link>{" "}
             <span className="footer-dot">·</span>{" "}
             <a

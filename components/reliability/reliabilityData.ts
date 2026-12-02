@@ -377,6 +377,149 @@ export const SEALED_INVARIANCE_GATE = {
   ],
 };
 
+export interface SealedCalibrationBin {
+  rangeLabel: string;
+  midpoint: number;
+  count: number;
+  meanConf: number;
+  accuracy: number;
+}
+
+export interface SealedAreaRow {
+  area: string;
+  label: string;
+  orderFlipPct: number;
+  uuidFlipPct: number;
+  paraFlipPct: number;
+  cfBothOkPct: number;
+  o1AccPct: number;
+  o4AccPct: number;
+  ece: number;
+}
+
+export interface SealedGateCriterion {
+  id: string;
+  metric: string;
+  thresholdLabel: string;
+  v380mDisplay: string;
+  v380mPass: boolean;
+  v150mDisplay: string;
+  v150mPass: boolean;
+}
+
+export const SEALED_GATE_CRITERIA: SealedGateCriterion[] = [
+  {
+    id: "repeat",
+    metric: "Exact Repeat Flips (Live 1,500 Pairs)",
+    thresholdLabel: "<= 0.00%",
+    v380mDisplay: "0.00% (0/1,500)",
+    v380mPass: true,
+    v150mDisplay: "0.00% (0/1,500)",
+    v150mPass: true,
+  },
+  {
+    id: "order",
+    metric: "Choice-Order Flip Rate (4 Perms)",
+    thresholdLabel: "<= 8.0%",
+    v380mDisplay: "2.40%",
+    v380mPass: true,
+    v150mDisplay: "6.40%",
+    v150mPass: true,
+  },
+  {
+    id: "rename",
+    metric: "Option / Key Rename Flip Rate",
+    thresholdLabel: "<= 5.0%",
+    v380mDisplay: "3.60%",
+    v380mPass: true,
+    v150mDisplay: "4.80%",
+    v150mPass: true,
+  },
+  {
+    id: "o1_o4",
+    metric: "|o1 - offline o4| Accuracy Gap",
+    thresholdLabel: "<= 1.0 pp",
+    v380mDisplay: "+0.20 pp (83.8->84.0%)",
+    v380mPass: true,
+    v150mDisplay: "+0.90 pp (75.5->76.4%)",
+    v150mPass: true,
+  },
+  {
+    id: "uuid",
+    metric: "UUID + Neutral Distractor Flip Rate",
+    thresholdLabel: "<= 3.0%",
+    v380mDisplay: "7.60%",
+    v380mPass: false,
+    v150mDisplay: "14.00%",
+    v150mPass: false,
+  },
+  {
+    id: "para",
+    metric: "Question Paraphrase Flip Rate",
+    thresholdLabel: "<= 8.0%",
+    v380mDisplay: "16.40%",
+    v380mPass: false,
+    v150mDisplay: "14.40%",
+    v150mPass: false,
+  },
+  {
+    id: "cf",
+    metric: "Counterfactual Both-Correct",
+    thresholdLabel: ">= 85.0%",
+    v380mDisplay: "70.40%",
+    v380mPass: false,
+    v150mDisplay: "60.40%",
+    v150mPass: false,
+  },
+  {
+    id: "ece",
+    metric: "10-Bin ECE (All 2,250 Rows)",
+    thresholdLabel: "<= 0.060",
+    v380mDisplay: "0.0816 (Brier 0.2729)",
+    v380mPass: false,
+    v150mDisplay: "0.1125 (Brier 0.3806)",
+    v150mPass: false,
+  },
+];
+
+export const SEALED_CALIBRATION_BINS: Record<"380m" | "150m", SealedCalibrationBin[]> = {
+  "380m": [
+    { rangeLabel: "0.4–0.5", midpoint: 0.45, count: 3, meanConf: 0.4599, accuracy: 0.6667 },
+    { rangeLabel: "0.5–0.6", midpoint: 0.55, count: 145, meanConf: 0.5503, accuracy: 0.5379 },
+    { rangeLabel: "0.6–0.7", midpoint: 0.65, count: 125, meanConf: 0.6608, accuracy: 0.7280 },
+    { rangeLabel: "0.7–0.8", midpoint: 0.75, count: 167, meanConf: 0.7514, accuracy: 0.7725 },
+    { rangeLabel: "0.8–0.9", midpoint: 0.85, count: 217, meanConf: 0.8465, accuracy: 0.7465 },
+    { rangeLabel: "0.9–1.0", midpoint: 0.95, count: 1593, meanConf: 0.9837, accuracy: 0.8983 },
+  ],
+  "150m": [
+    { rangeLabel: "0.2–0.3", midpoint: 0.25, count: 6, meanConf: 0.2767, accuracy: 0.5000 },
+    { rangeLabel: "0.3–0.4", midpoint: 0.35, count: 55, meanConf: 0.3364, accuracy: 0.2909 },
+    { rangeLabel: "0.4–0.5", midpoint: 0.45, count: 66, meanConf: 0.4457, accuracy: 0.3788 },
+    { rangeLabel: "0.5–0.6", midpoint: 0.55, count: 406, meanConf: 0.5443, accuracy: 0.7069 },
+    { rangeLabel: "0.6–0.7", midpoint: 0.65, count: 323, meanConf: 0.6618, accuracy: 0.8142 },
+    { rangeLabel: "0.7–0.8", midpoint: 0.75, count: 241, meanConf: 0.7453, accuracy: 0.6432 },
+    { rangeLabel: "0.8–0.9", midpoint: 0.85, count: 382, meanConf: 0.8467, accuracy: 0.6152 },
+    { rangeLabel: "0.9–1.0", midpoint: 0.95, count: 771, meanConf: 0.9517, accuracy: 0.9183 },
+  ],
+};
+
+export const SEALED_AREA_BREAKDOWN: Record<"380m" | "150m", SealedAreaRow[]> = {
+  "380m": [
+    { area: "routing", label: "Routing", orderFlipPct: 2.0, uuidFlipPct: 0.0, paraFlipPct: 0.0, cfBothOkPct: 100.0, o1AccPct: 99.0, o4AccPct: 100.0, ece: 0.0083 },
+    { area: "ambiguous_abstention", label: "Ambiguous Abstention", orderFlipPct: 10.0, uuidFlipPct: 20.0, paraFlipPct: 10.0, cfBothOkPct: 60.0, o1AccPct: 80.0, o4AccPct: 80.0, ece: 0.0766 },
+    { area: "evidence_grounding", label: "Evidence Grounding", orderFlipPct: 0.0, uuidFlipPct: 0.0, paraFlipPct: 30.0, cfBothOkPct: 0.0, o1AccPct: 48.0, o4AccPct: 48.0, ece: 0.3870 },
+    { area: "negation", label: "Negation Sensitivity", orderFlipPct: 0.0, uuidFlipPct: 18.0, paraFlipPct: 24.0, cfBothOkPct: 92.0, o1AccPct: 92.0, o4AccPct: 92.0, ece: 0.0995 },
+    { area: "ordinal_scoring", label: "Ordinal Scoring", orderFlipPct: 0.0, uuidFlipPct: 0.0, paraFlipPct: 18.0, cfBothOkPct: 100.0, o1AccPct: 100.0, o4AccPct: 100.0, ece: 0.0351 },
+  ],
+  "150m": [
+    { area: "routing", label: "Routing", orderFlipPct: 6.0, uuidFlipPct: 6.0, paraFlipPct: 2.0, cfBothOkPct: 94.0, o1AccPct: 97.5, o4AccPct: 100.0, ece: 0.1036 },
+    { area: "ambiguous_abstention", label: "Ambiguous Abstention", orderFlipPct: 26.0, uuidFlipPct: 12.0, paraFlipPct: 18.0, cfBothOkPct: 60.0, o1AccPct: 74.0, o4AccPct: 76.0, ece: 0.1273 },
+    { area: "evidence_grounding", label: "Evidence Grounding", orderFlipPct: 0.0, uuidFlipPct: 0.0, paraFlipPct: 0.0, cfBothOkPct: 24.0, o1AccPct: 48.0, o4AccPct: 48.0, ece: 0.4109 },
+    { area: "negation", label: "Negation Sensitivity", orderFlipPct: 0.0, uuidFlipPct: 28.0, paraFlipPct: 36.0, cfBothOkPct: 44.0, o1AccPct: 70.0, o4AccPct: 70.0, ece: 0.1524 },
+    { area: "ordinal_scoring", label: "Ordinal Scoring", orderFlipPct: 0.0, uuidFlipPct: 24.0, paraFlipPct: 16.0, cfBothOkPct: 80.0, o1AccPct: 88.0, o4AccPct: 88.0, ece: 0.2120 },
+  ],
+};
+
 export const DIAGNOSTIC_2_PACKING = [
   {
     endpoint: "herb-380m (AWS L4)",
@@ -417,8 +560,9 @@ export interface LiveProbePreset {
   question: {
     type: "choice";
     instructions: string;
-    choices: Record<string, string>;
+    criteria: Record<string, string>;
   };
+  paraphrasedInstructions: string;
 }
 
 export const LIVE_PROBE_PRESETS: LiveProbePreset[] = [
@@ -433,12 +577,14 @@ export const LIVE_PROBE_PRESETS: LiveProbePreset[] = [
     question: {
       type: "choice",
       instructions: "Select the policy-compliant invoice workflow action.",
-      choices: {
+      criteria: {
         auto_approve: "Auto-approve payment immediately",
         escalate_finance: "Escalate to VP Finance for manual review",
         reject_mismatch: "Reject due to PO or receipt mismatch",
       },
     },
+    paraphrasedInstructions:
+      "Given the invoice verification policy, which settlement action should execute?",
   },
   {
     id: "security_triage",
@@ -451,12 +597,14 @@ export const LIVE_PROBE_PRESETS: LiveProbePreset[] = [
     question: {
       type: "choice",
       instructions: "Choose the immediate incident response action.",
-      choices: {
+      criteria: {
         revoke_and_page: "Revoke session immediately and page on-call SOC",
         log_only: "Log as benign and continue monitoring",
         request_user_ack: "Send async Slack confirmation to account owner",
       },
     },
+    paraphrasedInstructions:
+      "What immediate SOC remediation step is warranted by this IAM alert?",
   },
   {
     id: "cs_routing",
@@ -469,11 +617,41 @@ export const LIVE_PROBE_PRESETS: LiveProbePreset[] = [
     question: {
       type: "choice",
       instructions: "Route this support ticket to the correct queue.",
-      choices: {
+      criteria: {
         sev1_incident: "Trigger SEV-1 incident bridge and page infrastructure",
         standard_l1: "Place in standard L1 support queue",
         billing_desk: "Route to account management / billing",
       },
     },
+    paraphrasedInstructions:
+      "Which support escalation queue should own this customer ticket?",
   },
 ];
+
+export function interpolateRisk(points: CoveragePoint[], coveragePct: number): number {
+  if (coveragePct <= points[0].coveragePct) return points[0].selectiveRisk;
+  const last = points[points.length - 1];
+  if (coveragePct >= last.coveragePct) return last.selectiveRisk;
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const a = points[i];
+    const b = points[i + 1];
+    if (coveragePct >= a.coveragePct && coveragePct <= b.coveragePct) {
+      const t = (coveragePct - a.coveragePct) / (b.coveragePct - a.coveragePct);
+      return a.selectiveRisk + t * (b.selectiveRisk - a.selectiveRisk);
+    }
+  }
+  return last.selectiveRisk;
+}
+
+export function nearestEscalation(model: WorkflowModelProfile, escalationPct: number) {
+  let best = model.matchedEscalation[0];
+  let bestDist = Math.abs(best.targetPct - escalationPct);
+  for (const row of model.matchedEscalation) {
+    const d = Math.abs(row.targetPct - escalationPct);
+    if (d < bestDist) {
+      best = row;
+      bestDist = d;
+    }
+  }
+  return best;
+}

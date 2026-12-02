@@ -55,4 +55,7 @@ export type ProviderUsage = {
   upstream?: string | null;
   upstreamMs?: number | null;
   cache?: string | null;
+  truncated?: boolean | null;
+  maxSeqLen?: number | null;
+  droppedStateTokens?: number | null;
 };

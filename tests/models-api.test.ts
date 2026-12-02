@@ -60,8 +60,10 @@ test("GET /api/models returns graceful fallback when upstream is unreachable", a
     assert.equal(res.status, 200);
     const json = await res.json();
     assert.equal(json.source, "fallback");
-    assert.ok(Array.isArray(json.models) && json.models.length >= 3);
+    assert.ok(Array.isArray(json.models) && json.models.length >= 5);
     assert.ok(json.models.some((m: { id: string }) => m.id === "herb-latest"));
+    assert.ok(json.models.some((m: { id: string }) => m.id === "herb-380m"));
+    assert.ok(json.models.some((m: { id: string }) => m.id === "herb-omni-v3"));
   } finally {
     globalThis.fetch = original;
     if (prevUrl === undefined) delete process.env.TYPESAFE_API_URL;

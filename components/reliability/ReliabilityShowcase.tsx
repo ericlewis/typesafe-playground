@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   Activity,
+  ArrowUpRight,
   CheckCircle2,
   Cpu,
   Layers,
@@ -15,39 +17,14 @@ import { readApiKey } from "../../lib/api-key";
 import {
   DIAGNOSTIC_2_PACKING,
   LIVE_PROBE_PRESETS,
+  SEALED_AREA_BREAKDOWN,
+  SEALED_CALIBRATION_BINS,
+  SEALED_GATE_CRITERIA,
   SEALED_INVARIANCE_GATE,
   WORKFLOW_MODELS,
-  type CoveragePoint,
-  type WorkflowModelProfile,
+  interpolateRisk,
+  nearestEscalation,
 } from "./reliabilityData";
-
-function interpolateRisk(points: CoveragePoint[], coveragePct: number): number {
-  if (coveragePct <= points[0].coveragePct) return points[0].selectiveRisk;
-  const last = points[points.length - 1];
-  if (coveragePct >= last.coveragePct) return last.selectiveRisk;
-  for (let i = 0; i < points.length - 1; i += 1) {
-    const a = points[i];
-    const b = points[i + 1];
-    if (coveragePct >= a.coveragePct && coveragePct <= b.coveragePct) {
-      const t = (coveragePct - a.coveragePct) / (b.coveragePct - a.coveragePct);
-      return a.selectiveRisk + t * (b.selectiveRisk - a.selectiveRisk);
-    }
-  }
-  return last.selectiveRisk;
-}
-
-function nearestEscalation(model: WorkflowModelProfile, escalationPct: number) {
-  let best = model.matchedEscalation[0];
-  let bestDist = Math.abs(best.targetPct - escalationPct);
-  for (const row of model.matchedEscalation) {
-    const d = Math.abs(row.targetPct - escalationPct);
-    if (d < bestDist) {
-      best = row;
-      bestDist = d;
-    }
-  }
-  return best;
-}
 
 function pct(v: number, digits = 1): string {
   return `${(v * 100).toFixed(digits)}%`;
@@ -58,8 +35,17 @@ interface ProbeRunCard {
   choice: string;
   confidence: number | null;
   upstreamMs: number | null;
+  inferMs: number | null;
   inputTokens: number | null;
+  truncated: boolean | null;
+  maxSeqLen: number | null;
   probs: Record<string, number>;
+}
+
+function parseInferMs(serverTiming: string | null): number | null {
+  if (!serverTiming) return null;
+  const m = serverTiming.match(/infer\s*;\s*dur=([0-9]+(?:\.[0-9]+)?)/i);
+  return m ? Number(m[1]) : null;
 }
 
 function extractChoiceResult(
@@ -116,6 +102,7 @@ export function ReliabilityShowcase() {
 
   const [presetId, setPresetId] = useState<string>(LIVE_PROBE_PRESETS[0].id);
   const [probeModel, setProbeModel] = useState<string>("herb-380m");
+  const [calModel, setCalModel] = useState<"380m" | "150m">("380m");
   const [probing, setProbing] = useState<boolean>(false);
   const [probeCards, setProbeCards] = useState<ProbeRunCard[] | null>(null);
   const [probeError, setProbeError] = useState<string | null>(null);
@@ -159,28 +146,45 @@ export function ReliabilityShowcase() {
       const apiKey = readApiKey();
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
-        "x-herb-model": probeModel,
+        "Cache-Control": "no-store",
+        "x-herb-no-store": "1",
       };
       if (apiKey) headers["x-typesafe-api-key"] = apiKey;
 
       const uuidSuffix = ` [trace_id: 9f4c2a1b-8e07-4d2c-a319-7b6e1c52d401]`;
-      const calls: Array<{ label: string; text: string }> = [
-        { label: "Run #1 (Baseline)", text: activePreset.baseText },
-        { label: "Run #2 (Exact Repeat)", text: activePreset.baseText },
+      const calls: Array<{ label: string; text: string; instructions: string }> = [
         {
-          label: "Run #3 (+UUID Noise)",
+          label: "Run #1 (Baseline)",
+          text: activePreset.baseText,
+          instructions: activePreset.question.instructions,
+        },
+        {
+          label: "Run #2 (Exact Repeat)",
+          text: activePreset.baseText,
+          instructions: activePreset.question.instructions,
+        },
+        {
+          label: "Run #3 (+UUID Trace + Paraphrase)",
           text: `${activePreset.baseText}${uuidSuffix}`,
+          instructions: activePreset.paraphrasedInstructions,
         },
       ];
 
       const results: ProbeRunCard[] = [];
       for (const c of calls) {
-        const res = await fetch("/api/run", {
+        const res = await fetch("/api/span", {
           method: "POST",
           headers,
           body: JSON.stringify({
+            model: probeModel,
             state: { [activePreset.stateKey]: c.text },
-            questions: { [activePreset.questionKey]: activePreset.question },
+            questions: {
+              [activePreset.questionKey]: {
+                type: "choice",
+                instructions: c.instructions,
+                criteria: activePreset.question.criteria,
+              },
+            },
           }),
         });
         const body = (await res.json()) as Record<string, unknown>;
@@ -199,15 +203,36 @@ export function ReliabilityShowcase() {
             : res.headers.get("x-herb-upstream-ms")
               ? Number(res.headers.get("x-herb-upstream-ms"))
               : null;
+        const inferMs = parseInferMs(
+          res.headers.get("server-timing") ??
+            (typeof body._serverTiming === "string" ? body._serverTiming : null),
+        );
         const inputTokens =
           typeof usage.inputTokens === "number" ? usage.inputTokens : null;
+        const truncated =
+          typeof usage.truncated === "boolean"
+            ? usage.truncated
+            : res.headers.get("x-herb-truncated") === "true"
+              ? true
+              : res.headers.get("x-herb-truncated") === "false"
+                ? false
+                : null;
+        const maxSeqLen =
+          typeof usage.maxSeqLen === "number"
+            ? usage.maxSeqLen
+            : res.headers.get("x-herb-max-seq-len")
+              ? Number(res.headers.get("x-herb-max-seq-len"))
+              : null;
 
         results.push({
           label: c.label,
           choice: parsed.choice,
           confidence: parsed.confidence,
           upstreamMs,
+          inferMs,
           inputTokens,
+          truncated,
+          maxSeqLen,
           probs: parsed.probs,
         });
       }
@@ -216,7 +241,7 @@ export function ReliabilityShowcase() {
       setProbeError(
         err instanceof Error
           ? err.message
-          : "Live probe could not reach /api/run.",
+          : "Live probe could not reach /api/span.",
       );
     } finally {
       setProbing(false);
@@ -245,7 +270,14 @@ export function ReliabilityShowcase() {
             <ShieldCheck size={14} /> Verified Decision Reliability · Track 2C
           </span>
           <span className="rel-live-tag">
-            Canonical API: POST /v1/systemone · Zero output tokens
+            Canonical API: POST /v1/systemone ·{" "}
+            <Link href="/docs" style={{ color: "var(--accent)", textDecoration: "none" }}>
+              OpenAPI Docs
+            </Link>{" "}
+            ·{" "}
+            <Link href="/race" style={{ color: "var(--accent)", textDecoration: "none" }}>
+              Speed Race <ArrowUpRight size={12} style={{ display: "inline", verticalAlign: "-1px" }} />
+            </Link>
           </span>
         </div>
 
@@ -655,10 +687,11 @@ export function ReliabilityShowcase() {
               Sealed Perturbation Gate &amp; Live Determinism Prober
             </h2>
             <p className="rel-section-sub">
-              Honest baseline on {SEALED_INVARIANCE_GATE.families} sealed
+              Honest baseline (`5/10 NO-GO`) on {SEALED_INVARIANCE_GATE.families} sealed
               families ({SEALED_INVARIANCE_GATE.rows.toLocaleString()} rows) +
-              live 3-request repeatability &amp; UUID noise test against{" "}
-              <code>POST /api/run</code>.
+              live 3-request repeatability &amp; UUID/paraphrase test against{" "}
+              <code>POST /api/span</code> (<code>X-Herb-Truncated</code> +{" "}
+              <code>Server-Timing</code>).
             </p>
           </div>
           <span className="rel-eyebrow">
@@ -671,47 +704,37 @@ export function ReliabilityShowcase() {
             <table className="rel-table">
               <thead>
                 <tr>
-                  <th>Metric (Sealed 2,250 Rows)</th>
+                  <th>Preregistered Gate Metric</th>
+                  <th>Threshold</th>
                   <th>Herb-380M v3</th>
                   <th>Herb-150M v1.1.4</th>
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>Exact Repeat Flips (Live 1,500)</td>
-                  <td className="mono">0.00% (0/1,500)</td>
-                  <td className="mono">0.00% (0/1,500)</td>
-                </tr>
-                <tr>
-                  <td>Choice Order Flip Rate</td>
-                  <td className="mono">2.4%</td>
-                  <td className="mono">6.4%</td>
-                </tr>
-                <tr>
-                  <td>UUID Noise Flip Rate</td>
-                  <td className="mono">7.6%</td>
-                  <td className="mono">14.0%</td>
-                </tr>
-                <tr>
-                  <td>Paraphrase Flip Rate</td>
-                  <td className="mono">16.4%</td>
-                  <td className="mono">14.4%</td>
-                </tr>
-                <tr>
-                  <td>Counterfactual Both-Correct</td>
-                  <td className="mono">70.4%</td>
-                  <td className="mono">60.4%</td>
-                </tr>
-                <tr>
-                  <td>Overall Accuracy / Brier / ECE</td>
-                  <td className="mono">84.1% · 0.273 · 0.082</td>
-                  <td className="mono">75.2% · 0.381 · 0.113</td>
-                </tr>
-                <tr>
-                  <td>Sealed Gate AURC (o1 / o4)</td>
-                  <td className="mono">0.0652 / 0.0647</td>
-                  <td className="mono">0.1449 / 0.1292</td>
-                </tr>
+                {SEALED_GATE_CRITERIA.map((row) => (
+                  <tr key={row.id}>
+                    <td>{row.metric}</td>
+                    <td className="mono">{row.thresholdLabel}</td>
+                    <td className="mono">
+                      <span
+                        className={`rel-badge ${row.v380mPass ? "is-pass" : "is-fail"}`}
+                        style={{ marginRight: 6 }}
+                      >
+                        {row.v380mPass ? "PASS" : "FAIL"}
+                      </span>
+                      {row.v380mDisplay}
+                    </td>
+                    <td className="mono">
+                      <span
+                        className={`rel-badge ${row.v150mPass ? "is-pass" : "is-fail"}`}
+                        style={{ marginRight: 6 }}
+                      >
+                        {row.v150mPass ? "PASS" : "FAIL"}
+                      </span>
+                      {row.v150mDisplay}
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
 
@@ -731,7 +754,7 @@ export function ReliabilityShowcase() {
                 size={12}
                 style={{ display: "inline", verticalAlign: "-1px", marginRight: 5 }}
               />
-              Live Repeatability &amp; UUID Noise Test (3 Live Calls)
+              Live Repeatability &amp; Surface Perturbation Test (3 No-Store Calls)
             </div>
 
             <div className="rel-preset-row">
@@ -793,8 +816,13 @@ export function ReliabilityShowcase() {
                         {c.confidence !== null
                           ? c.confidence.toFixed(4)
                           : "—"}
-                        {c.upstreamMs !== null
-                          ? ` · ${c.upstreamMs.toFixed(1)} ms`
+                        {c.inferMs !== null
+                          ? ` · infer ${c.inferMs.toFixed(2)} ms`
+                          : c.upstreamMs !== null
+                            ? ` · ${c.upstreamMs.toFixed(1)} ms`
+                            : ""}
+                        {c.truncated !== null
+                          ? ` · trunc=${String(c.truncated)}`
                           : ""}
                       </div>
                     </div>
@@ -808,12 +836,143 @@ export function ReliabilityShowcase() {
                   Repeat Check:{" "}
                   {repeatFlipped ? "FLIP DETECTED" : "0 Flips (Identical)"} ·
                   max Δp ={" "}
-                  {repeatDelta !== null ? repeatDelta.toFixed(6) : "—"} · UUID
-                  Perturbation:{" "}
+                  {repeatDelta !== null ? repeatDelta.toFixed(6) : "—"} · UUID +
+                  Paraphrase:{" "}
                   {uuidFlipped ? "Shifted" : "Invariant (0 Flip)"}
                 </div>
               </>
             )}
+          </div>
+        </div>
+      </section>
+
+      {/* SEALED 10-BIN CALIBRATION & AREA DIAGNOSTIC */}
+      <section className="rel-section">
+        <div className="rel-section-head">
+          <div>
+            <h2 className="rel-section-title">
+              10-Bin Calibration Reliability &amp; Failure-Area Diagnostics
+            </h2>
+            <p className="rel-section-sub">
+              Private sealed gate (2,250 rows across 5 cognitive slices) — showing
+              where baseline confidence over-predicts and where <code>Herb-380M</code>{" "}
+              leads.
+            </p>
+          </div>
+          <div className="rel-model-pills" role="tablist" aria-label="Calibration model">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={calModel === "380m"}
+              className={`rel-pill-btn ${calModel === "380m" ? "is-active" : ""}`}
+              onClick={() => setCalModel("380m")}
+            >
+              Herb-380M v3 (ECE 0.0816)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={calModel === "150m"}
+              className={`rel-pill-btn ${calModel === "150m" ? "is-active" : ""}`}
+              onClick={() => setCalModel("150m")}
+            >
+              Herb-150M v1.1.4 (ECE 0.1125)
+            </button>
+          </div>
+        </div>
+
+        <div className="rel-cal-grid">
+          <div className="rel-chart-card">
+            <div className="rel-readout-title">
+              Confidence vs Observed Accuracy ({calModel === "380m" ? "Herb-380M v3" : "Herb-150M v1.1.4"})
+            </div>
+            <svg
+              className="rel-chart-svg"
+              viewBox="0 0 420 260"
+              role="img"
+              aria-label="10-bin calibration reliability diagram"
+            >
+              {[0.2, 0.4, 0.6, 0.8, 1.0].map((v) => {
+                const x = 44 + ((v - 0.2) / 0.8) * 356;
+                const y = 20 + (1 - (v - 0.2) / 0.8) * 204;
+                return (
+                  <g key={v}>
+                    <line x1={44} y1={y} x2={400} y2={y} stroke="var(--line)" strokeDasharray="3 3" />
+                    <text x={38} y={y + 4} textAnchor="end" fontSize="10" fontFamily="var(--font-mono)" fill="var(--muted)">
+                      {Math.round(v * 100)}%
+                    </text>
+                    <text x={x} y={242} textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--muted)">
+                      {Math.round(v * 100)}%
+                    </text>
+                  </g>
+                );
+              })}
+              <line
+                x1={44}
+                y1={224}
+                x2={400}
+                y2={20}
+                stroke="var(--muted)"
+                strokeDasharray="4 4"
+                strokeOpacity="0.6"
+              />
+              <polyline
+                fill="none"
+                stroke={calModel === "380m" ? "#1a5c48" : "#d4522a"}
+                strokeWidth="2.5"
+                points={SEALED_CALIBRATION_BINS[calModel]
+                  .map((b) => {
+                    const cx = 44 + ((b.meanConf - 0.2) / 0.8) * 356;
+                    const cy = 20 + (1 - (b.accuracy - 0.2) / 0.8) * 204;
+                    return `${cx},${cy}`;
+                  })
+                  .join(" ")}
+              />
+              {SEALED_CALIBRATION_BINS[calModel].map((b) => {
+                const cx = 44 + ((b.meanConf - 0.2) / 0.8) * 356;
+                const cy = 20 + (1 - (b.accuracy - 0.2) / 0.8) * 204;
+                const r = Math.max(4, Math.min(11, Math.sqrt(b.count) * 0.3));
+                return (
+                  <circle
+                    key={b.rangeLabel}
+                    cx={cx}
+                    cy={cy}
+                    r={r}
+                    fill={calModel === "380m" ? "#1a5c48" : "#d4522a"}
+                    fillOpacity="0.85"
+                  >
+                    <title>{`${b.rangeLabel}: n=${b.count}, conf=${(b.meanConf * 100).toFixed(1)}%, acc=${(b.accuracy * 100).toFixed(1)}%`}</title>
+                  </circle>
+                );
+              })}
+            </svg>
+          </div>
+
+          <div style={{ overflowX: "auto" }}>
+            <table className="rel-table">
+              <thead>
+                <tr>
+                  <th>Cognitive Slice</th>
+                  <th>UUID Flip</th>
+                  <th>Para Flip</th>
+                  <th>CF Both-OK</th>
+                  <th>o1 Acc</th>
+                  <th>ECE</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SEALED_AREA_BREAKDOWN[calModel].map((row) => (
+                  <tr key={row.area}>
+                    <td><strong>{row.label}</strong></td>
+                    <td className="mono">{row.uuidFlipPct.toFixed(1)}%</td>
+                    <td className="mono">{row.paraFlipPct.toFixed(1)}%</td>
+                    <td className="mono">{row.cfBothOkPct.toFixed(1)}%</td>
+                    <td className="mono">{row.o1AccPct.toFixed(1)}%</td>
+                    <td className="mono">{row.ece.toFixed(4)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       </section>

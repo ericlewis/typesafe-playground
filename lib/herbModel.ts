@@ -6,7 +6,9 @@ export type HerbModelOption = {
 export const HERB_MODELS: HerbModelOption[] = [
   { id: "herb-latest", label: "herb-latest (150M)" },
   { id: "herb-150m", label: "herb-150m" },
+  { id: "herb-380m", label: "herb-380m (380M)" },
   { id: "herb-omni", label: "herb-omni (340M)" },
+  { id: "herb-omni-v3", label: "herb-omni-v3 (Omni v3)" },
 ];
 
 export type HerbModelId = string;
@@ -21,6 +23,9 @@ export type HerbTelemetry = {
   upstream: string | null;
   upstreamMs: number | null;
   cache: string | null;
+  truncated?: boolean | null;
+  maxSeqLen?: number | null;
+  droppedStateTokens?: number | null;
 };
 
 let lastTelemetry: HerbTelemetry | null = null;
@@ -30,7 +35,14 @@ const modelListeners = new Set<() => void>();
 const availableModelsListeners = new Set<() => void>();
 const telemetryListeners = new Set<() => void>();
 
-const DROPDOWN_ALIAS_SKIP = new Set(["jev", "jev-latest", "herb-omni-latest", "herb-380m-latest", "herb-vl-latest"]);
+const DROPDOWN_ALIAS_SKIP = new Set([
+  "jev",
+  "jev-latest",
+  "herb-omni-latest",
+  "herb-omni-v3-latest",
+  "herb-380m-latest",
+  "herb-vl-latest",
+]);
 
 function isDropdownModelId(id: string): boolean {
   const norm = id.trim().toLowerCase();
@@ -43,7 +55,8 @@ function formatModelLabel(id: string): string {
   const known = HERB_MODELS.find((m) => m.id === id);
   if (known) return known.label;
   if (id === "herb-omni-340m") return "herb-omni-340m (Omni)";
-  if (id === "herb-380m") return "herb-380m (UltraBERT)";
+  if (id === "herb-omni-v3") return "herb-omni-v3 (Omni v3)";
+  if (id === "herb-380m") return "herb-380m (380M)";
   if (id === "herb-240m-vl") return "herb-240m-vl (Vision)";
   return id;
 }

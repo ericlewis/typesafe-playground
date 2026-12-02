@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { WorkspaceGuide } from "./WorkspaceGuide";
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight, Gauge, Search, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Gauge, Search, ShieldCheck, X } from "lucide-react";
 import { playgroundGroups } from "../lib/playground";
 import { WorkspaceCardGrid } from "./WorkspaceCardGrid";
 
@@ -66,6 +66,13 @@ export function PlaygroundHome() {
           >
             <Gauge size={15} aria-hidden="true" /> Speed Race
           </Link>
+          <Link
+            href="/reliability"
+            prefetch={false}
+            className="button workspace-guide-trigger"
+          >
+            <ShieldCheck size={15} aria-hidden="true" /> Decision Reliability
+          </Link>
           <div className="home-drive-links">
             <Link
               href="/language/omni-studio"
@@ -76,6 +83,18 @@ export function PlaygroundHome() {
               <span>
                 <strong>Herb Omni Studio</strong>
                 <small>Vision, audio &amp; box localization</small>
+              </span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+            <Link
+              href="/reliability"
+              prefetch={false}
+              className="home-drive-link"
+            >
+              <span className="home-drive-dot is-lime" aria-hidden="true" />
+              <span>
+                <strong>Risk-Coverage &amp; Determinism</strong>
+                <small>0/1,500 repeatability &amp; live probe</small>
               </span>
               <ArrowRight size={14} aria-hidden="true" />
             </Link>

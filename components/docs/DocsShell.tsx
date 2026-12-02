@@ -13,6 +13,7 @@ const NAV_SECTIONS = [
   { id: "adapters", label: "Adapters (router, span_*, guardrail_tool)", keywords: "adapter lora router guardrail_tool pre-merged zero regression span_pii span_ner" },
   { id: "multimodal", label: "Multimodal & Backticks", keywords: "assets image audio backticks multipart box_zoom danger-zone siglip2" },
   { id: "models-benchmarks", label: "Models & Benchmarks", keywords: "herb-380m herb-150m herb-omni-v3 herb-omni herb-240m-vl decision index di 0.3 router-signal-suite latency a5985448 ec64f901" },
+  { id: "reliability-enterprise", label: "Reliability & Enterprise Self-Host", keywords: "risk-coverage aurc calibration invariance determinism docker compose vpc cpu lora merge openai sdk" },
   { id: "system-one-vs-extractors", label: "System One vs. 9B Extractors", keywords: "clairic-flash 9b 27b generative autoregressive latency vram cogs output tokens comparison foil" },
   { id: "cookbooks", label: "Cookbooks", keywords: "recipes examples router guard pii hallucination bounding box clients herb_client middleware langgraph cloudflare ai gateway race" },
   { id: "changelog", label: "Changelog", keywords: "releases track 1 track 2 wave 5 wave 6 wave 7 cuda graph herb-omni-v3 ec64f901 rust-sha-044bdd2 herb-380m a5985448 guardrail_tool rust-sha-fc4b598 rust-sha-f28e9f0 2a4b4ee span_evidence_v5 rust-sha-cc2b598 rust-sha-19a35e6 rust-sha-ee42e21 v2.1.1 v1.1.4" },
@@ -409,6 +410,10 @@ export function DocsShell() {
               <Terminal size={14} aria-hidden="true" />
               <span>Run Live Explorer</span>
             </a>
+            <a href="/reliability" className="docs-openapi-btn">
+              <ArrowUpRight size={14} aria-hidden="true" />
+              <span>Risk-Coverage &amp; Determinism</span>
+            </a>
           </div>
         </aside>
 
@@ -441,6 +446,10 @@ export function DocsShell() {
                 </a>
                 <a href="#cookbooks" className="docs-cta-secondary">
                   <span>View Cookbooks</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+                <a href="/reliability" className="docs-cta-secondary">
+                  <span>Decision Reliability (/reliability)</span>
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </a>
               </div>
@@ -515,13 +524,13 @@ export function DocsShell() {
                     <td><code>model</code></td>
                     <td><code>string</code></td>
                     <td>Yes</td>
-                    <td><code>herb-latest</code>, <code>herb-150m</code>, <code>jev-latest</code>, <code>herb-omni</code>, <code>herb-240m-vl</code>.</td>
+                    <td><code>herb-latest</code>, <code>herb-150m</code>, <code>herb-380m</code>, <code>herb-omni</code>, <code>herb-omni-v3</code>, <code>herb-240m-vl</code>.</td>
                   </tr>
                   <tr>
                     <td><code>adapter</code></td>
                     <td><code>string</code></td>
                     <td>No</td>
-                    <td>Optional gated LoRA adapter (e.g. <code>router</code>); also supported per question overriding top-level. Returns HTTP <code>400</code> if unknown.</td>
+                    <td>Optional gated LoRA adapter (e.g. <code>router</code>, <code>guardrail_tool</code>); also supported per question overriding top-level. Returns HTTP <code>400</code> if unknown.</td>
                   </tr>
                   <tr>
                     <td><code>state</code></td>
@@ -546,6 +555,18 @@ export function DocsShell() {
                     <td>Response Header</td>
                     <td>Always</td>
                     <td>Stage timings in milliseconds: <code>parse</code>, <code>decode</code>, <code>media_pre</code>, <code>media_enc</code>, <code>queue</code>, <code>infer</code>, <code>total</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><code>X-Herb-Truncated</code> · <code>X-Herb-Max-Seq-Len</code> · <code>X-Herb-Dropped-State-Tokens</code></td>
+                    <td>Response Headers</td>
+                    <td>Always</td>
+                    <td>Explicit long-context overflow telemetry (<code>true</code>/<code>false</code>, active sequence budget e.g. <code>32768</code>, and dropped state tokens).</td>
+                  </tr>
+                  <tr>
+                    <td><code>TypeSafe-Danger-Zone-Long-Context</code></td>
+                    <td>Request Header</td>
+                    <td>No</td>
+                    <td>Set <code>&quot;true&quot;</code> to unlock up to <code>32,768</code> tokens per question on long documents.</td>
                   </tr>
                 </tbody>
               </table>
@@ -876,6 +897,65 @@ export function DocsShell() {
                 <code>ericlewis/herb-380m</code>. Note: clears <code>5/6</code> <code>grade_v115</code> gates
                 (<code>v11_val 84.57%</code>, <code>-1.44 pp</code> vs <code>v1.1.4</code>).
               </p>
+            </div>
+          </section>
+
+          {/* 6b. Decision Reliability & Enterprise Self-Host VPC Kit */}
+          <section id="reliability-enterprise" className="docs-section">
+            <div className="docs-section-header">
+              <h2>Decision Reliability &amp; Self-Hosted Enterprise Kit</h2>
+              <span className="docs-section-tag">VPC Ready · Apache-2.0</span>
+            </div>
+
+            <p className="docs-prose">
+              Production decision infrastructure demands repeatable execution and transparent selective
+              risk. Across <code>1,500</code> live pairs per model, both <code>herb-150m</code> and{" "}
+              <code>herb-380m</code> achieved <strong>0 / 1,500 flips (0.000000 max Δp)</strong> at{" "}
+              <code>orders=1</code>, while the{" "}
+              <a href="/reliability" style={{ color: "var(--docs-accent)", fontWeight: 600 }}>
+                Interactive Reliability Showcase (/reliability)
+              </a>{" "}
+              lets you sweep automated coverage vs. human escalation from <code>60%</code> to{" "}
+              <code>100%</code> and run live 3-call repeatability &amp; surface-perturbation checks.
+            </p>
+
+            <div className="docs-guarantees">
+              <div className="docs-guarantee-item">
+                <strong>0 / 1,500 Flips</strong>
+                <span>Bit-exact live determinism (orders=1)</span>
+              </div>
+              <div className="docs-guarantee-item">
+                <strong>95.83% Decisive Acc</strong>
+                <span>Herb-380M Workflow Replay ($1.78 / 1M)</span>
+              </div>
+              <div className="docs-guarantee-item">
+                <strong>~325 MB Docker Image</strong>
+                <span>deploy/enterprise_kit/ + Dockerfile.cpu</span>
+              </div>
+              <div className="docs-guarantee-item">
+                <strong>0.00 ms LoRA Merge</strong>
+                <span>examples/merge_task_lora.py offline fold</span>
+              </div>
+            </div>
+
+            <div className="docs-callout-note">
+              <h3>Turnkey Self-Hosted VPC Stack (<code>deploy/enterprise_kit/</code>)</h3>
+              <p className="docs-prose">
+                Deploy single-binary <code>herb-serve</code> inside your air-gapped VPC with{" "}
+                <code>docker compose up -d</code> (GPU L4/Blackwell) or{" "}
+                <code>docker compose --profile cpu up -d --build</code> (pure CPU{" "}
+                <code>Dockerfile.cpu</code>). Drop in the zero-dependency{" "}
+                <code>sdk/herb_systemone.py</code> / <code>sdk/herb_systemone.ts</code> clients and{" "}
+                <code>OpenAISystemOneGuard</code> (<code>examples/openai_guardrail_quickstart.py</code>)
+                to run sub-5 ms pre-flight and groundedness gates ahead of OpenAI-compatible chats, or fold
+                domain LoRAs with <code>examples/merge_task_lora.py</code> at zero runtime tax.
+              </p>
+              <div className="docs-hero-actions" style={{ marginTop: "12px" }}>
+                <a href="/reliability" className="docs-cta-primary">
+                  <Play size={14} aria-hidden="true" />
+                  <span>Open Reliability &amp; Risk-Coverage (/reliability)</span>
+                </a>
+              </div>
             </div>
           </section>
 

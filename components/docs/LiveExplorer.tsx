@@ -591,6 +591,11 @@ export function LiveExplorer() {
   const [serverTimingRaw, setServerTimingRaw] = useState<string | null>(
     PRESETS[0].demoResponse._serverTiming,
   );
+  const [truncTelemetry, setTruncTelemetry] = useState<{
+    truncated: boolean | null;
+    maxSeqLen: number | null;
+    droppedStateTokens: number | null;
+  }>({ truncated: false, maxSeqLen: 32768, droppedStateTokens: 0 });
 
   const selectPreset = useCallback((next: ExplorerPreset) => {
     setPresetId(next.id);
@@ -598,6 +603,7 @@ export function LiveExplorer() {
     setJsonText(JSON.stringify(next.payload, null, 2));
     setResponseData(next.demoResponse);
     setServerTimingRaw(next.demoResponse._serverTiming);
+    setTruncTelemetry({ truncated: false, maxSeqLen: 32768, droppedStateTokens: 0 });
     setHttpStatus(200);
     setIsDemo(true);
     setError(null);
@@ -684,6 +690,32 @@ export function LiveExplorer() {
 
       const timingHeader =
         resp.headers.get("server-timing") ?? data?._serverTiming ?? null;
+      const pgUsage = (data?._playgroundUsage ?? {}) as Record<string, unknown>;
+      const truncHeader = resp.headers.get("x-herb-truncated");
+      const maxSeqHeader = resp.headers.get("x-herb-max-seq-len");
+      const droppedHeader = resp.headers.get("x-herb-dropped-state-tokens");
+      setTruncTelemetry({
+        truncated:
+          truncHeader === "true"
+            ? true
+            : truncHeader === "false"
+              ? false
+              : typeof pgUsage.truncated === "boolean"
+                ? pgUsage.truncated
+                : null,
+        maxSeqLen:
+          maxSeqHeader && Number.isInteger(Number(maxSeqHeader))
+            ? Number(maxSeqHeader)
+            : typeof pgUsage.maxSeqLen === "number"
+              ? pgUsage.maxSeqLen
+              : null,
+        droppedStateTokens:
+          droppedHeader && Number.isInteger(Number(droppedHeader))
+            ? Number(droppedHeader)
+            : typeof pgUsage.droppedStateTokens === "number"
+              ? pgUsage.droppedStateTokens
+              : null,
+      });
       setServerTimingRaw(timingHeader);
       setResponseData(data);
       setIsDemo(false);
@@ -831,6 +863,13 @@ export function LiveExplorer() {
               <Sparkles size={11} aria-hidden="true" />
               input_tokens: {inputTokens ?? "—"}
             </span>
+            {truncTelemetry.truncated !== null && (
+              <span className={`docs-telemetry-chip${truncTelemetry.truncated ? "" : " is-ok"}`}>
+                trunc: {String(truncTelemetry.truncated)}
+                {truncTelemetry.maxSeqLen !== null ? ` · max=${truncTelemetry.maxSeqLen}` : ""}
+                {truncTelemetry.droppedStateTokens ? ` · dropped=${truncTelemetry.droppedStateTokens}` : ""}
+              </span>
+            )}
           </div>
 
           {error && <div className="docs-error-banner">{error}</div>}

@@ -25,10 +25,22 @@ const FALLBACK_MODELS: readonly HerbModelCatalogEntry[] = [
     release_date: "2026-12-01",
   },
   {
+    id: "herb-380m",
+    name: "herb-380m",
+    description: "herb-380m flagship text decision model (47.92 o1 / 48.64 o4 DI 0.3, 4.34 ms L4).",
+    release_date: "2026-12-01",
+  },
+  {
     id: "herb-omni",
     name: "herb-omni",
     description: "Alias for herb-omni-340m.",
     release_date: "2026-12-01",
+  },
+  {
+    id: "herb-omni-v3",
+    name: "herb-omni-v3",
+    description: "herb-omni-v3 EarlyInline multimodal model (vision, audio, cross-ref 2D box).",
+    release_date: "2026-12-02",
   },
   {
     id: "herb-omni-340m",

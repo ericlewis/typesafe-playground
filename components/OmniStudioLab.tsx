@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   type DragEvent,
 } from "react";
+import Link from "next/link";
 import {
   Check,
   Copy,
@@ -21,6 +22,7 @@ import {
   Plus,
   Route,
   ScanSearch,
+  ShieldCheck,
   Sparkles,
   Tag,
   Trash2,
@@ -1441,6 +1443,9 @@ export function OmniStudioLab() {
           >
             <Gauge size={12} aria-hidden="true" /> Speed Race
           </button>
+          <Link href="/reliability" prefetch={false} className="button quiet" style={{ minHeight: "30px", fontSize: "12px" }}>
+            <ShieldCheck size={12} aria-hidden="true" /> Reliability &amp; Risk-Coverage
+          </Link>
         </div>
       </div>
 
