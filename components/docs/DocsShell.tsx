@@ -12,10 +12,10 @@ const NAV_SECTIONS = [
   { id: "question-types", label: "Question Types", keywords: "noul choice score box span pii ner hallucination evidence utf16 unicode" },
   { id: "adapters", label: "Adapters (router, span_*, guardrail_tool)", keywords: "adapter lora router guardrail_tool pre-merged zero regression span_pii span_ner" },
   { id: "multimodal", label: "Multimodal & Backticks", keywords: "assets image audio backticks multipart box_zoom danger-zone siglip2" },
-  { id: "models-benchmarks", label: "Models & Benchmarks", keywords: "herb-150m herb-omni herb-240m-vl decision index di 0.3 router-signal-suite latency" },
+  { id: "models-benchmarks", label: "Models & Benchmarks", keywords: "herb-380m herb-150m herb-omni herb-240m-vl decision index di 0.3 router-signal-suite latency a5985448" },
   { id: "system-one-vs-extractors", label: "System One vs. 9B Extractors", keywords: "clairic-flash 9b 27b generative autoregressive latency vram cogs output tokens comparison foil" },
   { id: "cookbooks", label: "Cookbooks", keywords: "recipes examples router guard pii hallucination bounding box clients herb_client middleware langgraph cloudflare ai gateway race" },
-  { id: "changelog", label: "Changelog", keywords: "releases track 1 track 2 wave 5 wave 6 wave 7 cuda graph guardrail_tool rust-sha-fc4b598 rust-sha-f28e9f0 2a4b4ee span_evidence_v5 rust-sha-cc2b598 rust-sha-19a35e6 rust-sha-ee42e21 v2.1.1 v1.1.4" },
+  { id: "changelog", label: "Changelog", keywords: "releases track 1 track 2 wave 5 wave 6 wave 7 cuda graph herb-380m a5985448 guardrail_tool rust-sha-fc4b598 rust-sha-f28e9f0 2a4b4ee span_evidence_v5 rust-sha-cc2b598 rust-sha-19a35e6 rust-sha-ee42e21 v2.1.1 v1.1.4" },
 ] as const;
 
 const QUICKSTART_TABS = [
@@ -804,10 +804,16 @@ export function DocsShell() {
                 </thead>
                 <tbody>
                   <tr>
+                    <td><code>herb-380m</code></td>
+                    <td>380.8M</td>
+                    <td><code>noul</code>, <code>choice</code>, <code>score</code> (Flagship Text)</td>
+                    <td><strong>47.92</strong> (<code>o1</code>) / <strong>48.64</strong> (<code>o4</code>) Official DI 0.3 (<code>+5.90</code> vs <code>150M</code>) · <strong>4.34 ms</strong> live L4 single-Q BF16 CUDA Graph (<code>ericlewis/herb-380m@a5985448</code>)</td>
+                  </tr>
+                  <tr>
                     <td><code>herb-150m</code></td>
                     <td>150M</td>
-                    <td><code>noul</code>, <code>choice</code>, <code>score</code>, <code>span</code>, <code>router</code></td>
-                    <td><strong>42.94</strong> Public DI 0.3 (<code>v1.1.4</code>, 140,178 rows)</td>
+                    <td><code>noul</code>, <code>choice</code>, <code>score</code>, <code>span</code>, <code>router</code>, <code>guardrail_tool</code></td>
+                    <td><strong>42.94</strong> Public DI 0.3 (<code>v1.1.4</code>, 140,178 rows) · <strong>2.32–3.96 ms</strong> live L4 BF16 CUDA Graph</td>
                   </tr>
                   <tr>
                     <td><code>herb-omni</code></td>
@@ -854,13 +860,15 @@ export function DocsShell() {
               </table>
             </div>
             <div className="docs-callout-note">
-              <h3>Day-Zero <code>Herb-380M</code> Staging (Pending Cluster J)</h3>
+              <h3>Live Flagship <code>Herb-380M</code> (<code>ericlewis/herb-380m@a5985448</code>)</h3>
               <p className="docs-prose">
-                <strong>45.45</strong> Official 140k Decision Index 0.3 (<code>o1</code>, Cluster H{" "}
-                <code>+2.51</code> over <code>v1.1.4</code>) · Certified on GB10 Rust + FP8 (<code>5.24 ms</code>{" "}
-                BF16 / <code>5.29 ms</code> FP8 <code>1q_noul</code>, <code>31.57 dB</code> FP8 SNR,{" "}
-                <code>1,010–1,042 MiB</code> VRAM, <code>0</code> NaNs). Staging only — live{" "}
-                <code>/v1/models</code> rollout awaits Cluster J (<code>Herb-380M v2</code>) certification.
+                <strong>47.92</strong> (<code>o1</code>) / <strong>48.64</strong> (<code>o4</code>) Official
+                140,620-row Decision Index 0.3 (<code>+5.90</code> over <code>herb-150m</code>) · Live on AWS L4
+                BF16 CUDA Graph (<code>4.34 ms</code> <code>noul</code>/<code>choice</code>, <code>4.36 ms</code>{" "}
+                <code>score</code>, <code>5.46 ms</code> <code>mixed_2q</code>, <code>1,010 MiB</code> VRAM,{" "}
+                <code>0</code> output tokens) via <code>herb-380m</code> / <code>herb-380m-latest</code> /{" "}
+                <code>ericlewis/herb-380m</code>. Note: clears <code>5/6</code> <code>grade_v115</code> gates
+                (<code>v11_val 84.57%</code>, <code>-1.44 pp</code> vs <code>v1.1.4</code>).
               </p>
             </div>
           </section>
@@ -1120,6 +1128,10 @@ export function DocsShell() {
                   </tr>
                 </thead>
                 <tbody>
+                  <tr>
+                    <td><code>ericlewis/herb-380m@a5985448</code> (<code>Herb-380M v3</code> · Live Flagship)</td>
+                    <td>Launched public <code>ericlewis/herb-380m</code> (<code>5f703cf8</code> weights, <code>a5985448</code> model card) &amp; always-on AWS L4 <code>herb-380m-rs</code> routed via <code>https://herb.ericlewis.ai</code> (<code>herb-380m</code> / <code>herb-380m-latest</code>): <strong>47.92 o1 / 48.64 o4</strong> Official 140k DI 0.3 (<code>+5.90</code> vs <code>herb-150m</code>), <strong>4.34 ms</strong> live L4 single-Q BF16 CUDA Graph (<strong>5.46 ms</strong> <code>mixed_2q</code>), <code>0</code> output tokens.</td>
+                  </tr>
                   <tr>
                     <td><code>rust-sha-fc4b598</code> (Wave 7 + <code>guardrail_tool</code> · Live)</td>
                     <td>BF16 CUDA Graph enabled on L4 (<code>cuda_graph: true, native_fp8: false</code>) + live opt-in <code>adapter: &quot;guardrail_tool&quot;</code> (<strong>3.96 ms</strong> L4, <code>0.000000</code> off-adapter diff on <code>base</code>/<code>router</code>): <code>router_1q</code> <strong>2.32 ms</strong> p50 (2.33 ms p95), <code>choice</code>/<code>score</code>/<code>noul</code> <strong>2.49–2.51 ms</strong>, <code>span_evidence</code> <strong>3.37 ms</strong>, <code>span_hallucination</code> <strong>3.59 ms</strong>, <code>span_ner</code> <strong>3.65 ms</strong>, <code>span_pii</code> <strong>3.72 ms</strong> (<code>0</code> NaNs, <code>0</code> output tokens).</td>

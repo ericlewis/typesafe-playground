@@ -110,6 +110,48 @@ const PRESETS: ExplorerPreset[] = [
     },
   },
   {
+    id: "herb-380m-flagship",
+    label: "Herb-380M Flagship (~4.3ms)",
+    endpoint: "/api/span",
+    defaultModel: "herb-380m",
+    payload: {
+      model: "herb-380m",
+      state: {
+        ticket:
+          "SSO login returns HTTP 500 error for all enterprise users after SAML certificate rotation.",
+      },
+      questions: {
+        is_outage: {
+          type: "noul",
+          instructions: "Does this describe a login or authentication failure?",
+        },
+        team: {
+          type: "choice",
+          instructions: "Which engineering team should own this ticket?",
+          criteria: {
+            auth: "Authentication, SSO, SAML, or identity",
+            billing: "Invoices, subscriptions, or payments",
+            search: "Indexing or search relevance",
+          },
+        },
+      },
+    },
+    demoResponse: {
+      model: "herb-380m",
+      answers: {
+        is_outage: { type: "noul", noul: 0.9845 },
+        team: {
+          type: "choice",
+          choice: "auth",
+          confidence: 0.9537,
+          probabilities: { auth: 0.9537, billing: 0.0251, search: 0.0212 },
+        },
+      },
+      usage: { input_tokens: 78 },
+      _serverTiming: "parse;dur=0.02, queue;dur=0.05, infer;dur=5.46, total;dur=6.02",
+    },
+  },
+  {
     id: "guardrail-tool",
     label: "Guardrail & Tool (~4ms)",
     endpoint: "/api/span",

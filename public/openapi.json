@@ -1361,9 +1361,10 @@
           "model": {
             "type": "string",
             "minLength": 1,
-            "description": "Target model name or alias (e.g. `herb-150m`, `herb-latest`, `jev-latest`, `herb-omni`, `herb-240m-vl`).",
+            "description": "Target model name or alias (e.g. `herb-150m`, `herb-380m`, `herb-latest`, `jev-latest`, `herb-omni`, `herb-240m-vl`).",
             "examples": [
               "herb-150m",
+              "herb-380m",
               "herb-latest",
               "herb-omni"
             ]
